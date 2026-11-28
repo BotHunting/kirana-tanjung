@@ -1,21 +1,25 @@
 <div class="max-w-4xl mx-auto space-y-10 pb-20">
 
-  <div class="flex p-1.5 bg-slate-100 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200">
+  <div class="flex flex-wrap justify-center p-1.5 bg-slate-100 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200">
     <button onclick="switchTab('formDesain', this)"
-      class="tab-btn active-tab-admin px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">DESAIN
+      class="tab-btn active-tab-admin px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">IT &amp;
       WEB</button>
     <button onclick="switchTab('formPrint', this)"
       class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">PERCETAKAN</button>
     <button onclick="switchTab('formBoutique', this)"
-      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">BOUTIQUE</button>
+      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">KONVEKSI</button>
+    <button onclick="switchTab('formFashion', this)"
+      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">FASHION</button>
     <button onclick="switchTab('formJasa', this)"
-      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">BIRO JASA</button>
+      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">BIRO JASA (BERKAS)</button>
+    <button onclick="switchTab('formSurat', this)"
+      class="tab-btn px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">SURAT (LAYANAN)</button>
   </div>
 
   <div id="formDesain" class="admin-form bg-white p-10 rounded-[3rem] shadow-2xl border border-slate-100">
     <h3 class="text-2xl font-800 mb-8 flex items-center tracking-tight text-slate-800"><i
-        class="fas fa-code mr-4 text-blue-600"></i> Tambah Portofolio Web</h3>
-    <form id="fDesain" onsubmit="handleForm(event, 'Desain', 'fDesain')" class="grid md:grid-cols-2 gap-6">
+        class="fas fa-code mr-4 text-blue-600"></i> Tambah Portofolio IT &amp; Web</h3>
+    <form id="fDesain" onsubmit="handleForm(event, 'IT', 'fDesain')" class="grid md:grid-cols-2 gap-6">
       <div class="space-y-3">
         <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Nama Project</label>
         <input type="text" name="nama" oninput="this.value = this.value.toUpperCase()" required
@@ -34,12 +38,38 @@
       </div>
       <div class="md:col-span-2 space-y-3">
         <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Deskripsi Singkat</label>
-        <textarea name="deskripsi" oninput="this.value = this.value.toUpperCase()" required
-          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700 h-32 uppercase"></textarea>
+        <textarea name="deskripsi" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700 h-32"></textarea>
+      </div>
+      <div class="space-y-3">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Harga (opsional)</label>
+        <input type="text" name="harga" placeholder="Rp 500.000"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
       </div>
       <div class="space-y-3">
         <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">No. Whatsapp Client</label>
         <input type="text" name="whatsapp" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
+      </div>
+      <div class="space-y-3">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">PIC / Penanggung Jawab</label>
+        <select name="pic_id" data-pic-source="users" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700 cursor-pointer uppercase">
+          <option value="faris">FARIS</option>
+        </select>
+      </div>
+      <div class="space-y-3">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Tipe Order</label>
+        <select name="tipe_order" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700 cursor-pointer uppercase">
+          <option value="quote">QUOTE (KONSULTASI)</option>
+          <option value="direct">DIRECT</option>
+          <option value="preorder">PREORDER</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 space-y-3">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Varian (opsional, pisahkan dengan koma)</label>
+        <input type="text" name="varian" placeholder="Basic, Pro, Enterprise"
           class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
       </div>
       <div class="space-y-3">
@@ -50,6 +80,23 @@
           <option value="SELESAI">SELESAI</option>
           <option value="DITOLAK">DITOLAK</option>
         </select>
+      </div>
+      <div class="space-y-3">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Diskon (%)</label>
+        <input type="number" name="diskon" min="0" max="100" placeholder="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
+      </div>
+      <div class="md:col-span-2 grid md:grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Link Shopee (opsional)</label>
+          <input type="url" name="shopee_url" placeholder="https://shopee.co.id/..."
+            class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
+        </div>
+        <div class="space-y-3">
+          <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Link WhatsApp Khusus (opsional)</label>
+          <input type="url" name="wa_url" placeholder="https://wa.me/... (kosongkan untuk WA PIC)"
+            class="w-full p-4 bg-slate-50 rounded-2xl border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all outline-none font-bold text-slate-700">
+        </div>
       </div>
       <div class="md:col-span-2">
         <button type="submit"
@@ -96,10 +143,43 @@
           <option value="DITOLAK">SEMBUNYIKAN (ARSIPKAN)</option>
         </select>
       </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">PIC / Penanggung Jawab</label>
+        <select name="pic_id" data-pic-source="users" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="adi">ADI</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Tipe Order</label>
+        <select name="tipe_order" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="direct">DIRECT (SIAP KIRIM)</option>
+          <option value="preorder">PREORDER</option>
+          <option value="quote">QUOTE (KONSULTASI)</option>
+        </select>
+      </div>
       <div class="md:col-span-2 space-y-2">
         <label class="text-[10px] font-bold text-slate-400 uppercase">Keterangan / Deskripsi Lengkap</label>
-        <textarea name="keterangan" oninput="this.value = this.value.toUpperCase()" required
-          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 h-24 uppercase"></textarea>
+        <textarea name="keterangan"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 h-24"></textarea>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Diskon (%)</label>
+        <input type="number" name="diskon" min="0" max="100" placeholder="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div class="md:col-span-2 grid md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link Shopee (opsional)</label>
+          <input type="url" name="shopee_url" placeholder="https://shopee.co.id/..."
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+        </div>
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link WhatsApp Khusus (opsional)</label>
+          <input type="url" name="wa_url" placeholder="https://wa.me/... (kosongkan untuk WA PIC)"
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+        </div>
       </div>
       <div class="md:col-span-2">
         <button type="submit"
@@ -110,7 +190,7 @@
   </div>
 
   <div id="formBoutique" class="admin-form hidden bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
-    <h3 class="text-xl font-bold mb-6 flex items-center"><i class="fas fa-tshirt mr-3 text-pink-600"></i> Tambah Produk Boutique</h3>
+    <h3 class="text-xl font-bold mb-6 flex items-center"><i class="fas fa-tshirt mr-3 text-pink-600"></i> Tambah Produk Konveksi</h3>
     <form id="fBoutique" onsubmit="handleForm(event, 'Boutique', 'fBoutique')" class="grid md:grid-cols-2 gap-6">
       <div class="space-y-2">
         <label class="text-[10px] font-bold text-slate-400 uppercase">Judul Produk</label>
@@ -121,14 +201,13 @@
         <label class="text-[10px] font-bold text-slate-400 uppercase">Kategori</label>
         <select name="kategori" required
           class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 appearance-none cursor-pointer font-bold uppercase">
-          <option value="BOUTIQUE">BOUTIQUE</option>
           <option value="KONVEKSI">KONVEKSI</option>
         </select>
       </div>
       <div class="md:col-span-2 space-y-2">
         <label class="text-[10px] font-bold text-slate-400 uppercase">Deskripsi</label>
-        <textarea name="deskripsi" oninput="this.value = this.value.toUpperCase()" required
-          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 h-24 uppercase"></textarea>
+        <textarea name="deskripsi" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 h-24"></textarea>
       </div>
       <div class="space-y-2">
         <label class="text-[10px] font-bold text-slate-400 uppercase">Harga (Mulai Rp... atau NEGO)</label>
@@ -149,13 +228,142 @@
         <label class="text-[10px] font-bold text-slate-400 uppercase">Status</label>
         <select name="status" required
           class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 appearance-none cursor-pointer font-bold uppercase">
-          <option value="AKTIF">TAMPILKAN DI KATALOG</option>
+          <option value="Ready">READY (SIAP KIRIM)</option>
+          <option value="Pre-Order">PRE-ORDER</option>
+          <option value="AKTIF">AKTIF</option>
           <option value="DITOLAK">SEMBUNYIKAN (ARSIPKAN)</option>
         </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">PIC / Penanggung Jawab</label>
+        <select name="pic_id" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="zain">ZAIN (KONVEKSI)</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Tipe Order</label>
+        <select name="tipe_order" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="direct">DIRECT (SIAP KIRIM)</option>
+          <option value="preorder">PREORDER</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Varian (pisahkan dengan koma, misal: S, M, L, XL)</label>
+        <input type="text" name="varian" placeholder="S, M, L, XL atau Custom Size"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Diskon (%)</label>
+        <input type="number" name="diskon" min="0" max="100" placeholder="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500">
+      </div>
+      <div class="md:col-span-2 grid md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link Shopee (opsional)</label>
+          <input type="url" name="shopee_url" placeholder="https://shopee.co.id/..."
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link WhatsApp Khusus (opsional)</label>
+          <input type="url" name="wa_url" placeholder="https://wa.me/... (kosongkan untuk WA PIC)"
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
       </div>
       <div class="md:col-span-2">
         <button type="submit"
           class="w-full bg-pink-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-pink-700 transition">SIMPAN PRODUK</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="formFashion" class="admin-form hidden bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
+    <h3 class="text-xl font-bold mb-6 flex items-center"><i class="fas fa-bag-shopping mr-3 text-orange-600"></i> Tambah Produk Fashion</h3>
+    <form id="fFashion" onsubmit="handleForm(event, 'Fashion', 'fFashion')" class="grid md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Judul Produk</label>
+        <input type="text" name="judul" oninput="this.value = this.value.toUpperCase()" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Kategori</label>
+        <select name="kategori" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="FASHION">FASHION</option>
+          <option value="READY">READY</option>
+          <option value="PRE-ORDER">PRE-ORDER</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Deskripsi</label>
+        <textarea name="deskripsi" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 h-24"></textarea>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Harga (Rp...)</label>
+        <input type="text" name="harga" oninput="this.value = this.value.toUpperCase()" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Stok</label>
+        <input type="text" name="stok" oninput="this.value = this.value.toUpperCase()" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 uppercase" placeholder="10 Pcs">
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Gambar URL</label>
+        <input type="url" name="gambar_url" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Status</label>
+        <select name="status" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="Ready">READY (SIAP KIRIM)</option>
+          <option value="Habis">HABIS</option>
+          <option value="DITOLAK">SEMBUNYIKAN (ARSIPKAN)</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">PIC / Penanggung Jawab</label>
+        <select name="pic_id" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="nia">NIA (FASHION)</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Tipe Order</label>
+        <select name="tipe_order" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="direct">DIRECT (SIAP KIRIM)</option>
+          <option value="preorder">PREORDER</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Varian (pisahkan dengan koma, misal: S, M, L, XL)</label>
+        <input type="text" name="varian" placeholder="S, M, L, XL"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Diskon (%)</label>
+        <input type="number" name="diskon" min="0" max="100" placeholder="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500">
+      </div>
+      <div class="md:col-span-2 grid md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link Shopee (opsional)</label>
+          <input type="url" name="shopee_url" placeholder="https://shopee.co.id/..."
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500">
+        </div>
+        <div class="space-y-2">
+          <label class="text-[10px] font-bold text-slate-400 uppercase">Link WhatsApp Khusus (opsional)</label>
+          <input type="url" name="wa_url" placeholder="https://wa.me/... (kosongkan untuk WA PIC)"
+            class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-orange-500">
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <button type="submit"
+          class="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-orange-700 transition">SIMPAN PRODUK</button>
       </div>
     </form>
   </div>
@@ -226,6 +434,79 @@
         <button type="submit"
           class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-green-700 transition">SIMPAN
           KERJAAN</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="formSurat" class="admin-form hidden bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
+    <h3 class="text-xl font-bold mb-6 flex items-center"><i class="fas fa-file-signature mr-3 text-teal-600"></i> Input
+      Layanan Biro Jasa (Surat)</h3>
+    <form id="fSurat" onsubmit="handleForm(event, 'Surat', 'fSurat')" class="grid md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Nama Layanan</label>
+        <input type="text" name="judul" oninput="this.value = this.value.toUpperCase()" required
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Kategori</label>
+        <input type="text" name="kategori" value="BIRO JASA" oninput="this.value = this.value.toUpperCase()"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 uppercase">
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Deskripsi Layanan</label>
+        <textarea name="deskripsi" rows="3"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Harga (Rp)</label>
+        <input type="number" name="harga" min="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Estimasi Waktu</label>
+        <input type="text" name="estimasi" placeholder="Contoh: 1 Hari Kerja"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 uppercase">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Diskon (%)</label>
+        <input type="number" name="diskon" min="0" max="100" placeholder="0"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500">
+      </div>
+      <div class="md:col-span-2 space-y-2">
+        <label class="text-[10px] font-800 text-slate-500 uppercase tracking-widest ml-1">Link Gambar (URL)</label>
+        <input type="url" name="gambar_url" placeholder="https://..."
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 font-medium">
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Status</label>
+        <select name="status"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="LAYANAN">LAYANAN</option>
+          <option value="SELESAI">SELESAI</option>
+          <option value="DITOLAK">DITOLAK</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">PIC ID</label>
+        <select name="pic_id"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="sahri">SAHRI</option>
+          <option value="faris">FARIS</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <label class="text-[10px] font-bold text-slate-400 uppercase">Tipe Order</label>
+        <select name="tipe_order"
+          class="w-full p-4 bg-slate-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-teal-500 appearance-none cursor-pointer font-bold uppercase">
+          <option value="quote">QUOTE</option>
+          <option value="direct">DIRECT</option>
+          <option value="preorder">PREORDER</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <button type="submit"
+          class="w-full bg-teal-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-teal-700 transition">SIMPAN
+          LAYANAN</button>
       </div>
     </form>
   </div>

@@ -89,6 +89,14 @@
     @media print {
       .no-print { display: none !important; }
     }
+
+    /* Paksa tabel Database Explorer & Orders tetap display table standar
+       (mencegah class card-view/flex/grid membuat <tr> berjejer ke samping) */
+    .log-content table, #ordersTable { display: table !important; width: 100% !important; border-collapse: collapse !important; }
+    .log-content thead, #ordersTable thead { display: table-header-group !important; }
+    .log-content tbody, #ordersTable tbody { display: table-row-group !important; }
+    .log-content tr, #ordersTable tr { display: table-row !important; }
+    .log-content th, .log-content td, #ordersTable th, #ordersTable td { display: table-cell !important; vertical-align: middle !important; }
   </style>
 </head>
 
@@ -103,36 +111,44 @@
   ?>
 
   <nav class="fixed w-full z-50 glass dark:text-white" id="mainNav">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="flex justify-between items-center py-4">
-        <!-- Logo -->
-        <div id="brand-logo" class="flex items-center space-x-3 cursor-pointer" onclick="showPublicView()">
-          <img src="https://raw.githubusercontent.com/BotHunting/kirana-tanjung/refs/heads/main/www/Kirana.png" alt="Kirana Tanjung Logo" class="h-10 w-10 object-contain">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex justify-between items-center py-3 gap-3">
+        <!-- Brand -->
+        <div id="brand-logo" class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="showPublicView()">
+          <img src="https://raw.githubusercontent.com/BotHunting/kirana-tanjung/refs/heads/main/www/Kirana.png" alt="Kirana Tanjung Logo" class="h-9 w-9 object-contain">
           <div class="flex flex-col">
-            <span class="text-xl font-900 tracking-tighter uppercase leading-none">NATALA <span class="text-blue-600 dark:text-blue-400">STUDIO</span></span>
-            <span class="text-[8px] font-extrabold text-slate-400 dark:text-slate-500 tracking-[0.15em] uppercase mt-0.5 leading-none">by Kirana Tanjung Pelakar</span>
+            <span class="text-lg font-900 tracking-tighter uppercase leading-none">NATALA <span class="text-blue-600 dark:text-blue-400">STUDIO</span></span>
+            <span class="text-[8px] font-extrabold text-slate-400 dark:text-slate-500 tracking-[0.15em] uppercase mt-0.5 leading-none">by CV. Kirana Tanjung Pelakar</span>
           </div>
         </div>
 
-        <!-- Desktop Nav & Auth -->
-        <div class="hidden md:flex items-center space-x-10">
-          <div class="flex space-x-8 text-[11px] font-800 uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">
-            <a href="javascript:void(0)" onclick="navigateToSection('portfolio')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-all">Portfolio</a>
-            <a href="javascript:void(0)" onclick="navigateToSection('web')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-all">Web Design</a>
-            <a href="javascript:void(0)" onclick="navigateToSection('print')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-all">Percetakan</a>
-            <a href="javascript:void(0)" onclick="navigateToSection('boutique')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-all">Boutique</a>
-            <a href="javascript:void(0)" onclick="navigateToSection('jasa')" class="hover:text-blue-600 dark:hover:text-blue-400 transition-all">Biro Jasa</a>
-            <a id="desktopNavDashboard" href="javascript:void(0)" onclick="showDashboardView()" class="hidden hover:text-blue-600 dark:hover:text-blue-400 transition-all font-bold text-blue-600 dark:text-blue-400">Dashboard</a>
+        <!-- Global Search (desktop) -->
+        <div class="hidden lg:flex flex-1 max-w-xl mx-4">
+          <div class="relative w-full">
+            <input type="text" id="mpSearch" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off"
+              class="w-full pl-11 pr-4 py-2.5 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 transition">
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
           </div>
-          <div class="flex items-center space-x-4">
-            <!-- Theme Toggle Button -->
-            <button onclick="toggleTheme()" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 p-2.5 rounded-full transition-all" title="Toggle Theme">
-              <i id="themeIconDesktop" class="fas fa-moon text-lg"></i>
-            </button>
-            <button id="desktopBtnLogout" onclick="logout()" class="hidden bg-red-50 text-red-600 px-6 py-2.5 rounded-full text-xs font-bold border border-red-100 hover:bg-red-100 transition">
-              <i class="fas fa-sign-out-alt mr-2"></i> LOGOUT
-            </button>
-          </div>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="hidden md:flex items-center space-x-2 shrink-0">
+          <button onclick="navigateToSection('tracking')" class="px-4 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
+            <i class="fas fa-magnifying-glass-location mr-1.5"></i> Lacak Berkas
+          </button>
+          <button onclick="openCartDrawer()" class="relative px-4 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
+            <i class="fas fa-shopping-cart mr-1.5"></i> Keranjang
+            <span id="cartBadge" class="hidden absolute -top-1.5 -right-1.5 bg-pink-600 text-white text-[9px] font-900 rounded-full h-5 w-5 flex items-center justify-center shadow">0</span>
+          </button>
+          <button onclick="toggleTheme()" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 p-2.5 rounded-full transition-all" title="Toggle Theme">
+            <i id="themeIconDesktop" class="fas fa-moon text-lg"></i>
+          </button>
+          <a id="desktopNavDashboard" href="javascript:void(0)" onclick="showDashboardView()" class="hidden bg-blue-600 text-white px-5 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest hover:bg-blue-700 transition">
+            <i class="fas fa-gauge-high mr-1.5"></i> Dashboard
+          </a>
+          <button id="desktopBtnLogout" onclick="logout()" class="hidden bg-red-50 text-red-600 px-5 py-2.5 rounded-full text-[10px] font-bold border border-red-100 hover:bg-red-100 transition">
+            <i class="fas fa-sign-out-alt mr-1.5"></i> LOGOUT
+          </button>
         </div>
 
         <!-- Mobile Menu Button -->
@@ -140,9 +156,22 @@
           <button onclick="toggleTheme()" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 p-2" title="Toggle Theme">
             <i id="themeIconMobile" class="fas fa-moon text-xl"></i>
           </button>
+          <button onclick="openCartDrawer()" class="relative text-slate-700 dark:text-white p-2">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="cartBadgeMobile" class="hidden absolute top-0 right-0 bg-pink-600 text-white text-[8px] font-900 rounded-full h-4 w-4 flex items-center justify-center">0</span>
+          </button>
           <button id="mobileMenuBtn" class="text-slate-800 dark:text-white hover:text-blue-600 focus:outline-none p-2">
             <i id="mobileMenuIcon" class="fas fa-bars text-2xl"></i>
           </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search -->
+      <div class="lg:hidden pb-3">
+        <div class="relative">
+          <input type="text" id="mpSearchMobile" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off"
+            class="w-full pl-11 pr-4 py-2.5 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 transition">
+          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
         </div>
       </div>
     </div>
@@ -150,13 +179,11 @@
     <!-- Mobile Menu Panel -->
     <div id="mobileMenu" class="hidden md:hidden bg-white/90 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800">
       <div class="px-6 pt-4 pb-6 space-y-3">
-        <a href="javascript:void(0)" onclick="navigateToSection('portfolio', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Portfolio</a>
-        <a href="javascript:void(0)" onclick="navigateToSection('web', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Web Design</a>
-        <a href="javascript:void(0)" onclick="navigateToSection('print', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Percetakan</a>
-        <a href="javascript:void(0)" onclick="navigateToSection('boutique', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Boutique</a>
-        <a href="javascript:void(0)" onclick="navigateToSection('jasa', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Biro Jasa</a>
+        <a href="javascript:void(0)" onclick="navigateToSection('katalog', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Katalog</a>
+        <a href="javascript:void(0)" onclick="navigateToSection('tracking', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Lacak Berkas</a>
+        <a href="javascript:void(0)" onclick="openCartDrawer()" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Keranjang Belanja</a>
         <a id="mobileNavDashboard" href="javascript:void(0)" onclick="showDashboardView(true)" class="hidden text-blue-600 dark:text-blue-400 font-bold hover:text-blue-700 transition-all py-2 text-sm">Dashboard</a>
-        <div class="border-t border-slate-200 pt-5 mt-3 space-y-4">
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-5 mt-3 space-y-4">
           <button id="mobileBtnLogout" onclick="logout(true)" class="hidden w-full bg-red-50 text-red-600 px-6 py-3 rounded-xl text-sm font-bold border border-red-100 hover:bg-red-100 transition">
             <i class="fas fa-sign-out-alt mr-2"></i> LOGOUT
           </button>
@@ -166,334 +193,140 @@
   </nav>
 
   <main id="publicView" class="view-transition pt-20">
-    <section class="py-24 px-6 text-center">
-      <h1 class="text-5xl md:text-7xl font-800 mb-6 tracking-tight leading-tight dark:text-white">
-        Solusi <span class="italic font-light text-slate-400 dark:text-slate-500">Digital</span> & <br><span class="gradient-text px-2">Administrasi Kendaraan</span>
+    <!-- Hero -->
+    <section class="pt-28 pb-6 px-6 text-center">
+      <h1 class="text-4xl md:text-6xl font-800 mb-4 tracking-tight leading-tight dark:text-white">
+        Marketplace <span class="gradient-text px-1">Natala Studio</span>
       </h1>
-      <p class="text-slate-400 dark:text-slate-300 max-w-2xl mx-auto mb-12 text-lg font-medium leading-relaxed">Layanan profesional dari <strong>Natala Studio</strong> (CV. Kirana Tanjung Pelakar) untuk akselerasi bisnis, produksi media cetak/fashion, dan pengurusan dokumen legalitas kendaraan Anda.</p>
-      <div class="flex flex-wrap justify-center gap-5">
-        <button onclick="navigateToSection('portfolio')" class="bg-slate-900 text-white px-10 py-5 rounded-[2rem] font-800 text-xs tracking-[0.2em] shadow-2xl hover:bg-blue-600 transition-all hover:-translate-y-1 active:scale-95 uppercase">Jelajahi Karya</button>
-        <a href="https://wa.me/<?= WA_CONTACTS.desain ?>?text=<?= encodeURIComponent('Halo Natala Studio, saya ingin konsultasi pengurusan dokumen') ?>" target="_blank" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-white border-2 border-slate-100 dark:border-slate-800 px-10 py-5 rounded-[2rem] font-800 text-xs tracking-[0.2em] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all hover:-translate-y-1 active:scale-95 uppercase">Konsultasi WA</a>
+      <p class="text-slate-400 dark:text-slate-300 max-w-2xl mx-auto mb-8 text-sm md:text-base font-medium leading-relaxed">Satu etalase untuk semua divisi: <strong>IT & Web</strong>, <strong>Biro Jasa</strong>, <strong>Konveksi</strong>, <strong>Fashion Ready</strong>, dan <strong>Desain & Percetakan</strong> — oleh CV. Kirana Tanjung Pelakar.</p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="navigateToSection('katalog')" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3.5 rounded-full font-800 text-[11px] tracking-[0.2em] shadow-xl hover:bg-blue-600 dark:hover:bg-blue-500 transition-all uppercase">Jelajahi Katalog</button>
+        <a href="https://wa.me/<?= WA_CONTACTS.desain ?>?text=<?= encodeURIComponent('Halo Natala Studio, saya ingin konsultasi') ?>" target="_blank" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-white border-2 border-slate-200 dark:border-slate-700 px-8 py-3.5 rounded-full font-800 text-[11px] tracking-[0.2em] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all uppercase">Konsultasi WA</a>
       </div>
     </section>
 
-    <div class="max-w-7xl mx-auto px-6 space-y-32 pb-20">
+    <!-- Katalog Marketplace -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-16" id="katalog">
+      <!-- Baris 1: Filter Divisi / PIC -->
+      <div class="mb-3">
+        <div id="mpDivisiBar" class="flex gap-2 overflow-x-auto pb-2" style="scrollbar-width:none;"></div>
+      </div>
+      <!-- Baris 2: Filter Cepat + Urutkan -->
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <div id="mpTipeBar" class="flex gap-2 overflow-x-auto flex-1" style="scrollbar-width:none;"></div>
+        <select id="mpSort" onchange="mpSetSort(this.value)" class="shrink-0 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full text-[10px] font-800 uppercase tracking-widest outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+          <option value="default">Terbaru</option>
+          <option value="termurah">Harga Termurah</option>
+          <option value="termahal">Harga Termahal</option>
+          <option value="nama">Nama A-Z</option>
+        </select>
+      </div>
 
-      <!-- Static Featured Portfolio -->
-      <section id="portfolio" class="pt-16">
-        <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-          <div class="max-w-2xl">
-            <h2 class="text-sm font-800 text-blue-600 dark:text-blue-400 uppercase tracking-[0.4em] mb-4">Featured Showcase</h2>
-            <h3 class="text-5xl font-800 tracking-tighter text-slate-900 dark:text-white leading-[1.1]">Karya Pilihan <br><span class="gradient-text">Lintas Layanan</span></h3>
-          </div>
-          <p class="text-slate-400 dark:text-slate-400 font-medium max-w-xs text-sm leading-relaxed">Pilihan solusi terbaik yang telah kami kerjakan untuk klien eksklusif kami di seluruh Indonesia.</p>
+      <div id="mpLoading" class="py-20 text-center text-slate-400 text-xs font-bold uppercase tracking-widest">
+        <i class="fas fa-spinner animate-spin text-2xl mb-3 block"></i> Memuat katalog...
+      </div>
+      <div id="mpGrid" class="hidden"></div>
+      <div id="mpEmpty" class="hidden py-20 text-center">
+        <i class="fas fa-box-open text-4xl text-slate-300 dark:text-slate-600 mb-4"></i>
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Tidak ada produk yang cocok</p>
+      </div>
+    </div>
+
+    <!-- Tracking Biro Jasa -->
+    <section id="tracking" class="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+        <div>
+          <h2 class="text-sm font-800 text-emerald-600 uppercase tracking-[0.4em] mb-2">Lacak Berkas</h2>
+          <h3 class="text-3xl md:text-4xl font-800 tracking-tighter text-slate-900 dark:text-white">Status Layanan <span class="gradient-text">Biro Jasa</span></h3>
+          <p class="text-slate-400 text-xs font-medium mt-2">Pantau progres pengurusan dokumen & kendaraan Anda.</p>
         </div>
+        <div class="relative w-full md:w-80">
+          <input type="text" id="mpTrackingSearch" placeholder="Cari no. kendaraan / nama..." autocomplete="off" oninput="mpRenderTracking()"
+            class="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition font-medium text-xs rounded-2xl dark:text-white">
+          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        </div>
+      </div>
+      <div class="flex items-center justify-between mb-4">
+        <p id="mpTrackingNote" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"></p>
+      </div>
+      <div id="mpTrackingList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Item 1: Web -->
-          <div class="group bg-white rounded-[3rem] overflow-hidden card-modern flex flex-col h-full">
-            <div class="relative h-72 overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&q=75&w=400" 
-                   srcset="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&q=75&w=400 400w, https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&q=75&w=800 800w"
-                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                   loading="lazy"
-                   alt="Laptop dengan kode program untuk layanan Web & System"
-                   class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
-              <div class="absolute top-6 left-6">
-                <span class="bg-blue-600 text-white text-[9px] font-800 px-4 py-2 rounded-full tracking-[0.2em] uppercase shadow-xl">Web & System</span>
-              </div>
-            </div>
-            <div class="p-10 flex flex-col flex-grow">
-              <h4 class="text-2xl font-800 text-slate-800 mb-4 tracking-tight uppercase">E-Logistic Management System</h4>
-              <p class="text-slate-600 text-sm font-medium leading-relaxed mb-8">Pengembangan sistem manajemen armada terintegrasi untuk efisiensi operasional perusahaan logistik nasional.</p>
-              <div class="mt-auto flex justify-between items-center pt-6 border-t border-slate-50">
-                <span class="text-[10px] font-800 text-slate-400 tracking-widest uppercase">Status: Completed</span>
-                <i class="fas fa-arrow-right text-blue-600 group-hover:translate-x-2 transition-transform"></i>
-              </div>
+    <!-- Modal Detail Produk & Checkout -->
+    <div id="mpProductModal" class="fixed inset-0 z-[110] hidden">
+      <div class="absolute inset-0 modal-backdrop" onclick="mpCloseProduct()"></div>
+      <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center p-0 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 w-full sm:max-w-4xl max-h-[92vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl relative z-10 overflow-hidden flex flex-col md:flex-row">
+          <button onclick="mpCloseProduct()" class="absolute top-4 right-4 z-20 bg-slate-900/80 hover:bg-slate-900 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition"><i class="fas fa-times"></i></button>
+
+          <!-- Kolom Kiri: Gambar -->
+          <div class="md:w-1/2 bg-slate-100 dark:bg-slate-800 flex items-center justify-center p-4 shrink-0">
+            <div class="relative w-full h-60 md:h-full max-h-[75vh] flex items-center justify-center">
+              <img id="mpProdImg" src="" alt="" class="w-full h-full max-h-[75vh] object-contain rounded-2xl" onerror="this.onerror=null;this.src='https://via.placeholder.com/800x800?text=Natala+Studio'">
+              <span id="mpProdBadge" class="absolute top-3 left-3 px-4 py-1.5 rounded-full text-[9px] font-900 uppercase tracking-widest text-white shadow"></span>
             </div>
           </div>
 
-          <!-- Item 2: Print -->
-          <div class="group bg-white rounded-[3rem] overflow-hidden card-modern flex flex-col h-full">
-            <div class="relative h-72 overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=75&w=400" 
-                   srcset="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=75&w=400 400w, https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=75&w=800 800w"
-                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                   loading="lazy"
-                   alt="Peralatan cetak untuk layanan Printing"
-                   class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
-              <div class="absolute top-6 left-6">
-                <span class="bg-indigo-600 text-white text-[9px] font-800 px-4 py-2 rounded-full tracking-[0.2em] uppercase shadow-xl">Printing</span>
+          <!-- Kolom Kanan: Detail -->
+          <div class="md:w-1/2 p-6 md:p-7 flex flex-col justify-between gap-4 overflow-y-auto">
+            <div class="space-y-4">
+              <div>
+                <h3 id="mpProdTitle" class="text-xl md:text-2xl font-extrabold leading-snug text-slate-900 dark:text-white tracking-tight"></h3>
+                <p id="mpProdPic" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1"></p>
               </div>
-            </div>
-            <div class="p-10 flex flex-col flex-grow">
-              <h4 class="text-2xl font-800 text-slate-800 mb-4 tracking-tight uppercase">Premium Corporate Identity Kit</h4>
-              <p class="text-slate-600 text-sm font-medium leading-relaxed mb-8">Produksi stationery premium menggunakan teknik cetak embossed dan spot UV untuk branding eksklusif.</p>
-              <div class="mt-auto flex justify-between items-center pt-6 border-t border-slate-50">
-                <span class="text-[10px] font-800 text-slate-400 tracking-widest uppercase">Status: Exclusive</span>
-                <i class="fas fa-arrow-right text-indigo-600 group-hover:translate-x-2 transition-transform"></i>
-              </div>
-            </div>
-          </div>
-
-          <!-- Item 3: Biro Jasa -->
-          <div class="group bg-white rounded-[3rem] overflow-hidden card-modern flex flex-col h-full">
-            <div class="relative h-72 overflow-hidden">
-              <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=75&w=400" 
-                   srcset="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=75&w=400 400w, https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=75&w=800 800w"
-                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                   loading="lazy"
-                   alt="Dokumen legal untuk layanan Biro Jasa"
-                   class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
-              <div class="absolute top-6 left-6">
-                <span class="bg-emerald-600 text-white text-[9px] font-800 px-4 py-2 rounded-full tracking-[0.2em] uppercase shadow-xl">Biro Jasa</span>
-              </div>
-            </div>
-            <div class="p-10 flex flex-col flex-grow">
-              <h4 class="text-2xl font-800 text-slate-800 mb-4 tracking-tight uppercase">Fast-Track STNK Registration</h4>
-              <p class="text-slate-600 text-sm font-medium leading-relaxed mb-8">Layanan pengurusan perpanjangan dokumen kendaraan satu hari selesai untuk korporasi dengan ratusan armada.</p>
-              <div class="mt-auto flex justify-between items-center pt-6 border-t border-slate-50">
-                <span class="text-[10px] font-800 text-slate-400 tracking-widest uppercase">Status: Active Service</span>
-                <i class="fas fa-arrow-right text-emerald-600 group-hover:translate-x-2 transition-transform"></i>
-              </div>
-            </div>
-          </div>
-
-            <!-- Item 4: Boutique & Konveksi -->
-            <div class="group bg-white rounded-[3rem] overflow-hidden card-modern flex flex-col h-full">
-              <div class="relative h-72 overflow-hidden">
-                <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&q=75&w=400" 
-                     srcset="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&q=75&w=400 400w, https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&q=75&w=800 800w"
-                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                     loading="lazy"
-                     alt="Pakaian butik dan konveksi kualitas tinggi"
-                     class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700">
-                <div class="absolute top-6 left-6">
-                  <span class="bg-pink-600 text-white text-[9px] font-800 px-4 py-2 rounded-full tracking-[0.2em] uppercase shadow-xl">Boutique & Konveksi</span>
+              <p id="mpProdDesc" class="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-300 leading-relaxed line-clamp-4"></p>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3">
+                  <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Harga</p>
+                  <p id="mpProdPrice" class="text-lg font-extrabold text-pink-600 mt-0.5"></p>
+                </div>
+                <div id="mpProdMin" class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 text-right">
+                  <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Min./Estimasi</p>
+                  <p id="mpProdMinVal" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p>
                 </div>
               </div>
-              <div class="p-10 flex flex-col flex-grow">
-                <h4 class="text-2xl font-800 text-slate-800 mb-4 tracking-tight uppercase">Premium Fashion & Corporate Uniforms</h4>
-                <p class="text-slate-600 text-sm font-medium leading-relaxed mb-8">Produksi pakaian custom kualitas tinggi, seragam kerja instansi, dan busana eksklusif dengan pilihan bahan premium terbaik.</p>
-                <div class="mt-auto flex justify-between items-center pt-6 border-t border-slate-50">
-                  <span class="text-[10px] font-800 text-slate-400 tracking-widest uppercase">Status: Active Production</span>
-                  <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-2 transition-transform"></i>
+              <div id="mpVariantWrap" class="hidden">
+                <label class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Pilih Varian</label>
+                <div id="mpVariantList" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div>
+                <label class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block mb-2">Jumlah (Qty)</label>
+                <div class="flex items-center gap-3">
+                  <button onclick="mpQty(-1)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-600 dark:text-slate-200 hover:bg-slate-200 transition">−</button>
+                  <input id="mpQtyInput" type="number" min="1" value="1" oninput="mpQtySync(this.value)" class="w-20 text-center p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl font-extrabold text-sm outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                  <button onclick="mpQty(1)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-600 dark:text-slate-200 hover:bg-slate-200 transition">+</button>
                 </div>
               </div>
             </div>
-        </div>
-      </section>
-      
-      <section id="web">
-        <h2 class="text-2xl font-800 mb-6 uppercase tracking-tighter italic border-l-4 border-blue-600 pl-4 dark:text-white">Status Project Desain & Sistem</h2>
-        <div class="mb-8 relative">
-          <input type="text" id="searchDesain" onkeyup="filterPublicTable('searchDesain', 'publicTbodyDesain')" placeholder="Cari berdasarkan nama project atau deskripsi..." autocomplete="off" class="w-full pl-12 pr-4 py-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
-          <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-xl border border-slate-100 dark:border-slate-850 overflow-hidden card-modern">
-          <div class="overflow-auto max-h-[520px]">
-            <table class="w-full text-left border-collapse dark:text-slate-300">
-              <thead class="bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-800 uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                <tr>
-                  <th class="px-10 py-6">Project / Client</th>
-                  <th class="px-10 py-6">Kategori</th>
-                  <th class="px-10 py-6">Deskripsi</th>
-                  <th class="px-10 py-6">Status</th>
-                </tr>
-              </thead>
-              <tbody id="publicTbodyDesain" class="divide-y divide-slate-50 text-sm font-semibold text-slate-600">
-                <? for(var i=0; i < publicDesain.length; i++) { 
-                   var status = publicDesain[i].status || 'ON PROCESS';
-                ?>
-                <tr class="hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-colors border-b border-slate-50 dark:border-slate-800">
-                  <td class="px-10 py-6">
-                    <div class="font-800 text-slate-800 uppercase tracking-tight"><?= publicDesain[i].nama ?></div>
-                  </td>
-                  <td class="px-10 py-6">
-                    <span class="text-[10px] font-bold text-blue-600 uppercase tracking-widest"><?= publicDesain[i].tag ?></span>
-                  </td>
-                  <td class="px-10 py-6 text-slate-400 font-medium italic"><?= publicDesain[i].deskripsi ?></td>
-                  <td class="px-10 py-6">
-                    <span class="<?= status === 'SELESAI' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : status === 'DITOLAK' ? 'bg-rose-50 text-rose-700 border-rose-100' : 'bg-blue-50 text-blue-700 border-blue-100' ?> px-5 py-2 rounded-xl text-[10px] font-800 border shadow-sm uppercase tracking-wider">
-                      <?= status ?>
-                    </span>
-                  </td>
-                </tr>
-                <? } ?>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="print">
-        <h2 class="text-2xl font-800 mb-6 uppercase tracking-tighter italic border-l-4 border-indigo-600 pl-4 dark:text-white">Katalog Layanan Percetakan</h2>
-        <div class="mb-8 relative">
-          <input type="text" id="searchPrint" onkeyup="filterPublicTable('searchPrint', 'containerPercetakan')" placeholder="Cari produk percetakan..." autocomplete="off" class="w-full pl-12 pr-4 py-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition font-medium text-sm dark:text-white">
-          <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-        </div>
-        <div id="containerPercetakan" class="flex overflow-x-auto space-x-6 pb-6 -mx-6 px-6" style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;">
-          <? for(var i=0; i < publicPercetakan.length; i++) { 
-              var item = publicPercetakan[i];
-              var status = (item.status || 'ON PROCESS').toUpperCase();
-
-              if (status === 'DITOLAK') continue;
-
-              var price = item.harga;
-              var formattedPrice = '-';
-              if (price) {
-                var num = parseInt(String(price).replace(/\D/g, ''), 10);
-                if (!isNaN(num) && num > 0) {
-                  formattedPrice = 'Rp ' + new Intl.NumberFormat('id-ID').format(num);
-                } else {
-                  formattedPrice = price;
-                }
-              }
-
-              var iconValue = item.ikon || '';
-              var isImageIcon = /^(https?:\/\/|data:image)/i.test(iconValue);
-
-              var waNumRaw = item.whatsapp || WA_CONTACTS.percetakan;
-              var cleanedWa = String(waNumRaw).replace(/\D/g, '').replace(/^0/, '62').replace(/^(?!62)/, '62');
-              var waMessage = encodeURIComponent('Halo Natala Studio, saya tertarik dengan layanan percetakan: ' + item.deskripsi);
-          ?>
-          <div class="card-item group bg-white dark:bg-slate-900 rounded-3xl shadow-lg border border-slate-100 dark:border-slate-800 w-72 shrink-0 flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2" style="display: flex;">
-            <div class="h-40 bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-300 text-5xl relative overflow-hidden cursor-pointer" <? if (isImageIcon) { ?>onclick="openProductDetailModal('<?= escapeHtml(item.deskripsi) ?>', 'PERCETAKAN', '<?= escapeHtml(iconValue) ?>', '<?= escapeHtml(item.keterangan || 'Layanan percetakan premium berkualitas tinggi dengan hasil cetak detail presisi tinggi.') ?>', '<?= escapeHtml(formattedPrice) ?>', '<?= escapeHtml(item.min_order || '1 Pcs') ?>', '<?= cleanedWa ?>')"<? } ?>>
-              <? if (isImageIcon) { ?>
-                <img src="<?= iconValue ?>" alt="Ikon <?= item.deskripsi ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fas fa-image\'></i>';">
-              <? } else { ?>
-                <i class="fas <?= iconValue || 'fa-tag' ?>"></i>
-              <? } ?>
-            </div>
-            <div class="p-6 flex flex-col flex-grow">
-              <h4 class="font-800 text-slate-800 dark:text-slate-100 uppercase tracking-tight mb-2 flex-grow"><?= item.deskripsi ?></h4>
-              <p class="text-indigo-600 dark:text-indigo-400 font-bold text-lg mb-4"><?= formattedPrice ?></p>
-              <div class="flex justify-between items-center mt-auto">
-                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                  Min: <?= item.min_order || '1 Pcs' ?>
-                </span>
-                <a href="https://wa.me/<?= cleanedWa ?>?text=<?= waMessage ?>" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-full text-[10px] font-bold hover:bg-green-600 transition shadow-lg shadow-green-100 flex items-center gap-1.5 justify-center">
-                  <i class="fab fa-whatsapp"></i>
-                  <span>ORDER</span>
-                </a>
-              </div>
+            <div id="mpModalBtns" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 shrink-0">
+              <button onclick="mpAddToCart()" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition flex items-center justify-center gap-2">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
+              <button id="mpShopeeBtn" onclick="mpOpenShopee()" class="hidden bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest transition flex items-center justify-center gap-2 shadow-lg shadow-orange-100">
+                <i class="fas fa-bag-shopping"></i> Beli via Shopee
+              </button>
+              <button id="mpDirectWaBtn" onclick="mpOrderDirect()" class="bg-green-500 hover:bg-green-600 text-white py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest transition flex items-center justify-center gap-2 shadow-lg shadow-green-100">
+                <i class="fab fa-whatsapp text-lg"></i> <span id="mpDirectWaLabel">Pesan via WA</span>
+              </button>
             </div>
           </div>
-          <? } ?>
         </div>
-      </section>
+      </div>
+    </div>
 
-      <section id="boutique">
-        <h2 class="text-2xl font-800 mb-6 uppercase tracking-tighter italic border-l-4 border-pink-600 pl-4 dark:text-white">Katalog Layanan Boutique & Konveksi</h2>
-        <div class="mb-8 relative">
-          <input type="text" id="searchBoutique" onkeyup="filterPublicTable('searchBoutique', 'containerBoutique')" placeholder="Cari produk boutique..." autocomplete="off" class="w-full pl-12 pr-4 py-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition font-medium text-sm dark:text-white">
-          <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+    <!-- Cart Drawer (Grouped per PIC) -->
+    <div id="mpCartOverlay" class="fixed inset-0 z-[120] hidden">
+      <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="mpCloseCart()"></div>
+      <div id="mpCartDrawer" class="absolute right-0 top-0 h-full w-full sm:w-[420px] bg-white dark:bg-slate-900 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center shrink-0">
+          <h3 class="font-800 text-slate-900 dark:text-white uppercase tracking-widest text-sm"><i class="fas fa-shopping-cart mr-2 text-pink-600"></i>Keranjang</h3>
+          <button onclick="mpCloseCart()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2"><i class="fas fa-times text-lg"></i></button>
         </div>
-        <div id="containerBoutique" class="flex overflow-x-auto space-x-6 pb-6 -mx-6 px-6" style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;">
-          <? for(var i=0; i < publicBoutique.length; i++) { 
-              var item = publicBoutique[i];
-              var status = (item.status || 'AKTIF').toUpperCase();
-
-              if (status === 'DITOLAK' || status === 'SEMBUNYIKAN (ARSIPKAN)') continue;
-
-              var price = item.harga;
-              var formattedPrice = '-';
-              if (price) {
-                var num = parseInt(String(price).replace(/\D/g, ''), 10);
-                if (!isNaN(num) && num > 0) {
-                  formattedPrice = 'Rp ' + new Intl.NumberFormat('id-ID').format(num);
-                } else {
-                  formattedPrice = price;
-                }
-              }
-
-              var imgUrl = item.gambar_url || '';
-              var isImage = /^(https?:\/\/|data:image)/i.test(imgUrl);
-
-              var waNumRaw = WA_CONTACTS.boutique;
-              var cleanedWa = String(waNumRaw).replace(/\D/g, '').replace(/^0/, '62').replace(/^(?!62)/, '62');
-              var waMessage = encodeURIComponent('Halo Natala Studio, saya tertarik dengan layanan boutique: ' + item.judul);
-          ?>
-          <div class="card-item group bg-white dark:bg-slate-900 rounded-3xl shadow-lg border border-slate-100 dark:border-slate-800 w-72 shrink-0 flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2" style="display: flex;">
-            <div class="h-40 bg-pink-50 dark:bg-slate-800 flex items-center justify-center text-pink-300 text-5xl relative overflow-hidden cursor-pointer" <? if (isImage) { ?>onclick="openProductDetailModal('<?= escapeHtml(item.judul) ?>', '<?= escapeHtml(item.kategori || 'BOUTIQUE') ?>', '<?= escapeHtml(imgUrl) ?>', '<?= escapeHtml(item.deskripsi) ?>', '<?= escapeHtml(formattedPrice) ?>', '<?= escapeHtml(item.min_order || '1 Pcs') ?>', '<?= cleanedWa ?>')"<? } ?>>
-              <? if (isImage) { ?>
-                <img src="<?= imgUrl ?>" alt="Ikon <?= item.judul ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fas fa-tshirt\'></i>';">
-              <? } else { ?>
-                <i class="fas fa-tshirt"></i>
-              <? } ?>
-            </div>
-            <div class="p-6 flex flex-col flex-grow">
-              <span class="text-[9px] font-extrabold text-pink-600 tracking-widest uppercase mb-1"><?= item.kategori || 'BOUTIQUE' ?></span>
-                <h4 class="font-800 text-slate-800 dark:text-slate-100 uppercase tracking-tight mb-2 flex-grow"><?= item.judul ?></h4>
-              <p class="text-slate-400 text-xs font-medium italic mb-2 line-clamp-2"><?= item.deskripsi ?></p>
-                <p class="text-pink-600 dark:text-pink-400 font-bold text-lg mb-4"><?= formattedPrice ?></p>
-              <div class="flex justify-between items-center mt-auto">
-                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Min: <?= item.min_order || '1 Pcs' ?></span>
-                <a href="https://wa.me/<?= cleanedWa ?>?text=<?= waMessage ?>" target="_blank" class="bg-green-500 text-white px-4 py-2 rounded-full text-[10px] font-bold hover:bg-green-600 transition shadow-lg shadow-green-100 flex items-center gap-1.5 justify-center">
-                  <i class="fab fa-whatsapp"></i>
-                  <span>ORDER</span>
-                </a>
-              </div>
-            </div>
-          </div>
-          <? } ?>
-        </div>
-      </section>
-
-      <section id="jasa">
-        <h2 class="text-2xl font-800 mb-6 uppercase tracking-tighter italic border-l-4 border-green-500 pl-4 dark:text-white">Status Layanan Biro Jasa</h2>
-        <div class="mb-8 relative">
-          <input type="text" id="searchJasa" onkeyup="filterPublicTable('searchJasa', 'publicTbodyJasa')" placeholder="Cari berdasarkan No. Kendaraan atau Nama Pemilik..." autocomplete="off" class="w-full pl-12 pr-4 py-4 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition font-medium text-sm dark:text-white">
-          <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden mb-10 card-modern">
-          <div class="overflow-auto max-h-[420px]">
-            <table class="w-full text-left border-collapse dark:text-slate-300">
-              <thead class="bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-800 uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
-                <tr>
-                  <th class="px-8 py-6">Layanan / No. Kendaraan</th>
-                  <th class="px-8 py-6">Nama Pemilik</th>
-                  <th class="px-8 py-6">Status</th>
-                  <th class="px-8 py-6 text-center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="publicTbodyJasa" class="divide-y divide-slate-50 text-sm font-semibold text-slate-600">
-                <? for(var i=0; i < publicBiroJasa.length; i++) { 
-                   var item = publicBiroJasa[i];
-                   var status = (item.durasi || 'ON PROCESS').toUpperCase();
-                   var statusClass = status === 'SELESAI' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : status === 'DITOLAK' ? 'bg-rose-50 text-rose-700 border-rose-100' : 'bg-blue-50 text-blue-700 border-blue-100';
-                ?>
-                <?
-                  var waMessageJasa = encodeURIComponent('Halo Natala Studio, saya ingin bertanya mengenai status layanan ' + item.layanan + ' untuk kendaraan ' + item.nomor_kendaraan + ' atas nama ' + item.nama + '.');
-                  var adminWa = WA_CONTACTS.jasa; // Hardcoded admin number for public inquiries
-                ?>
-                <tr class="hover:bg-blue-50/30 dark:hover:bg-blue-950/20 transition-colors border-b border-slate-50 dark:border-slate-800">
-                  <td class="px-8 py-6">
-                    <div class="font-800 text-slate-800 uppercase tracking-tight"><?= item.layanan ?></div>
-                    <div class="nomor-kendaraan text-[10px] font-bold text-blue-600 mt-1 uppercase tracking-widest" data-original="<?= item.nomor_kendaraan ?>"><?= item.nomor_kendaraan ?></div>
-                  </td>
-                  <td class="px-8 py-6 nama-pemilik" data-original="<?= item.nama ?>"><?= item.nama ?></td>
-                  <td class="px-8 py-6">
-                    <span class="<?= statusClass ?> px-5 py-2 rounded-xl text-[10px] font-800 border shadow-sm uppercase tracking-wider">
-                      <?= status ?>
-                    </span>
-                  </td>
-                  <td class="px-8 py-6 text-center">
-                    <a href="https://wa.me/<?= adminWa ?>?text=<?= waMessageJasa ?>" target="_blank" class="bg-blue-500 text-white px-4 py-2 rounded-full text-[10px] font-bold hover:bg-blue-600 transition shadow-lg shadow-blue-100 flex items-center gap-1.5 justify-center">
-                      <i class="fab fa-whatsapp"></i>
-                      <span>TANYA</span>
-                    </a>
-                  </td>
-                </tr>
-                <? } ?>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
+        <div id="mpCartBody" class="flex-grow overflow-y-auto p-5 space-y-5"></div>
+      </div>
     </div>
   </main>
+
 
   <div id="loginView" class="hidden-view view-transition pt-40 px-6 min-h-screen dark:text-slate-100">
     <div class="max-w-md mx-auto bg-white dark:bg-slate-900 p-10 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
@@ -543,69 +376,69 @@
           </button>
         </div>
 
-        <!-- Summary Cards -->
+        <!-- Summary Cards (Orders) -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
             <div class="flex items-center justify-between mb-4">
               <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <i class="fas fa-laptop-code text-xl"></i>
+                <i class="fas fa-shopping-cart text-xl"></i>
               </div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Orders</span>
             </div>
-            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalDesain">0</div>
-            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Project Desain</div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                <i class="fas fa-print text-xl"></i>
-              </div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
-            </div>
-            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalPrint">0</div>
-            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produk Percetakan</div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 bg-pink-50 dark:bg-pink-900/30 rounded-2xl flex items-center justify-center text-pink-600 dark:text-pink-400">
-                <i class="fas fa-tshirt text-xl"></i>
-              </div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
-            </div>
-            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalBoutique">0</div>
-            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produk Boutique</div>
+            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalOrders">0</div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="statOrdersSub">-</div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
             <div class="flex items-center justify-between mb-4">
               <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <i class="fas fa-car text-xl"></i>
+                <i class="fas fa-coins text-xl"></i>
               </div>
-              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</span>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Omzet</span>
             </div>
-            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalJasa">0</div>
-            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Layanan Biro Jasa</div>
+            <div class="text-2xl font-extrabold text-slate-800 dark:text-white mb-1" id="statOmzet">Rp 0</div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Selesai &amp; Aktif</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                <i class="fas fa-check-double text-xl"></i>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Selesai</span>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statOrdersSelesai">0</div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="statSelesaiPct">-</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 bg-pink-50 dark:bg-pink-900/30 rounded-2xl flex items-center justify-center text-pink-600 dark:text-pink-400">
+                <i class="fas fa-boxes text-xl"></i>
+              </div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Katalog</span>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-800 dark:text-white mb-1" id="statTotalItems">0</div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Item Aktif Semua Divisi</div>
           </div>
         </div>
 
         <!-- Charts Row 1 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          <!-- Project Status Distribution -->
+          <!-- Order Status Distribution -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
             <h4 class="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-widest mb-6">
-              <i class="fas fa-chart-pie text-blue-600 mr-2"></i>Status Distribution
+              <i class="fas fa-chart-pie text-blue-600 mr-2"></i>Distribusi Status Order
             </h4>
             <div class="h-64">
               <canvas id="statusChart"></canvas>
             </div>
           </div>
 
-          <!-- Revenue Estimation -->
+          <!-- Omzet per Divisi -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
             <h4 class="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-widest mb-6">
-              <i class="fas fa-coins text-green-600 mr-2"></i>Revenue Estimation
+              <i class="fas fa-coins text-green-600 mr-2"></i>Omzet &amp; Order per Divisi
             </h4>
             <div class="h-64">
               <canvas id="revenueChart"></canvas>
@@ -614,21 +447,11 @@
         </div>
 
         <!-- Charts Row 2 -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- STNK Expiry Timeline -->
+        <div class="grid grid-cols-1 gap-6">
+          <!-- Tren Pesanan Bulanan -->
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
             <h4 class="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-widest mb-6">
-              <i class="fas fa-calendar-alt text-red-600 mr-2"></i>STNK Expiry Timeline
-            </h4>
-            <div class="h-64">
-              <canvas id="expiryChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Monthly Activity -->
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-lg card-modern">
-            <h4 class="text-sm font-extrabold text-slate-800 dark:text-white uppercase tracking-widest mb-6">
-              <i class="fas fa-chart-bar text-purple-600 mr-2"></i>Monthly Activity
+              <i class="fas fa-chart-line text-purple-600 mr-2"></i>Tren Pesanan 6 Bulan Terakhir
             </h4>
             <div class="h-64">
               <canvas id="activityChart"></canvas>
@@ -645,11 +468,13 @@
         <div class="p-8 border-b dark:border-slate-850 bg-white dark:bg-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
           <h3 class="font-800 text-slate-800 uppercase text-sm tracking-widest">Database Explorer</h3>
           <div class="flex items-center gap-4">
-            <div class="flex p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-400">
-              <button onclick="switchLogTab('logDesain', this)" class="log-tab-btn active-log-tab px-6 py-2 rounded-xl transition-all">Desain</button>
+            <div class="flex flex-wrap items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-400">
+              <button onclick="switchLogTab('logDesain', this)" class="log-tab-btn active-log-tab px-6 py-2 rounded-xl transition-all">IT &amp; WEB</button>
               <button onclick="switchLogTab('logPrint', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Percetakan</button>
-              <button onclick="switchLogTab('logBoutique', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Boutique</button>
+              <button onclick="switchLogTab('logBoutique', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Konveksi</button>
+              <button onclick="switchLogTab('logFashion', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Fashion</button>
               <button onclick="switchLogTab('logJasa', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Biro Jasa</button>
+              <button onclick="switchLogTab('logSurat', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Surat (Layanan)</button>
               <button id="tabUsers" onclick="switchLogTab('logUsers', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all hidden">Users</button>
             </div>
             <button onclick="exportCurrentTable()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition flex items-center gap-2 shadow-lg shadow-emerald-100">
@@ -670,47 +495,65 @@
         </div>
         
         <div id="logDesain" class="log-content overflow-x-auto">
-          <table class="w-full text-left dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              <tr><th class="px-6 py-4">Project</th><th class="px-6 py-4">Tag</th><th class="px-6 py-4">Deskripsi</th><th class="px-6 py-4">Status</th><th class="px-6 py-4 text-center">Aksi</th></tr>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr><th class="px-6 py-4 min-w-[240px]">Project &amp; Gambar</th><th class="px-6 py-4 whitespace-nowrap">Tag &amp; Tipe</th><th class="px-6 py-4 whitespace-nowrap">Harga &amp; Varian</th><th class="px-6 py-4 max-w-xs">Deskripsi</th><th class="px-6 py-4 whitespace-nowrap">WhatsApp</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
             </thead>
-            <tbody id="tbodyDesain" class="divide-y divide-slate-50 dark:divide-slate-800 text-xs font-medium text-slate-600"></tbody>
+            <tbody id="tbodyDesain" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
         </div>
 
         <div id="logPrint" class="log-content hidden overflow-x-auto">
-          <table class="w-full text-left dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                <tr><th class="px-6 py-4">Produk</th><th class="px-6 py-4">Harga</th><th class="px-6 py-4">Min. Order</th><th class="px-6 py-4">Ikon</th><th class="px-6 py-4">Status</th><th class="px-6 py-4 text-center">Aksi</th></tr>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr><th class="px-6 py-4 min-w-[260px] max-w-md">Produk</th><th class="px-6 py-4 whitespace-nowrap font-bold">Harga</th><th class="px-6 py-4 whitespace-nowrap text-center">Min. Order</th><th class="px-6 py-4 whitespace-nowrap">Ikon / Gambar</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
             </thead>
-            <tbody id="tbodyPrint" class="divide-y divide-slate-50 dark:divide-slate-800 text-xs font-medium text-slate-600"></tbody>
+            <tbody id="tbodyPrint" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
         </div>
 
         <div id="logBoutique" class="log-content hidden overflow-x-auto">
-          <table class="w-full text-left dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4">Judul</th><th class="px-6 py-4">Kategori</th><th class="px-6 py-4">Deskripsi</th><th class="px-6 py-4">Harga</th><th class="px-6 py-4">Min. Order</th><th class="px-6 py-4">Status</th><th class="px-6 py-4 text-center">Aksi</th></tr>
             </thead>
-            <tbody id="tbodyBoutique" class="divide-y divide-slate-50 dark:divide-slate-800 text-xs font-medium text-slate-600"></tbody>
+            <tbody id="tbodyBoutique" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="logFashion" class="log-content hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr><th class="px-6 py-4">Judul</th><th class="px-6 py-4">Kategori</th><th class="px-6 py-4">Harga</th><th class="px-6 py-4">Stok</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Shopee</th><th class="px-6 py-4 text-center">Aksi</th></tr>
+            </thead>
+            <tbody id="tbodyFashion" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
         </div>
 
         <div id="logJasa" class="log-content hidden overflow-x-auto">
-          <table class="w-full text-left dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-4 py-4">Layanan / No. Kendaran</th><th class="px-4 py-4">Nama</th><th class="px-4 py-4">Merek</th><th class="px-4 py-4">Type</th><th class="px-4 py-4">Deskripsi</th><th class="px-4 py-4 whitespace-nowrap">Progres</th><th class="px-4 py-4 whitespace-nowrap">Masa Aktif</th><th class="px-4 py-4">Status</th><th class="px-4 py-4">STNK</th><th class="px-4 py-4">Username</th><th class="px-4 py-4 text-center">Aksi</th></tr>
             </thead>
-            <tbody id="tbodyJasa" class="divide-y divide-slate-50 dark:divide-slate-800 text-xs font-medium text-slate-600"></tbody>
+            <tbody id="tbodyJasa" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="logSurat" class="log-content hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr><th class="px-6 py-4 min-w-[240px]">Layanan &amp; Gambar</th><th class="px-6 py-4 whitespace-nowrap">Kategori &amp; Tipe</th><th class="px-6 py-4 whitespace-nowrap">Harga &amp; Estimasi</th><th class="px-6 py-4 max-w-xs">Deskripsi</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
+            </thead>
+            <tbody id="tbodySurat" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
         </div>
 
         <div id="logUsers" class="log-content hidden overflow-x-auto">
-          <table class="w-full text-left dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4">Username</th><th class="px-6 py-4">Nama</th><th class="px-6 py-4">NIK</th><th class="px-6 py-4">Alamat</th><th class="px-6 py-4">Role</th><th class="px-6 py-4 text-center">Aksi</th></tr>
             </thead>
-            <tbody id="tbodyUsers" class="divide-y divide-slate-50 dark:divide-slate-800 text-xs font-medium text-slate-600"></tbody>
+            <tbody id="tbodyUsers" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
         </div>
 
@@ -718,6 +561,138 @@
           <i class="fas fa-circle-notch animate-spin text-blue-600 text-2xl"></i>
           <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-4">Sinkronisasi Data...</p>
         </div>
+      </div>
+
+      <!-- Tata Kelola Order & Transaksi -->
+      <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-850 overflow-hidden mb-20">
+        <div class="p-8 border-b dark:border-slate-850 bg-white dark:bg-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
+          <h3 class="font-800 text-slate-800 uppercase text-sm tracking-widest">
+            <i class="fas fa-clipboard-list text-blue-600 mr-2"></i>Tata Kelola Order &amp; Transaksi
+          </h3>
+          <button onclick="openOrderModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition flex items-center gap-2 shadow-lg shadow-blue-100">
+            <i class="fas fa-plus"></i> Tambah Order Manual
+          </button>
+        </div>
+
+        <div class="p-6 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex flex-col lg:flex-row gap-3">
+            <div class="flex flex-wrap gap-2" id="orderStatusChips">
+              <button onclick="setOrderFilter('status','semua',this)" class="of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-slate-900 text-white">Semua</button>
+              <button onclick="setOrderFilter('status','BARU',this)" class="of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">Baru</button>
+              <button onclick="setOrderFilter('status','DIPROSES',this)" class="of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">Diproses</button>
+              <button onclick="setOrderFilter('status','SELESAI',this)" class="of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">Selesai</button>
+              <button onclick="setOrderFilter('status','DIBATALKAN',this)" class="of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">Dibatalkan</button>
+            </div>
+            <select id="orderDivisiFilter" onchange="renderOrdersTable()" class="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-bold uppercase tracking-widest text-slate-600 dark:text-slate-300 outline-none">
+              <option value="">Semua Divisi</option>
+            </select>
+            <div class="relative flex-1">
+              <input type="text" id="orderSearch" onkeyup="renderOrdersTable()" placeholder="Cari nama pemesan / Order ID..." autocomplete="off" class="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition font-medium text-sm dark:text-white">
+              <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="ordersTable" class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-4 w-[13%]">Order &amp; Tanggal</th>
+                <th class="px-4 py-4 w-[15%]">Pemesan</th>
+                <th class="px-4 py-4 w-[12%]">Divisi / PIC</th>
+                <th class="px-4 py-4">Detail Produk/Jasa</th>
+                <th class="px-4 py-4 w-[10%]">Total</th>
+                <th class="px-4 py-4 w-[11%]">Status</th>
+                <th class="px-4 py-4 w-[12%] text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyOrders" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
+          </table>
+        </div>
+        <div id="ordersEmpty" class="hidden p-10 text-center text-slate-400 text-xs font-bold uppercase tracking-widest">Belum ada order masuk.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Modal (Tambah / Edit) -->
+  <div id="orderModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 sm:p-6 dark:text-slate-100">
+    <div class="absolute inset-0 modal-backdrop" onclick="closeOrderModal()"></div>
+    <div class="bg-white dark:bg-slate-900 w-full max-w-2xl max-h-[90vh] rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl relative z-10 overflow-hidden flex flex-col">
+      <div class="p-5 sm:p-8 border-b dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-850 shrink-0">
+        <h4 id="orderModalTitle" class="font-bold text-slate-800 uppercase tracking-widest text-xs">Order Baru</h4>
+        <button type="button" onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-600 p-2 -mr-2"><i class="fas fa-times text-lg"></i></button>
+      </div>
+      <div class="overflow-y-auto flex-grow">
+        <form id="orderForm" onsubmit="submitOrderForm(event)" class="p-5 sm:p-8 space-y-4">
+          <input type="hidden" id="orderRowIndex" value="">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Order ID</label>
+              <input type="text" id="ofOrderId" placeholder="ORD-XXXX (kosongkan = auto)" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Divisi</label>
+              <select id="ofDivisi" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+                <option value="IT & Web">IT &amp; Web</option>
+                <option value="Konveksi">Konveksi</option>
+                <option value="Fashion Ready">Fashion Ready</option>
+                <option value="Percetakan">Percetakan</option>
+                <option value="Biro Jasa">Biro Jasa</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">PIC Penanggung Jawab</label>
+              <select id="ofPicId" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+                <option value="faris">FARIS</option>
+                <option value="zain">ZAIN</option>
+                <option value="nia">NIA</option>
+                <option value="adi">ADI</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Status Order</label>
+              <select id="ofStatus" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+                <option value="BARU">BARU</option>
+                <option value="DIPROSES">DIPROSES</option>
+                <option value="SELESAI">SELESAI</option>
+                <option value="DIBATALKAN">DIBATALKAN</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Nama Pemesan</label>
+              <input type="text" id="ofNama" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">No. WhatsApp Pemesan</label>
+              <input type="text" id="ofWa" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white" placeholder="628xxx">
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Produk / Jasa</label>
+              <input type="text" id="ofProduk" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Varian</label>
+              <input type="text" id="ofVarian" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Qty</label>
+                <input type="text" id="ofQty" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Total Estimasi (Rp)</label>
+                <input type="text" id="ofTotal" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
+              </div>
+            </div>
+            <div class="md:col-span-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 block">Catatan</label>
+              <textarea id="ofCatatan" rows="2" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium dark:text-white resize-none"></textarea>
+            </div>
+          </div>
+          <div class="pt-2">
+            <button type="submit" id="btnSaveOrder" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition">Simpan Order</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -758,10 +733,12 @@
           <div>
             <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 block">Pilih Kategori</label>
             <select id="importCategory" class="w-full p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold dark:text-white">
-              <option value="Desain">Desain</option>
+              <option value="IT">IT &amp; Web</option>
               <option value="Percetakan">Percetakan</option>
-              <option value="Boutique">Boutique</option>
+              <option value="Boutique">Konveksi (Boutique)</option>
+              <option value="Fashion">Fashion</option>
               <option value="Biro Jasa">Biro Jasa</option>
+              <option value="Surat">Surat (Layanan Biro Jasa)</option>
             </select>
           </div>
           <div>
@@ -930,6 +907,27 @@
     </div>
   </div>
 
+  <!-- Kwitansi Pembayaran Modal -->
+  <div id="modalKwitansi" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-800 text-white flex justify-between items-center no-print">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i class="fas fa-file-invoice-dollar text-amber-400"></i> Preview &amp; Cetak Kwitansi Pembayaran
+        </h3>
+        <div class="flex items-center gap-3">
+          <button onclick="printKwitansi()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-lg">
+            <i class="fas fa-print"></i> Cetak Kwitansi
+          </button>
+          <button onclick="closeModalKwitansi()" class="text-slate-400 hover:text-white text-lg p-1 transition">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div id="containerKwitansi" class="flex-1 bg-slate-100 p-4 overflow-auto">
+      </div>
+    </div>
+  </div>
+
   <!-- Preview STNK Modal -->
   <div id="modalPreviewStnk" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden">
@@ -1033,12 +1031,14 @@
         canEditDesain: true,
         canEditPrint: true,
         canEditBoutique: true,
+        canEditFashion: true,
         canEditJasa: true,
         canDeleteData: true,
         canManageUsers: true,
         canViewDesain: true,
         canViewPrint: true,
         canViewBoutique: true,
+        canViewFashion: true,
         canViewJasa: true
       },
       staff: {
@@ -1049,12 +1049,14 @@
         canEditDesain: true,
         canEditPrint: true,
         canEditBoutique: true,
+        canEditFashion: true,
         canEditJasa: true,
         canDeleteData: false,
         canManageUsers: false,
         canViewDesain: true,
         canViewPrint: true,
         canViewBoutique: true,
+        canViewFashion: true,
         canViewJasa: true
       },
       user: {
@@ -1065,12 +1067,14 @@
         canEditDesain: false,
         canEditPrint: false,
         canEditBoutique: false,
+        canEditFashion: false,
         canEditJasa: false, // Read-only their own data
         canDeleteData: false,
         canManageUsers: false,
         canViewDesain: false,
         canViewPrint: false,
         canViewBoutique: false,
+        canViewFashion: false,
         canViewJasa: true // Only Biro Jasa
       }
     };
@@ -1122,11 +1126,13 @@
       const tabDesain = document.querySelector('button[onclick="switchLogTab(\'logDesain\', this)"]');
       const tabPrint = document.querySelector('button[onclick="switchLogTab(\'logPrint\', this)"]');
       const tabBoutique = document.querySelector('button[onclick="switchLogTab(\'logBoutique\', this)"]');
+      const tabFashion = document.querySelector('button[onclick="switchLogTab(\'logFashion\', this)"]');
       const tabJasa = document.querySelector('button[onclick="switchLogTab(\'logJasa\', this)"]');
 
       if (tabDesain) tabDesain.style.display = permissions.canViewDesain ? 'block' : 'none';
       if (tabPrint) tabPrint.style.display = permissions.canViewPrint ? 'block' : 'none';
       if (tabBoutique) tabBoutique.style.display = permissions.canViewBoutique ? 'block' : 'none';
+      if (tabFashion) tabFashion.style.display = permissions.canViewFashion ? 'block' : 'none';
       if (tabJasa) tabJasa.style.display = permissions.canViewJasa ? 'block' : 'none';
 
       // Auto-switch to Biro Jasa tab for user role
@@ -1151,6 +1157,11 @@
         // Boutique table
         if (!permissions.canEditBoutique) {
           hideEditButtons('tbodyBoutique');
+        }
+
+        // Fashion table
+        if (!permissions.canEditFashion) {
+          hideEditButtons('tbodyFashion');
         }
 
         // Jasa table
@@ -1385,7 +1396,7 @@
 
       if (!document.getElementById('logDesain').classList.contains('hidden')) {
         activeTbodyId = 'tbodyDesain';
-        sheetName = 'Desain';
+        sheetName = 'IT';
         data = window.currentData.desain || [];
         headers = ['Project', 'Tag', 'Deskripsi', 'Status', 'WhatsApp'];
       } else if (!document.getElementById('logPrint').classList.contains('hidden')) {
@@ -1397,12 +1408,22 @@
         activeTbodyId = 'tbodyBoutique';
         sheetName = 'Boutique';
         data = window.currentData.boutique || [];
-        headers = ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Min. Order', 'Status', 'Gambar URL'];
+        headers = ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Min. Order', 'Status', 'Gambar URL', 'PIC ID', 'Tipe Order', 'Varian'];
+      } else if (!document.getElementById('logFashion').classList.contains('hidden')) {
+        activeTbodyId = 'tbodyFashion';
+        sheetName = 'Fashion';
+        data = window.currentData.fashion || [];
+        headers = ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Stok', 'Gambar URL', 'Status', 'PIC ID', 'Tipe Order', 'Varian', 'Shopee URL'];
       } else if (!document.getElementById('logJasa').classList.contains('hidden')) {
         activeTbodyId = 'tbodyJasa';
         sheetName = 'Biro Jasa';
         data = window.currentData.biroJasa || [];
         headers = ['Layanan', 'Nama', 'Merek', 'Type', 'No. Kendaraan', 'Deskripsi', 'Progres', 'Masa Aktif', 'Status', 'STNK', 'WhatsApp', 'Username'];
+      } else if (!document.getElementById('logSurat').classList.contains('hidden')) {
+        activeTbodyId = 'tbodySurat';
+        sheetName = 'Surat';
+        data = window.currentData.surat || [];
+        headers = ['Layanan', 'Kategori', 'Deskripsi', 'Harga', 'Estimasi', 'Gambar URL', 'Status', 'PIC ID', 'Tipe Order'];
       } else if (!document.getElementById('logUsers').classList.contains('hidden')) {
         activeTbodyId = 'tbodyUsers';
         sheetName = 'Users';
@@ -1420,7 +1441,7 @@
 
       data.forEach(item => {
         let row = [];
-        if (sheetName === 'Desain') {
+        if (sheetName === 'IT') {
           row = [
             escapeCSV(item.nama || ''),
             escapeCSV(item.tag || ''),
@@ -1446,7 +1467,24 @@
             escapeCSV(item.harga || ''),
             escapeCSV(item.min_order || ''),
             escapeCSV(item.status || ''),
-            escapeCSV(item.gambar_url || '')
+            escapeCSV(item.gambar_url || ''),
+            escapeCSV(item.pic_id || ''),
+            escapeCSV(item.tipe_order || ''),
+            escapeCSV(item.varian || '')
+          ];
+        } else if (sheetName === 'Fashion') {
+          row = [
+            escapeCSV(item.judul || ''),
+            escapeCSV(item.kategori || ''),
+            escapeCSV(item.deskripsi || ''),
+            escapeCSV(item.harga || ''),
+            escapeCSV(item.stok || ''),
+            escapeCSV(item.gambar_url || ''),
+            escapeCSV(item.status || ''),
+            escapeCSV(item.pic_id || ''),
+            escapeCSV(item.tipe_order || ''),
+            escapeCSV(item.varian || ''),
+            escapeCSV(item.shopee_url || '')
           ];
         } else if (sheetName === 'Biro Jasa') {
           row = [
@@ -1462,6 +1500,18 @@
             escapeCSV(item.foto_stnk || ''),
             escapeCSV(item.whatsapp || ''),
             escapeCSV(item.username || '')
+          ];
+        } else if (sheetName === 'Surat') {
+          row = [
+            escapeCSV(item.judul || item.layanan || ''),
+            escapeCSV(item.kategori || ''),
+            escapeCSV(item.deskripsi || ''),
+            escapeCSV(item.harga || ''),
+            escapeCSV(item.estimasi || ''),
+            escapeCSV(item.gambar_url || ''),
+            escapeCSV(item.status || ''),
+            escapeCSV(item.pic_id || ''),
+            escapeCSV(item.tipe_order || '')
           ];
         } else if (sheetName === 'Users') {
           row = [
@@ -1552,10 +1602,12 @@
 
         // Validate header matches expected format
         const expectedHeaders = {
-          'Desain': ['Project', 'Tag', 'Deskripsi', 'Status', 'WhatsApp'],
+          'IT': ['Project', 'Tag', 'Deskripsi', 'Status', 'WhatsApp'],
           'Percetakan': ['Produk', 'Harga', 'Min. Order', 'Ikon', 'Status', 'Keterangan', 'WhatsApp'],
           'Boutique': ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Min. Order', 'Status', 'Gambar URL'],
-          'Biro Jasa': ['Layanan', 'Nama', 'Merek', 'Type', 'No. Kendaraan', 'Deskripsi', 'Progres', 'Masa Aktif', 'Status', 'STNK', 'WhatsApp']
+          'Fashion': ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Stok', 'Gambar URL', 'Status'],
+          'Biro Jasa': ['Layanan', 'Nama', 'Merek', 'Type', 'No. Kendaraan', 'Deskripsi', 'Progres', 'Masa Aktif', 'Status', 'STNK', 'WhatsApp'],
+          'Surat': ['Layanan', 'Kategori', 'Deskripsi', 'Harga', 'Estimasi', 'Gambar URL', 'Status', 'PIC ID', 'Tipe Order']
         };
 
         const expected = expectedHeaders[category];
@@ -1938,8 +1990,12 @@ Natala Studio - Kirana Tanjung Pelakar`;
         activeTbodyId = 'tbodyPrint';
       } else if (!document.getElementById('logBoutique').classList.contains('hidden')) {
         activeTbodyId = 'tbodyBoutique';
+      } else if (!document.getElementById('logFashion').classList.contains('hidden')) {
+        activeTbodyId = 'tbodyFashion';
       } else if (!document.getElementById('logJasa').classList.contains('hidden')) {
         activeTbodyId = 'tbodyJasa';
+      } else if (!document.getElementById('logSurat').classList.contains('hidden')) {
+        activeTbodyId = 'tbodySurat';
       } else if (!document.getElementById('logUsers').classList.contains('hidden')) {
         activeTbodyId = 'tbodyUsers';
       }
@@ -1977,8 +2033,8 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }
     }
 
-    // --- Analytics Dashboard ---
-    let statusChart, revenueChart, expiryChart, activityChart;
+    // --- Analytics Dashboard (Orders-based) ---
+    let statusChart, revenueChart, activityChart;
 
     function refreshAnalytics() {
       google.script.run.withSuccessHandler(function(data) {
@@ -1988,70 +2044,105 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }).getAllDataForDashboard(window.currentUserSession?.username);
     }
 
+    function numVal(v) {
+      const n = parseInt(String(v || '').replace(/[^\d]/g, ''), 10);
+      return isNaN(n) ? 0 : n;
+    }
+    function fmtRpAdmin(n) {
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
+    }
+    function diskonPctRaw(item) {
+      const d = parseInt(String(item.diskon || '0').replace(/[^\d]/g, ''), 10);
+      return (!isNaN(d) && d > 0 && d <= 100) ? d : 0;
+    }
+    function hargaFinalAdmin(item) {
+      const h = numVal(item.harga), d = diskonPctRaw(item);
+      return d > 0 ? Math.round(h - (h * d / 100)) : h;
+    }
+    function adminPriceCell(item) {
+      const h = numVal(item.harga), d = diskonPctRaw(item);
+      const fin = hargaFinalAdmin(item);
+      if (h <= 0) {
+        const raw = String(item.harga || '').trim();
+        return raw ? escapeHTML(raw) : 'Konsultasi';
+      }
+      if (d > 0) {
+        return '<span class="line-through text-[10px] text-slate-400 font-medium">' + fmtRpAdmin(h) + '</span> ' +
+          '<span class="font-bold text-emerald-600">' + fmtRpAdmin(fin) + '</span> ' +
+          '<span class="px-1.5 py-0.5 rounded-md text-[8px] font-900 uppercase bg-rose-500 text-white">-' + d + '%</span>';
+      }
+      return fmtRpAdmin(fin);
+    }
+    function orderStatusNorm(o) {
+      return String(o.status_order || 'BARU').toUpperCase();
+    }
+    function orderDivisiNorm(o) {
+      const d = String(o.divisi || '').toUpperCase();
+      if (d.indexOf('IT') !== -1 || d.indexOf('WEB') !== -1) return 'IT & Web';
+      if (d.indexOf('KONVEKSI') !== -1 || d.indexOf('BOUTIQUE') !== -1) return 'Konveksi';
+      if (d.indexOf('FASHION') !== -1) return 'Fashion Ready';
+      if (d.indexOf('PERCETAKAN') !== -1 || d.indexOf('CETAK') !== -1 || d.indexOf('DESAIN') !== -1) return 'Percetakan';
+      if (d.indexOf('BIRO') !== -1 || d.indexOf('JASA') !== -1) return 'Biro Jasa';
+      const pid = String(o.pic_id || '').toLowerCase();
+      if (pid === 'faris') return 'IT & Web';
+      if (pid === 'zain') return 'Konveksi';
+      if (pid === 'nia') return 'Fashion Ready';
+      if (pid === 'adi') return 'Percetakan';
+      return o.divisi || 'Lainnya';
+    }
+    function picNamaAdmin(picId) {
+      const pics = (window.currentData && window.currentData.pics) || [];
+      const found = pics.find(p => String(p.pic_id).toLowerCase() === String(picId || '').toLowerCase());
+      return found ? found.nama : String(picId || '-').toUpperCase();
+    }
+
     function renderAnalytics(data) {
-      // Update Summary Cards
-      document.getElementById('statTotalDesain').textContent = (data.desain || []).length;
-      document.getElementById('statTotalPrint').textContent = (data.percetakan || []).length;
-      document.getElementById('statTotalBoutique').textContent = (data.boutique || []).length;
-      document.getElementById('statTotalJasa').textContent = (data.biroJasa || []).length;
+      const orders = data.orders || [];
+
+      // KPI Cards
+      const totalOrders = orders.length;
+      const cnt = s => orders.filter(o => orderStatusNorm(o) === s).length;
+      const nBaru = cnt('BARU'), nProses = cnt('DIPROSES'), nSelesai = cnt('SELESAI'), nBatal = cnt('DIBATALKAN');
+      document.getElementById('statTotalOrders').textContent = totalOrders;
+      document.getElementById('statOrdersSub').textContent = nBaru + ' BARU • ' + nProses + ' DIPROSES';
+
+      const omzet = orders.filter(o => orderStatusNorm(o) !== 'DIBATALKAN').reduce((a, o) => a + numVal(o.total_estimasi), 0);
+      document.getElementById('statOmzet').textContent = fmtRpAdmin(omzet);
+
+      document.getElementById('statOrdersSelesai').textContent = nSelesai;
+      const aktif = totalOrders - nBatal;
+      document.getElementById('statSelesaiPct').textContent = aktif > 0 ? Math.round(nSelesai / aktif * 100) + '% dari order aktif' : '-';
+
+      const totalItems = (data.it || data.desain || []).length + (data.percetakan || []).length +
+        (data.fashion || []).length + (data.boutique || []).length;
+      document.getElementById('statTotalItems').textContent = totalItems;
 
       // Destroy existing charts
       if (statusChart) statusChart.destroy();
       if (revenueChart) revenueChart.destroy();
-      if (expiryChart) expiryChart.destroy();
       if (activityChart) activityChart.destroy();
 
-      // Status Distribution Chart
-      renderStatusChart(data);
+      renderStatusChart(orders);
+      renderRevenueChart(orders);
+      renderActivityChart(orders);
 
-      // Revenue Estimation Chart
-      renderRevenueChart(data);
-
-      // STNK Expiry Timeline Chart
-      renderExpiryChart(data);
-
-      // Monthly Activity Chart
-      renderActivityChart(data);
+      populateOrderDivisiFilter(orders);
+      renderOrdersTable();
+      populatePicSelects();
     }
 
-    function renderStatusChart(data) {
+    function renderStatusChart(orders) {
       const ctx = document.getElementById('statusChart').getContext('2d');
       const isDark = document.documentElement.classList.contains('dark');
-
-      // Count statuses across all categories
-      const statusCounts = {
-        'SELESAI': 0,
-        'ON PROCESS': 0,
-        'DITOLAK': 0,
-        'AKTIF': 0
-      };
-
-      (data.desain || []).forEach(item => {
-        const status = (item.status || 'ON PROCESS').toUpperCase();
-        if (statusCounts[status] !== undefined) statusCounts[status]++;
-      });
-
-      (data.percetakan || []).forEach(item => {
-        const status = (item.status || 'ON PROCESS').toUpperCase();
-        if (status === 'SELESAI') statusCounts['SELESAI']++;
-        else if (status === 'DITOLAK') statusCounts['DITOLAK']++;
-        else statusCounts['AKTIF']++;
-      });
-
-      (data.boutique || []).forEach(item => {
-        const status = (item.status || 'AKTIF').toUpperCase();
-        if (status === 'SELESAI') statusCounts['SELESAI']++;
-        else if (status === 'DITOLAK') statusCounts['DITOLAK']++;
-        else statusCounts['AKTIF']++;
-      });
+      const cnt = s => orders.filter(o => orderStatusNorm(o) === s).length;
 
       statusChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: ['Selesai', 'On Process', 'Aktif', 'Ditolak'],
+          labels: ['Baru', 'Diproses', 'Selesai', 'Dibatalkan'],
           datasets: [{
-            data: [statusCounts['SELESAI'], statusCounts['ON PROCESS'], statusCounts['AKTIF'], statusCounts['DITOLAK']],
-            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+            data: [cnt('BARU'), cnt('DIPROSES'), cnt('SELESAI'), cnt('DIBATALKAN')],
+            backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#ef4444'],
             borderWidth: 0
           }]
         },
@@ -2073,64 +2164,72 @@ Natala Studio - Kirana Tanjung Pelakar`;
       });
     }
 
-    function renderRevenueChart(data) {
+    function renderRevenueChart(orders) {
       const ctx = document.getElementById('revenueChart').getContext('2d');
       const isDark = document.documentElement.classList.contains('dark');
-
-      const formatCurrencyValue = (val) => {
-        if (!val) return 0;
-        const num = parseInt(String(val).replace(/\D/g, ''), 10);
-        return isNaN(num) || num <= 0 ? 0 : num;
-      };
-
-      // Calculate total revenue per category
-      let printRevenue = 0;
-      (data.percetakan || []).forEach(item => {
-        printRevenue += formatCurrencyValue(item.harga);
-      });
-
-      let boutiqueRevenue = 0;
-      (data.boutique || []).forEach(item => {
-        boutiqueRevenue += formatCurrencyValue(item.harga);
+      const divs = ['IT & Web', 'Konveksi', 'Fashion Ready', 'Percetakan', 'Biro Jasa'];
+      const omzet = {}, jumlah = {};
+      divs.forEach(d => { omzet[d] = 0; jumlah[d] = 0; });
+      orders.forEach(o => {
+        if (orderStatusNorm(o) === 'DIBATALKAN') return;
+        const d = orderDivisiNorm(o);
+        if (omzet[d] === undefined) { omzet[d] = 0; jumlah[d] = 0; }
+        omzet[d] += numVal(o.total_estimasi);
+        jumlah[d] += parseInt(o.qty) || 1;
       });
 
       revenueChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['Percetakan', 'Boutique'],
-          datasets: [{
-            label: 'Revenue (IDR)',
-            data: [printRevenue, boutiqueRevenue],
-            backgroundColor: ['#6366f1', '#ec4899'],
-            borderRadius: 8,
-            barThickness: 60
-          }]
+          labels: divs,
+          datasets: [
+            {
+              label: 'Omzet (IDR)',
+              data: divs.map(d => omzet[d]),
+              backgroundColor: '#10b981',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Jumlah Item',
+              data: divs.map(d => jumlah[d]),
+              backgroundColor: '#3b82f6',
+              borderRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: false },
+            legend: {
+              position: 'bottom',
+              labels: { color: isDark ? '#f1f5f9' : '#334155', font: { size: 10, weight: 'bold' }, usePointStyle: true }
+            },
             tooltip: {
               callbacks: {
                 label: function(context) {
-                  return 'Rp ' + new Intl.NumberFormat('id-ID').format(context.raw);
+                  return context.dataset.label === 'Omzet (IDR)'
+                    ? 'Omzet: ' + fmtRpAdmin(context.raw)
+                    : 'Item: ' + context.raw;
                 }
               }
             }
           },
           scales: {
             y: {
-              beginAtZero: true,
+              type: 'linear', position: 'left', beginAtZero: true,
               ticks: {
                 color: isDark ? '#94a3b8' : '#64748b',
-                callback: function(value) {
-                  if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
-                  if (value >= 1000) return (value / 1000).toFixed(0) + 'K';
-                  return value;
-                }
+                callback: v => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)
               },
               grid: { color: isDark ? '#334155' : '#e2e8f0' }
+            },
+            y1: {
+              type: 'linear', position: 'right', beginAtZero: true,
+              ticks: { color: isDark ? '#94a3b8' : '#64748b', stepSize: 1 },
+              grid: { display: false }
             },
             x: {
               ticks: { color: isDark ? '#f1f5f9' : '#334155', font: { weight: 'bold' } },
@@ -2141,56 +2240,37 @@ Natala Studio - Kirana Tanjung Pelakar`;
       });
     }
 
-    function renderExpiryChart(data) {
-      const ctx = document.getElementById('expiryChart').getContext('2d');
+    function renderActivityChart(orders) {
+      const ctx = document.getElementById('activityChart').getContext('2d');
       const isDark = document.documentElement.classList.contains('dark');
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      const expiryCategories = {
-        'EXPIRED': 0,
-        'H-7': 0,
-        'H-30': 0,
-        '30+ HARI': 0,
-        'NO DATE': 0
-      };
-
-      (data.biroJasa || []).forEach(item => {
-        if (!item.aktif) {
-          expiryCategories['NO DATE']++;
-          return;
-        }
-
-        const tglAktif = new Date(item.aktif + 'T00:00:00');
-        if (isNaN(tglAktif.getTime())) {
-          expiryCategories['NO DATE']++;
-          return;
-        }
-
-        const diffTime = tglAktif.getTime() - today.getTime();
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays < 0) {
-          expiryCategories['EXPIRED']++;
-        } else if (diffDays <= 7) {
-          expiryCategories['H-7']++;
-        } else if (diffDays <= 30) {
-          expiryCategories['H-30']++;
-        } else {
-          expiryCategories['30+ HARI']++;
-        }
+      const months = [];
+      const counts = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date();
+        d.setMonth(d.getMonth() - i);
+        months.push(d.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }));
+        counts.push(0);
+      }
+      orders.forEach(o => {
+        const t = o.timestamp ? new Date(String(o.timestamp).replace(' ', 'T')) : null;
+        if (!t || isNaN(t)) return;
+        const idx = 5 - ((new Date().getFullYear() * 12 + new Date().getMonth()) - (t.getFullYear() * 12 + t.getMonth()));
+        if (idx >= 0 && idx <= 5) counts[idx]++;
       });
 
-      expiryChart = new Chart(ctx, {
-        type: 'bar',
+      activityChart = new Chart(ctx, {
+        type: 'line',
         data: {
-          labels: ['Expired', 'H-7', 'H-30', '30+ Hari', 'No Date'],
+          labels: months,
           datasets: [{
-            label: 'Jumlah Kendaraan',
-            data: [expiryCategories['EXPIRED'], expiryCategories['H-7'], expiryCategories['H-30'], expiryCategories['30+ HARI'], expiryCategories['NO DATE']],
-            backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#10b981', '#94a3b8'],
-            borderRadius: 8
+            label: 'Jumlah Order',
+            data: counts,
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.12)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4
           }]
         },
         options: {
@@ -2214,101 +2294,230 @@ Natala Studio - Kirana Tanjung Pelakar`;
       });
     }
 
-    function renderActivityChart(data) {
-      const ctx = document.getElementById('activityChart').getContext('2d');
-      const isDark = document.documentElement.classList.contains('dark');
+    // --- Tata Kelola Order ---
+    const orderFilter = { status: 'semua', divisi: '' };
 
-      // Calculate monthly activity (last 6 months)
-      const months = [];
-      const monthlyCounts = {
-        desain: [],
-        print: [],
-        boutique: [],
-        jasa: []
-      };
-
-      for (let i = 5; i >= 0; i--) {
-        const date = new Date();
-        date.setMonth(date.getMonth() - i);
-        const monthLabel = date.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' });
-        months.push(monthLabel);
-
-        const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
-        const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
-
-        // Count items created in this month (simplified - assuming timestamp exists)
-        monthlyCounts.desain.push(0);
-        monthlyCounts.print.push(0);
-        monthlyCounts.boutique.push(0);
-        monthlyCounts.jasa.push(0);
-      }
-
-      activityChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: months,
-          datasets: [
-            {
-              label: 'Desain',
-              data: monthlyCounts.desain,
-              borderColor: '#3b82f6',
-              backgroundColor: 'rgba(59, 130, 246, 0.1)',
-              fill: true,
-              tension: 0.4
-            },
-            {
-              label: 'Percetakan',
-              data: monthlyCounts.print,
-              borderColor: '#6366f1',
-              backgroundColor: 'rgba(99, 102, 241, 0.1)',
-              fill: true,
-              tension: 0.4
-            },
-            {
-              label: 'Boutique',
-              data: monthlyCounts.boutique,
-              borderColor: '#ec4899',
-              backgroundColor: 'rgba(236, 72, 153, 0.1)',
-              fill: true,
-              tension: 0.4
-            },
-            {
-              label: 'Biro Jasa',
-              data: monthlyCounts.jasa,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              fill: true,
-              tension: 0.4
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                color: isDark ? '#f1f5f9' : '#334155',
-                font: { size: 10, weight: 'bold' },
-                padding: 12,
-                usePointStyle: true
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { color: isDark ? '#94a3b8' : '#64748b', stepSize: 1 },
-              grid: { color: isDark ? '#334155' : '#e2e8f0' }
-            },
-            x: {
-              ticks: { color: isDark ? '#f1f5f9' : '#334155', font: { weight: 'bold' } },
-              grid: { display: false }
-            }
-          }
-        }
+    function setOrderFilter(key, val, btn) {
+      orderFilter[key] = val;
+      document.querySelectorAll('#orderStatusChips .of-chip').forEach(b => {
+        b.className = 'of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700';
       });
+      if (btn) btn.className = 'of-chip px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest bg-slate-900 text-white';
+      renderOrdersTable();
+    }
+
+    function populateOrderDivisiFilter(orders) {
+      const sel = document.getElementById('orderDivisiFilter');
+      if (!sel) return;
+      const cur = sel.value;
+      const divs = [...new Set(orders.map(orderDivisiNorm).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">Semua Divisi</option>' + divs.map(d =>
+        '<option value="' + escapeHTML(d) + '">' + escapeHTML(d) + '</option>').join('');
+      sel.value = cur;
+      if (orderFilter.divisi === '') sel.value = '';
+    }
+
+    function orderStatusBadge(st) {
+      st = String(st || 'BARU').toUpperCase();
+      const map = {
+        'BARU': 'bg-blue-50 text-blue-600 border-blue-100',
+        'DIPROSES': 'bg-amber-50 text-amber-600 border-amber-100',
+        'SELESAI': 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        'DIBATALKAN': 'bg-red-50 text-red-600 border-red-100'
+      };
+      return '<span class="px-2.5 py-1 rounded-full text-[8px] font-900 uppercase tracking-widest border ' + (map[st] || map['BARU']) + '">' + escapeHTML(st) + '</span>';
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('tbodyOrders');
+      const empty = document.getElementById('ordersEmpty');
+      if (!tbody) return;
+      const orders = (window.currentData && window.currentData.orders) || [];
+      const q = (document.getElementById('orderSearch')?.value || '').toLowerCase();
+      const fDiv = document.getElementById('orderDivisiFilter')?.value || '';
+
+      const list = orders.filter(o => {
+        if (orderFilter.status !== 'semua' && orderStatusNorm(o) !== orderFilter.status) return false;
+        if (fDiv && orderDivisiNorm(o) !== fDiv) return false;
+        if (q) {
+          const hay = [o.order_id, o.nama_pemesan, o.no_wa_pemesan, o.produk_jasa].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      }).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(o => {
+        const wa = String(o.no_wa_pemesan || '').replace(/\D/g, '');
+        const waLink = wa ? 'https://wa.me/' + (wa.startsWith('0') ? '62' + wa.slice(1) : wa) : '#';
+        const detail = escapeHTML(o.produk_jasa || '-') +
+          (o.varian ? ' <span class="text-slate-400">(' + escapeHTML(o.varian) + ')</span>' : '') +
+          (o.qty ? ' <span class="text-slate-400">x' + escapeHTML(o.qty) + '</span>' : '');
+        const tgl = o.timestamp ? String(o.timestamp).substring(0, 16) : '-';
+        return '' +
+          '<tr class="hover:bg-slate-50/50 transition">' +
+            '<td class="px-4 py-4">' +
+              '<div class="font-bold text-slate-800 dark:text-white">' + escapeHTML(o.order_id || '-') + '</div>' +
+              '<div class="text-[9px] text-slate-400 font-semibold mt-0.5">' + escapeHTML(tgl) + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-4">' +
+              '<div class="font-bold text-slate-700 dark:text-slate-200">' + escapeHTML(o.nama_pemesan || '-') + '</div>' +
+              '<div class="text-[9px] text-slate-400 font-semibold mt-0.5">' + escapeHTML(o.no_wa_pemesan || '-') + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-4">' +
+              '<div class="font-bold text-slate-700 dark:text-slate-200">' + escapeHTML(orderDivisiNorm(o)) + '</div>' +
+              '<div class="text-[9px] text-slate-400 font-semibold mt-0.5">PIC: ' + escapeHTML(picNamaAdmin(o.pic_id)) + '</div>' +
+            '</td>' +
+            '<td class="px-4 py-4"><div class="text-[11px] leading-snug">' + detail + '</div>' +
+              (o.catatan ? '<div class="text-[9px] text-slate-400 italic mt-1 line-clamp-1" title="' + escapeHTML(o.catatan) + '">' + escapeHTML(o.catatan) + '</div>' : '') +
+            '</td>' +
+            '<td class="px-4 py-4 font-bold text-emerald-600 whitespace-nowrap">' + fmtRpAdmin(numVal(o.total_estimasi)) + '</td>' +
+            '<td class="px-4 py-4">' +
+              '<select data-prev="' + orderStatusNorm(o) + '" onchange="quickOrderStatus(' + o.row_index + ', this.value, this)" class="w-full p-2 bg-slate-50 dark:bg-slate-800 rounded-lg border-none outline-none text-[9px] font-900 uppercase tracking-wider cursor-pointer">' +
+                ['BARU', 'DIPROSES', 'SELESAI', 'DIBATALKAN'].map(s =>
+                  '<option value="' + s + '"' + (orderStatusNorm(o) === s ? ' selected' : '') + '>' + s + '</option>').join('') +
+              '</select>' +
+            '</td>' +
+            '<td class="px-4 py-4 text-center whitespace-nowrap">' +
+              '<div class="flex items-center justify-center space-x-2">' +
+                '<button onclick="bukaModalKwitansi(' + o.row_index + ')" class="text-amber-600 hover:scale-110 transition" title="Cetak Kwitansi"><i class="fas fa-file-invoice-dollar"></i></button>' +
+                '<a href="' + escapeHTML(waLink) + '" target="_blank" class="' + (wa ? 'text-green-500 hover:scale-110' : 'text-slate-300 pointer-events-none') + ' transition" title="Follow-up WA"><i class="fab fa-whatsapp text-lg"></i></a>' +
+                '<button onclick="openOrderModal(' + o.row_index + ')" class="text-blue-600 hover:scale-110 transition" title="Edit Order"><i class="fas fa-edit"></i></button>' +
+                '<button onclick="deleteOrderAdminRow(' + o.row_index + ')" class="text-red-500 hover:scale-110 transition" title="Hapus Order"><i class="fas fa-trash"></i></button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function quickOrderStatus(rowIndex, status, sel) {
+      const prev = sel.dataset.prev || '';
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          sel.dataset.prev = status;
+          showToast(res.message);
+        } else {
+          alert((res && res.message) || 'Gagal update status');
+          sel.value = prev;
+        }
+      }).withFailureHandler(function() { sel.value = prev; }).updateOrderStatusAdmin(rowIndex, status, window.currentUserSession?.username);
+    }
+
+    function populatePicSelects() {
+      const pics = (window.currentData && window.currentData.pics) || [];
+      const opts = pics.map(p =>
+        '<option value="' + escapeHTML(p.pic_id) + '">' + escapeHTML(p.pic_id.toUpperCase() + (p.nama ? ' — ' + p.nama : '')) + '</option>').join('');
+      document.querySelectorAll('select[data-pic-source="users"]').forEach(sel => {
+        const cur = sel.value;
+        sel.innerHTML = opts || sel.innerHTML;
+        if (cur) sel.value = cur;
+      });
+      const ofPic = document.getElementById('ofPicId');
+      if (ofPic && pics.length) {
+        const cur = ofPic.value;
+        ofPic.innerHTML = opts;
+        if (cur) ofPic.value = cur;
+      }
+    }
+
+    function openOrderModal(rowIndex) {
+      document.getElementById('orderModal').classList.remove('hidden');
+      const isEdit = rowIndex !== undefined && rowIndex !== null;
+      document.getElementById('orderModalTitle').textContent = isEdit ? 'Edit Order' : 'Order Baru';
+      document.getElementById('orderRowIndex').value = isEdit ? rowIndex : '';
+
+      const orders = (window.currentData && window.currentData.orders) || [];
+      const o = isEdit ? orders.find(x => x.row_index === rowIndex) : null;
+      document.getElementById('ofOrderId').value = o ? (o.order_id || '') : '';
+      document.getElementById('ofDivisi').value = o ? orderDivisiNorm(o) : 'Biro Jasa';
+      document.getElementById('ofStatus').value = o ? orderStatusNorm(o) : 'BARU';
+      document.getElementById('ofNama').value = o ? (o.nama_pemesan || '') : '';
+      document.getElementById('ofWa').value = o ? (o.no_wa_pemesan || '') : '';
+      document.getElementById('ofProduk').value = o ? (o.produk_jasa || '') : '';
+      document.getElementById('ofVarian').value = o ? (o.varian || '') : '';
+      document.getElementById('ofQty').value = o ? (o.qty || '') : '';
+      document.getElementById('ofTotal').value = o ? (o.total_estimasi || '') : '';
+      document.getElementById('ofCatatan').value = o ? (o.catatan || '') : '';
+      if (o && o.pic_id) {
+        // tunggu populatePicSelects
+        setTimeout(() => { document.getElementById('ofPicId').value = o.pic_id; }, 0);
+      }
+      populatePicSelects();
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    function submitOrderForm(e) {
+      e.preventDefault();
+      const rowIndex = document.getElementById('orderRowIndex').value;
+      const data = {
+        order_id: document.getElementById('ofOrderId').value.trim(),
+        divisi: document.getElementById('ofDivisi').value,
+        pic_id: document.getElementById('ofPicId').value,
+        status_order: document.getElementById('ofStatus').value,
+        nama_pemesan: document.getElementById('ofNama').value.trim(),
+        no_wa_pemesan: document.getElementById('ofWa').value.trim(),
+        produk_jasa: document.getElementById('ofProduk').value.trim(),
+        varian: document.getElementById('ofVarian').value.trim(),
+        qty: document.getElementById('ofQty').value.trim(),
+        total_estimasi: document.getElementById('ofTotal').value.trim(),
+        catatan: document.getElementById('ofCatatan').value.trim()
+      };
+      const btn = document.getElementById('btnSaveOrder');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> MENYIMPAN...';
+      const isEdit = rowIndex !== '';
+      const runner = isEdit
+        ? google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).updateOrderAdmin(rowIndex, data, window.currentUserSession?.username)
+        : google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).addOrderAdmin(data, window.currentUserSession?.username);
+      runner.withFailureHandler(err => {
+        alert('Gagal menyimpan order: ' + err);
+        btn.disabled = false;
+        btn.innerText = 'SIMPAN ORDER';
+      });
+      function finishOrderSave(res) {
+        if (res && res.success) {
+          showToast(res.message);
+          closeOrderModal();
+          renderAdminTable();
+        } else {
+          alert((res && res.message) || 'Gagal menyimpan order');
+        }
+        btn.disabled = false;
+        btn.innerText = 'SIMPAN ORDER';
+      }
+    }
+
+    function deleteOrderAdminRow(rowIndex) {
+      if (!confirm('Hapus order ini dari sheet Orders?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          showToast(res.message);
+          renderAdminTable();
+        } else {
+          alert((res && res.message) || 'Gagal menghapus order');
+        }
+      }).deleteOrderAdmin(rowIndex, window.currentUserSession?.username);
+    }
+
+    function deleteCatalogRow(sheetName, rowIndex) {
+      if (!confirm('Hapus data ini dari sheet ' + sheetName + '?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.success) {
+          showToast(res.message);
+          renderAdminTable();
+        } else {
+          alert((res && res.message) || 'Gagal menghapus data');
+        }
+      }).deleteDataFromSheet(sheetName, rowIndex, window.currentUserSession?.username);
     }
 
     function renderAdminTable() {
@@ -2322,30 +2531,45 @@ Natala Studio - Kirana Tanjung Pelakar`;
         // Render analytics as well
         renderAnalytics(data);
         
-        // Render Desain
+        // Render Desain (IT & Web)
         let hDesain = '';
-        (data.desain || []).sort((a, b) => b.row_index - a.row_index).forEach(item => {
-          // Cari nomor WA dengan beberapa kemungkinan kunci (whatsapp, wa, no_whatsapp, dll)
+        (data.desain || data.it || []).sort((a, b) => b.row_index - a.row_index).forEach(item => {
           const waNum = item.whatsapp || item.wa || item.no_whatsapp || item.no_wa || '';
-          hDesain += `
-            <tr class="hover:bg-slate-50/50 transition">
-              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.nama)}</td>
-              <td class="px-6 py-5"><span class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">${escapeHTML(item.tag)}</span></td>
-              <td class="px-6 py-5 italic text-slate-400 max-w-sm break-words">${escapeHTML(item.deskripsi)}</td>
-              <td class="px-6 py-5 whitespace-nowrap">
-                <span class="${item.status === 'SELESAI' ? 'bg-green-50 text-green-700 border-green-100' : item.status === 'DITOLAK' ? 'bg-red-50 text-red-700 border-red-100' : 'bg-blue-50 text-blue-700 border-blue-100'} px-3 py-1 rounded-full text-[9px] font-bold border italic tracking-wide">
-                  ${escapeHTML(item.status || 'ON PROCESS')}
-                </span>
-              </td>
-              <td class="px-6 py-5 text-center whitespace-nowrap">
-                <div class="flex items-center justify-center space-x-3">
-                  <button onclick="openEditModal('Desain', ${item.row_index})" class="text-blue-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
-                  <a href="https://wa.me/${fixWA(waNum)}" target="_blank" class="text-green-500 hover:scale-110 transition ${waNum ? '' : 'hidden'}" title="Hubungi WA"><i class="fab fa-whatsapp text-lg"></i></a>
-                </div>
-              </td>
-            </tr>`;
+          const imgUrl = (item.linkgambar || item.gambar_url || '').trim();
+          const hargaNum = numVal(item.harga);
+          const hargaTxt = adminPriceCell(item);
+          const tipeOrder = String(item.tipe_order || 'quote').toUpperCase();
+          const st = String(item.status || 'ON PROCESS').toUpperCase();
+          const stClass = st === 'SELESAI' ? 'bg-green-50 text-green-700 border-green-100'
+            : st === 'DITOLAK' ? 'bg-red-50 text-red-700 border-red-100'
+            : 'bg-amber-50 text-amber-700 border-amber-100';
+          const thumbHtml = /^(https?:\/\/|data:image)/i.test(imgUrl)
+            ? '<img src="' + escapeHTML(imgUrl) + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0" onerror="this.onerror=null; this.outerHTML=\'<span class=&quot;w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0&quot;><i class=&quot;fas fa-laptop-code&quot;></i></span>\';">'
+            : '<span class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-laptop-code"></i></span>';
+          hDesain += '<tr class="hover:bg-slate-50/50 transition">'
+            + '<td class="px-6 py-5 min-w-[240px]">'
+            + '<div class="flex items-center gap-3">' + thumbHtml
+            + '<div class="min-w-0">'
+            + '<div class="font-bold text-slate-800 dark:text-white line-clamp-2">' + escapeHTML(item.nama || item.judul || '-') + '</div>'
+            + '<span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-100">PIC: ' + escapeHTML(String(item.pic_id || 'faris').toUpperCase()) + '</span>'
+            + '</div></div></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap">'
+            + '<span class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">' + escapeHTML(item.tag || '-') + '</span>'
+            + '<div class="mt-1"><span class="px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-slate-100 text-slate-500">' + escapeHTML(tipeOrder) + '</span></div>'
+            + '</td>'
+            + '<td class="px-6 py-5 whitespace-nowrap font-bold text-emerald-600">' + hargaTxt
+            + (item.varian ? '<div class="text-[10px] text-slate-500 font-medium max-w-[160px] truncate mt-0.5" title="' + escapeHTML(item.varian) + '">' + escapeHTML(item.varian) + '</div>' : '')
+            + '</td>'
+            + '<td class="px-6 py-5 max-w-xs"><p class="line-clamp-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed" title="' + escapeHTML(item.deskripsi || '') + '">' + escapeHTML(item.deskripsi || '-') + '</p></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap text-slate-600 dark:text-slate-300">' + (waNum ? escapeHTML(waNum) : '-') + '</td>'
+            + '<td class="px-6 py-5 whitespace-nowrap"><span class="' + stClass + ' px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">' + escapeHTML(st || 'ON PROCESS') + '</span></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap text-right"><div class="flex items-center justify-end gap-1.5">'
+            + '<button onclick="openEditModal(\'IT\', ' + item.row_index + ')" class="text-blue-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>'
+            + '<button onclick="deleteCatalogRow(\'IT\', ' + item.row_index + ')" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>'
+            + '<a href="https://wa.me/' + fixWA(waNum) + '" target="_blank" class="text-green-500 hover:scale-110 transition ' + (waNum ? '' : 'hidden') + '" title="Chat WA"><i class="fab fa-whatsapp"></i></a>'
+            + '</div></td></tr>';
         });
-        document.getElementById('tbodyDesain').innerHTML = hDesain || '<tr><td colspan="5" class="p-8 text-center text-slate-400">Tidak ada data desain</td></tr>';
+        document.getElementById('tbodyDesain').innerHTML = hDesain || '<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada data desain</td></tr>';
 
         // Render Percetakan
         let hPrint = '';
@@ -2375,48 +2599,33 @@ Natala Studio - Kirana Tanjung Pelakar`;
             statusClass = 'bg-green-50 text-green-700 border-green-100';
           }
 
-        hPrint += `
-          <tr class="hover:bg-slate-50/50 transition">
-            <td class="px-6 py-5">
-              <div class="font-bold text-slate-800">${escapeHTML(item.deskripsi || '-')}</div>
-              <div class="text-[10px] text-slate-400 dark:text-slate-500 line-clamp-1 mt-1 font-medium max-w-xs break-words" title="${escapeHTML(item.keterangan || '')}">
-                ${escapeHTML(item.keterangan) || 'BELUM ADA KETERANGAN'}
-              </div>
-            </td>
-            <td class="px-6 py-5 text-indigo-600 font-bold whitespace-nowrap">${formatCurrency(item.harga)}</td>
-            <td class="px-6 py-5 text-slate-700 whitespace-nowrap">${escapeHTML(item.min_order || '1 Pcs')}</td>
-            <td class="px-6 py-5 text-center">
-              ${(() => {
-                const ikon = (item.ikon || '').trim();
-                // Cek apakah data berupa Link Gambar (http:// atau https:// atau data:image)
-                if (/^(https?:\/\/|data:image)/i.test(ikon)) {
-                  return `<img src="${ikon}" alt="${item.deskripsi || 'Ikon'}" class="w-8 h-8 object-cover rounded-md mx-auto border border-slate-100 shadow-sm cursor-pointer hover:scale-110 transition" onclick="openImagePreview('${ikon}', '${item.deskripsi || 'Gambar'}')" title="Klik untuk memperbesar" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fas fa-image text-slate-300 text-lg\\'></i>';" />`;
-                } 
-                // Jika berupa class FontAwesome
-                else if (ikon !== '') {
-                  const faClass = ikon.startsWith('fa') ? ikon : `fas fa-${ikon}`;
-                  return `<i class="${faClass} text-slate-500 text-lg"></i>`;
-                } 
-                // Fallback jika kosong
-                else {
-                  return `<i class="fas fa-tag text-slate-300 text-lg"></i>`;
-                }
-              })()}
-            </td>
-            <td class="px-6 py-5 whitespace-nowrap">
-              <span class="${statusClass} px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">
-                ${escapeHTML(statusText)}
-              </span>
-            </td>
-            <td class="px-6 py-5 text-center whitespace-nowrap">
-              <div class="flex items-center justify-center space-x-3">
-                <button onclick="openEditModal('Percetakan', ${item.row_index})" class="text-indigo-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
-                <a href="https://wa.me/${fixWA(waNum)}" target="_blank" class="text-green-500 hover:scale-110 transition ${waNum ? '' : 'hidden'}" title="Hubungi WA"><i class="fab fa-whatsapp text-lg"></i></a>
-              </div>
-            </td>
-          </tr>`;
+        hPrint += '<tr class="hover:bg-slate-50/50 transition">'
+          + '<td class="px-6 py-5 min-w-[260px] max-w-md">'
+          + '<div class="font-bold uppercase text-slate-800">' + escapeHTML(item.deskripsi || '-') + '</div>'
+          + '<span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-indigo-50 text-indigo-600 border border-indigo-100">PIC: ' + escapeHTML(String(item.pic_id || 'adi').toUpperCase()) + '</span>'
+          + '<div class="text-slate-500 text-[11px] mt-1 max-w-xs line-clamp-2" title="' + escapeHTML(item.keterangan || '') + '">'
+          + escapeHTML(item.keterangan || 'Belum ada keterangan')
+          + '</div></td>'
+          + '<td class="px-6 py-5 whitespace-nowrap font-bold text-indigo-600">' + adminPriceCell(item) + '</td>'
+          + '<td class="px-6 py-5 whitespace-nowrap text-center text-slate-700">' + escapeHTML(item.min_order || '1 Pcs') + '</td>'
+          + '<td class="px-6 py-5 whitespace-nowrap">' + (() => {
+            const ikon = escapeHTML((item.ikon || '').trim());
+            if (/^(https?:\/\/|data:image)/i.test(ikon)) {
+              return '<img src="' + ikon + '" alt="' + escapeHTML(item.deskripsi || 'Ikon') + '" class="w-10 h-10 rounded-lg object-cover border border-slate-100 shadow-sm cursor-pointer hover:scale-110 transition" onclick="openImagePreview(\'' + ikon + '\', \'' + escapeHTML(item.deskripsi || 'Gambar') + '\')" title="Klik untuk memperbesar" onerror="this.onerror=null; this.outerHTML=\'<i class=&quot;fas fa-image text-slate-300 text-lg&quot;></i>\';" />';
+            } else if (ikon !== '') {
+              const faClass = ikon.startsWith('fa') ? ikon : 'fas fa-' + ikon;
+              return '<i class="' + faClass + ' text-slate-500 text-lg"></i>';
+            }
+            return '<i class="fas fa-tag text-slate-300 text-lg"></i>';
+          })() + '</td>'
+          + '<td class="px-6 py-5 whitespace-nowrap"><span class="' + statusClass + ' px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">' + escapeHTML(statusText) + '</span></td>'
+          + '<td class="px-6 py-5 whitespace-nowrap text-right"><div class="flex items-center justify-end gap-2">'
+          + '<button onclick="openEditModal(\'Percetakan\', ' + item.row_index + ')" class="text-indigo-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>'
+          + '<button onclick="deleteCatalogRow(\'Percetakan\', ' + item.row_index + ')" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>'
+          + '<a href="https://wa.me/' + fixWA(waNum) + '" target="_blank" class="text-green-500 hover:scale-110 transition ' + (waNum ? '' : 'hidden') + '" title="Hubungi WA"><i class="fab fa-whatsapp text-lg"></i></a>'
+          + '</div></td></tr>';
         });
-        document.getElementById('tbodyPrint').innerHTML = hPrint || '<tr><td colspan="5" class="p-8 text-center text-slate-400">Tidak ada data percetakan</td></tr>';
+        document.getElementById('tbodyPrint').innerHTML = hPrint || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data percetakan</td></tr>';
 
         // Render Boutique
         let hBoutique = '';
@@ -2426,10 +2635,10 @@ Natala Studio - Kirana Tanjung Pelakar`;
           
           hBoutique += `
             <tr class="hover:bg-slate-50/50 transition">
-              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.judul)}</td>
+              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.judul)}<div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || '-').toUpperCase())}</div></td>
               <td class="px-6 py-5"><span class="bg-pink-50 text-pink-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">${escapeHTML(item.kategori || 'BOUTIQUE')}</span></td>
-              <td class="px-6 py-5 italic text-slate-400 max-w-sm break-words">${escapeHTML(item.deskripsi)}</td>
-              <td class="px-6 py-5 font-bold text-pink-600 whitespace-nowrap">${escapeHTML(formatCurrency(item.harga))}</td>
+              <td class="px-6 py-5 italic text-slate-400 max-w-xs line-clamp-2" title="${escapeHTML(item.deskripsi || '')}">${escapeHTML(item.deskripsi)}</td>
+              <td class="px-6 py-5 font-bold text-pink-600 whitespace-nowrap">${adminPriceCell(item)}</td>
               <td class="px-6 py-5 text-slate-700 whitespace-nowrap">${escapeHTML(item.min_order || '1 Pcs')}</td>
               <td class="px-6 py-5 whitespace-nowrap">
                 <span class="${statusClass} px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">
@@ -2439,12 +2648,43 @@ Natala Studio - Kirana Tanjung Pelakar`;
               <td class="px-6 py-5 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center space-x-3">
                   <button onclick="openEditModal('Boutique', ${item.row_index})" class="text-pink-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
+                  <button onclick="deleteCatalogRow('Boutique', ${item.row_index})" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>
                   ${item.gambar_url ? `<button onclick="openImagePreview('${escapeHTML(item.gambar_url)}', '${escapeHTML(item.judul)}')" class="text-indigo-500 hover:scale-110 transition" title="Lihat Gambar"><i class="fas fa-image text-lg"></i></button>` : ''}
                 </div>
               </td>
             </tr>`;
         });
         document.getElementById('tbodyBoutique').innerHTML = hBoutique || '<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada data boutique</td></tr>';
+
+        // Render Fashion
+        let hFashion = '';
+        (data.fashion || []).sort((a, b) => b.row_index - a.row_index).forEach(item => {
+          let statusText = (item.status || 'READY').toUpperCase();
+          let statusClass = statusText === 'DITOLAK' || statusText === 'HABIS' ? 'bg-red-50 text-red-700 border-red-100' : 'bg-green-50 text-green-700 border-green-100';
+          hFashion += `
+            <tr class="hover:bg-slate-50/50 transition">
+              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.judul)}<div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || 'nia').toUpperCase())}</div></td>
+              <td class="px-6 py-5"><span class="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">${escapeHTML(item.kategori || 'FASHION')}</span></td>
+              <td class="px-6 py-5 font-bold text-orange-600 whitespace-nowrap">${adminPriceCell(item)}</td>
+              <td class="px-6 py-5 text-slate-700 whitespace-nowrap">${escapeHTML(item.stok || '-')}</td>
+              <td class="px-6 py-5 whitespace-nowrap">
+                <span class="${statusClass} px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">
+                  ${escapeHTML(statusText)}
+                </span>
+              </td>
+              <td class="px-6 py-5 text-center whitespace-nowrap">
+                ${item.shopee_url ? `<a href="${escapeHTML(item.shopee_url)}" target="_blank" class="text-orange-500 hover:scale-110 transition" title="Buka Shopee"><i class="fas fa-bag-shopping text-lg"></i></a>` : '<span class="text-slate-300 text-[9px] italic">-</span>'}
+              </td>
+              <td class="px-6 py-5 text-center whitespace-nowrap">
+                <div class="flex items-center justify-center space-x-3">
+                  <button onclick="openEditModal('Fashion', ${item.row_index})" class="text-orange-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
+                  <button onclick="deleteCatalogRow('Fashion', ${item.row_index})" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>
+                  ${item.gambar_url ? `<button onclick="openImagePreview('${escapeHTML(item.gambar_url)}', '${escapeHTML(item.judul)}')" class="text-indigo-500 hover:scale-110 transition" title="Lihat Gambar"><i class="fas fa-image text-lg"></i></button>` : ''}
+                </div>
+              </td>
+            </tr>`;
+        });
+        document.getElementById('tbodyFashion').innerHTML = hFashion || '<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada data fashion</td></tr>';
 
         // Render Biro Jasa
         let hJasa = '';
@@ -2552,6 +2792,43 @@ Terima kasih.`;
         });
         document.getElementById('tbodyJasa').innerHTML = hJasa || '<tr><td colspan="11" class="p-8 text-center text-slate-400">Tidak ada data biro jasa</td></tr>';
 
+        // Render Surat (Layanan Biro Jasa)
+        let hSurat = '';
+        (data.surat || []).sort((a, b) => b.row_index - a.row_index).forEach(item => {
+          const st = String(item.status || 'LAYANAN').toUpperCase();
+          const stClass = st === 'SELESAI' || st === 'LAYANAN' || st === 'AKTIF' || st === 'TERSEDIA' ? 'bg-green-50 text-green-700 border-green-100'
+            : st === 'DITOLAK' ? 'bg-red-50 text-red-700 border-red-100'
+            : 'bg-amber-50 text-amber-700 border-amber-100';
+          const imgUrl = (item.gambar_url || '').trim();
+          const thumbHtml = /^(https?:\/\/|data:image)/i.test(imgUrl)
+            ? '<img src="' + escapeHTML(imgUrl) + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0" onerror="this.onerror=null; this.outerHTML=\'<span class=&quot;w-12 h-12 rounded-xl bg-teal-50 text-teal-500 flex items-center justify-center flex-shrink-0&quot;><i class=&quot;fas fa-file-signature&quot;></i></span>\';">'
+            : '<span class="w-12 h-12 rounded-xl bg-teal-50 text-teal-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-file-signature"></i></span>';
+          const hargaNum = numVal(item.harga);
+          const hargaTxt = adminPriceCell(item);
+          const tipeOrder = String(item.tipe_order || 'quote').toUpperCase();
+          hSurat += '<tr class="hover:bg-slate-50/50 transition">'
+            + '<td class="px-6 py-5 min-w-[240px]">'
+            + '<div class="flex items-center gap-3">' + thumbHtml
+            + '<div class="min-w-0">'
+            + '<div class="font-bold text-slate-800 dark:text-white line-clamp-2">' + escapeHTML(item.judul || item.layanan || '-') + '</div>'
+            + '<span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-teal-50 text-teal-600 border border-teal-100">PIC: ' + escapeHTML(String(item.pic_id || 'sahri').toUpperCase()) + '</span>'
+            + '</div></div></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap">'
+            + '<span class="bg-teal-50 text-teal-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">' + escapeHTML(item.kategori || 'BIRO JASA') + '</span>'
+            + '<div class="mt-1"><span class="px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-slate-100 text-slate-500">' + escapeHTML(tipeOrder) + '</span></div>'
+            + '</td>'
+            + '<td class="px-6 py-5 whitespace-nowrap font-bold text-emerald-600">' + hargaTxt
+            + (item.estimasi ? '<div class="text-[10px] text-slate-500 font-medium mt-0.5">' + escapeHTML(item.estimasi) + '</div>' : '')
+            + '</td>'
+            + '<td class="px-6 py-5 max-w-xs"><p class="line-clamp-2 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed" title="' + escapeHTML(item.deskripsi || '') + '">' + escapeHTML(item.deskripsi || '-') + '</p></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap"><span class="' + stClass + ' px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-wide">' + escapeHTML(st) + '</span></td>'
+            + '<td class="px-6 py-5 whitespace-nowrap text-right"><div class="flex items-center justify-end gap-1.5">'
+            + '<button onclick="openEditModal(\'Surat\', ' + item.row_index + ')" class="text-teal-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>'
+            + '<button onclick="deleteCatalogRow(\'Surat\', ' + item.row_index + ')" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>'
+            + '</div></td></tr>';
+        });
+        document.getElementById('tbodySurat').innerHTML = hSurat || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data surat</td></tr>';
+
       })
       .withFailureHandler(err => console.error("Error loading table:", err))
       .getAllDataForDashboard(window.currentUserSession?.username);
@@ -2560,8 +2837,9 @@ Terima kasih.`;
     function openEditModal(sheetName, rowIndex) {
       const modal = document.getElementById('editModal');
       const fieldsContainer = document.getElementById('editFields');
-      const sheetKey = sheetName === "Biro Jasa" ? "biroJasa" : sheetName.toLowerCase();
-      const item = window.currentData[sheetKey].find(x => x.row_index === rowIndex);
+      const sheetKey = sheetName === "Biro Jasa" ? "biroJasa" : (sheetName === "IT" ? "desain" : sheetName.toLowerCase());
+      const dataKey = sheetName === "Surat" ? "surat" : sheetKey;
+      const item = window.currentData[dataKey].find(x => x.row_index === rowIndex);
       
       if (!item) {
         console.error("Item tidak ditemukan untuk diedit:", sheetName, rowIndex);
@@ -2577,10 +2855,12 @@ Terima kasih.`;
 
       // Mendefinisikan urutan dan daftar field yang akan ditampilkan di modal
       const fieldConfig = {
-        "Desain": ['nama', 'tag', 'linkgambar', 'deskripsi', 'whatsapp', 'status'],
-        "Percetakan": ['deskripsi', 'harga', 'ikon', 'whatsapp', 'status', 'keterangan', 'min_order'],
-        "Boutique": ['judul', 'kategori', 'deskripsi', 'harga', 'min_order', 'gambar_url', 'status'],
-        "Biro Jasa": ['layanan', 'nama', 'merek', 'type', 'nomor_kendaraan', 'deskripsi', 'durasi', 'aktif', 'whatsapp', 'foto_stnk']
+        "IT": ['nama', 'tag', 'linkgambar', 'deskripsi', 'whatsapp', 'status', 'harga', 'diskon', 'pic_id', 'tipe_order', 'varian', 'shopee_url', 'wa_url'],
+        "Percetakan": ['deskripsi', 'harga', 'diskon', 'ikon', 'whatsapp', 'status', 'keterangan', 'min_order', 'pic_id', 'tipe_order', 'shopee_url', 'wa_url'],
+        "Boutique": ['judul', 'kategori', 'deskripsi', 'harga', 'diskon', 'min_order', 'gambar_url', 'status', 'pic_id', 'tipe_order', 'varian', 'shopee_url', 'wa_url'],
+        "Fashion": ['judul', 'kategori', 'deskripsi', 'harga', 'diskon', 'stok', 'gambar_url', 'status', 'pic_id', 'tipe_order', 'varian', 'shopee_url', 'wa_url'],
+        "Biro Jasa": ['layanan', 'nama', 'merek', 'type', 'nomor_kendaraan', 'deskripsi', 'durasi', 'aktif', 'whatsapp', 'foto_stnk'],
+        "Surat": ['judul', 'kategori', 'deskripsi', 'harga', 'diskon', 'estimasi', 'gambar_url', 'status', 'pic_id', 'tipe_order']
       };
 
       const fieldsToShow = fieldConfig[sheetName] || Object.keys(item).filter(k => k !== 'row_index' && k !== 'timestamp');
@@ -2597,7 +2877,7 @@ Terima kasih.`;
           }
           inputField += `</select>`;
         } else if (key === 'status' && sheetName === "Boutique") {
-          const options = { "AKTIF": "TAMPILKAN DI KATALOG", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
+          const options = { "Ready": "READY (SIAP KIRIM)", "Pre-Order": "PRE-ORDER", "AKTIF": "AKTIF", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
           inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
           for (const optValue in options) {
             inputField += `<option value="${escapeHTML(optValue)}" ${value === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
@@ -2610,7 +2890,35 @@ Terima kasih.`;
             inputField += `<option value="${escapeHTML(opt)}" ${value === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`;
           });
           inputField += `</select>`;
-        } else if ((key === 'status' && sheetName === "Desain") || (key === 'durasi' && sheetName === "Biro Jasa")) {
+        } else if (key === 'status' && sheetName === "Fashion") {
+          const options = { "Ready": "READY (SIAP KIRIM)", "Habis": "HABIS", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
+          inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
+          for (const optValue in options) {
+            inputField += `<option value="${escapeHTML(optValue)}" ${value === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
+          }
+          inputField += `</select>`;
+        } else if (key === 'pic_id' && (sheetName === "Boutique" || sheetName === "Fashion" || sheetName === "IT" || sheetName === "Percetakan" || sheetName === "Surat")) {
+          const options = ["zain", "nia", "faris", "adi", "sahri"];
+          inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
+          options.forEach(opt => {
+            inputField += `<option value="${escapeHTML(opt)}" ${value === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`;
+          });
+          inputField += `</select>`;
+        } else if (key === 'tipe_order' && (sheetName === "Boutique" || sheetName === "Fashion" || sheetName === "IT" || sheetName === "Percetakan" || sheetName === "Surat")) {
+          const options = sheetName === "Surat" ? ["quote", "direct", "preorder"] : ["direct", "preorder"];
+          inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
+          options.forEach(opt => {
+            inputField += `<option value="${escapeHTML(opt)}" ${value === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`;
+          });
+          inputField += `</select>`;
+        } else if (key === 'status' && sheetName === "Surat") {
+          const options = ["LAYANAN", "SELESAI", "DITOLAK"];
+          inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
+          options.forEach(opt => {
+            inputField += `<option value="${escapeHTML(opt)}" ${value === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`;
+          });
+          inputField += `</select>`;
+        } else if ((key === 'status' && sheetName === "IT") || (key === 'durasi' && sheetName === "Biro Jasa")) {
           const options = ["ON PROCESS", "SELESAI", "DITOLAK"];
           inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
           options.forEach(opt => {
@@ -2626,7 +2934,9 @@ Terima kasih.`;
           inputField += `</select>`;
         } else if (key === 'aktif' && sheetName === "Biro Jasa") {
           inputField = `<input type="date" name="${escapeHTML(key)}" value="${value}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium">`;
-        } else if (key === 'foto_stnk' || key === 'linkgambar' || key === 'gambar_url') {
+        } else if (key === 'diskon') {
+          inputField = `<input type="number" name="${escapeHTML(key)}" value="${value}" min="0" max="100" placeholder="0" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold">`;
+        } else if (key === 'foto_stnk' || key === 'linkgambar' || key === 'gambar_url' || key === 'shopee_url' || key === 'wa_url') {
           inputField = `<input type="url" name="${escapeHTML(key)}" value="${value}" placeholder="https://..." class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium">`;
         } else if (key === 'ikon') {
           inputField = `<input type="text" name="${escapeHTML(key)}" value="${value}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium">`;
@@ -2734,6 +3044,40 @@ Terima kasih.`;
       document.getElementById('containerKuasa').innerHTML = '';
     }
 
+    function bukaModalKwitansi(rowIndex) {
+      const orders = (window.currentData && window.currentData.orders) || [];
+      const order = orders.find(o => o.row_index === rowIndex);
+      if (!order) { showToast('Data order tidak ditemukan'); return; }
+
+      const modal = document.getElementById('modalKwitansi');
+      const container = document.getElementById('containerKwitansi');
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full gap-3 text-slate-500">
+          <i class="fas fa-spinner animate-spin text-3xl text-amber-600"></i>
+          <p class="text-xs font-semibold">Memuat Kwitansi...</p>
+        </div>`;
+      modal.classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(function(htmlContent) {
+          container.innerHTML = htmlContent;
+        })
+        .withFailureHandler(function(error) {
+          console.error('Gagal memuat Kwitansi:', error);
+          container.innerHTML = `<div class="p-8 text-center text-red-500"><p class="font-bold">Gagal memuat template kwitansi.</p><p class="text-xs mt-2">${error.message || error}</p></div>`;
+        })
+        .getKwitansiHtml(JSON.stringify(order));
+    }
+
+    function closeModalKwitansi() {
+      document.getElementById('modalKwitansi').classList.add('hidden');
+      document.getElementById('containerKwitansi').innerHTML = '';
+    }
+
+    function printKwitansi() {
+      window.print();
+    }
+
     function previewStnk(url) {
       if (!url || !/^(https?:\/\/)/i.test(url)) return;
       const modal = document.getElementById('modalPreviewStnk');
@@ -2768,7 +3112,7 @@ Terima kasih.`;
       
       rawData.forEach((v, k) => {
         // Jangan ubah kapitalisasi untuk nama sheet, index baris, dan URL gambar/stnk
-        if (k === 'sheet_name' || k === 'row_index' || k === 'foto_stnk' || k === 'linkgambar' || k === 'gambar_url' || k === 'ikon') {
+        if (k === 'sheet_name' || k === 'row_index' || k === 'foto_stnk' || k === 'linkgambar' || k === 'gambar_url' || k === 'shopee_url' || k === 'wa_url' || k === 'ikon' || k === 'pic_id' || k === 'tipe_order' || k === 'varian') {
           formData[k] = v;
         } else {
           formData[k] = typeof v === 'string' ? v.toUpperCase() : v;
@@ -2907,6 +3251,682 @@ Terima kasih.`;
         });
     }
     document.addEventListener('DOMContentLoaded', initializeObfuscation);
+  </script>
+
+  <script>
+  // ============================================================
+  // MARKETPLACE HYBRID — Natala Studio (frontend)
+  // Etalase terpisah per divisi + Lacak Berkas khusus.
+  // ============================================================
+  (function () {
+    'use strict';
+
+    var MP_CART_KEY = 'mp_cart_v1';
+    var MP_PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#94a3b8">NATALA STUDIO</text></svg>');
+
+    // Direktori PIC bawaan — fallback bila tab Users belum punya is_pic.
+    // Nama pribadi sengaja TIDAK disimpan/ditampilkan di UI publik.
+    var PIC_DIRECTORY = {
+      faris: { divisi: 'IT & Web / Biro Jasa', no_wa: '6281290320438' },
+      zain: { divisi: 'Konveksi', no_wa: '6281938929455' },
+      nia: { divisi: 'Fashion Ready', no_wa: '6281938929455' },
+      adi: { divisi: 'Desain & Percetakan', no_wa: '6281233223830' }
+    };
+
+    var MP_SECTIONS = [
+      { key: 'itweb', chip: 'itweb', title: 'IT & Web Development', sub: 'Website, Sistem & Aplikasi', pic: 'faris', divisi: 'IT & Web' },
+      { key: 'konveksi', chip: 'konveksi', title: 'Konveksi & Custom Jahit', sub: 'Seragam, Bordir & Jahitan Custom', pic: 'zain', divisi: 'Konveksi' },
+      { key: 'fashion', chip: 'fashion', title: 'Fashion Ready', sub: 'Busana Ready Stock Kualitas Premium', pic: 'nia', divisi: 'Fashion Ready' },
+      { key: 'desaintcetak', chip: 'desaintcetak', title: 'Desain & Percetakan', sub: 'Kartu Nama, Brosur, Kalender & Cetak Offset', pic: 'adi', divisi: 'Desain & Percetakan' },
+      { key: 'birojasa', chip: 'birojasa', title: 'Layanan Biro Jasa & Administrasi Kendaraan', sub: 'KIR, Mutasi, STNK & Dokumen Legal', pic: 'faris', divisi: 'Biro Jasa' }
+    ];
+
+    var MP_DIVISI = [
+      { key: 'semua', label: 'Semua' },
+      { key: 'itweb', label: 'IT & Web' },
+      { key: 'birojasa', label: 'Biro Jasa' },
+      { key: 'konveksi', label: 'Konveksi' },
+      { key: 'fashion', label: 'Fashion Ready' },
+      { key: 'desaintcetak', label: 'Desain & Cetak' }
+    ];
+
+    var MP_TIPE = [
+      { key: 'semua', label: 'Semua Tipe' },
+      { key: 'direct', label: 'Siap Kirim' },
+      { key: 'preorder', label: 'Pre-Order' },
+      { key: 'quote', label: 'Jasa & Konsultasi' }
+    ];
+
+    var state = { divisi: 'semua', tipe: 'semua', sort: 'default', q: '' };
+    var mpData = { pics: [], katalog: { desain: [], boutique: [], fashion: [], percetakan: [] }, trackingBiroJasa: [] };
+    var mpCart = loadCart();
+    var currentItem = null;
+    var currentVariant = '';
+    var groupMeta = {};
+
+    // ---------- helpers ----------
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem(MP_CART_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveCart() { localStorage.setItem(MP_CART_KEY, JSON.stringify(mpCart)); updateCartBadge(); }
+
+    function picOf(picId) {
+      picId = String(picId || '').toLowerCase();
+      var found = null;
+      (mpData.pics || []).forEach(function (p) {
+        if (String(p.pic_id).toLowerCase() === picId) found = p;
+      });
+      // pic_id tidak dikenal (mis. 'bot', 'sahri') → fallback ke Faris
+      if (!found && !PIC_DIRECTORY[picId]) picId = 'faris';
+      var fb = PIC_DIRECTORY[picId] || {};
+      return {
+        pic_id: picId,
+        divisi: (found && found.divisi) || fb.divisi || '-',
+        no_wa: (found && found.no_wa) || fb.no_wa || '6281233223830',
+        tipe_transaksi: (found && found.tipe_transaksi) || ''
+      };
+    }
+
+    function priceNum(item) {
+      // Prioritaskan harga_final (setelah diskon) dari backend; fallback hitung manual.
+      var hf = parseInt(String(item.harga_final != null ? item.harga_final : '').replace(/[^\d]/g, ''), 10);
+      if (!isNaN(hf) && hf > 0) return hf;
+      var n = parseInt(String(item.harga || '').replace(/[^\d]/g, ''), 10);
+      if (isNaN(n)) return 0;
+      var d = parseInt(String(item.diskon || '0').replace(/[^\d]/g, ''), 10) || 0;
+      return d > 0 ? Math.round(n - (n * d / 100)) : n;
+    }
+    function diskonPct(item) {
+      var d = parseInt(String(item && item.diskon || '0').replace(/[^\d]/g, ''), 10);
+      return (d > 0 && d <= 100) ? d : 0;
+    }
+    function formatRp(n) { return 'Rp ' + new Intl.NumberFormat('id-ID').format(n); }
+    function formatPrice(item) {
+      var n = priceNum(item);
+      return n > 0 ? formatRp(n) : 'Konsultasi';
+    }
+    // HTML harga: coret harga asli + harga final bila ada diskon
+    function priceHtml(item) {
+      var final = priceNum(item);
+      var d = diskonPct(item);
+      if (final <= 0) return '<span class="text-slate-400">Konsultasi</span>';
+      if (d > 0) {
+        var orig = parseInt(String(item.harga || '').replace(/[^\d]/g, ''), 10);
+        if (orig > final) {
+          return '<span class="line-through text-[10px] text-slate-400 mr-1">' + esc(formatRp(orig)) + '</span>' +
+            '<span class="font-extrabold text-emerald-600">' + esc(formatRp(final)) + '</span>';
+        }
+      }
+      return '<span>' + esc(formatRp(final)) + '</span>';
+    }
+    function minOrderNum(item) {
+      var m = parseInt(String(item.min_order || '').replace(/[^\d]/g, ''), 10);
+      return isNaN(m) || m < 1 ? 1 : m;
+    }
+    function divisiLabel(item) {
+      if (item.divisi === 'jasa' || item.divisi === 'birojasa') return 'Biro Jasa';
+      if (item.divisi === 'desain') return 'IT & Web';
+      if (item.divisi === 'percetakan') return 'Desain & Percetakan';
+      var p = picOf(item.pic_id);
+      return (p.divisi && p.divisi !== '-') ? p.divisi : (item.kategori || item.divisi || '-');
+    }
+    function statusBadge(status) {
+      var s = String(status || '').toUpperCase();
+      var cls = 'bg-slate-500';
+      if (s === 'READY' || s === 'SELESAI' || s === 'AKTIF' || s === 'LAYANAN') cls = 'bg-emerald-500';
+      else if (s === 'PRE-ORDER' || s === 'PREORDER' || s === 'ON PROCESS' || s === 'PROSES') cls = 'bg-amber-500';
+      else if (s === 'DITOLAK' || s === 'EXPIRED') cls = 'bg-rose-500';
+      else if (s === 'QUOTE' || s === 'JASA') cls = 'bg-blue-500';
+      var label = s === 'ON PROCESS' ? 'PROSES' : (s === 'LAYANAN' ? 'JASA' : (s || 'INFO'));
+      return '<span class="absolute top-2 left-2 px-2.5 py-1 rounded-full text-[8px] font-900 uppercase tracking-widest text-white shadow ' + cls + '">' + esc(label) + '</span>';
+    }
+    function tipeLabel(t) {
+      t = String(t || 'direct').toLowerCase();
+      if (t === 'preorder') return 'PRE-ORDER';
+      if (t === 'quote') return 'KONSULTASI';
+      return 'SIAP KIRIM';
+    }
+
+    // ---------- section item sources ----------
+    function boutiqueItems() { return (mpData.katalog && mpData.katalog.boutique) || []; }
+    function sectionItems(sec) {
+      var kat = mpData.katalog || {};
+      if (sec.key === 'itweb') return kat.desain || [];
+      if (sec.key === 'konveksi') {
+        return boutiqueItems().filter(function (b) {
+          var pid = String(b.pic_id || '').toLowerCase();
+          return pid === 'zain' || (!pid && String(b.kategori).toUpperCase() === 'KONVEKSI');
+        });
+      }
+      if (sec.key === 'fashion') {
+        return (mpData.katalog && mpData.katalog.fashion) || [];
+      }
+      if (sec.key === 'desaintcetak') return kat.percetakan || [];
+      if (sec.key === 'birojasa') return kat.surat || [];
+      return [];
+    }
+    function allCatalogItems() {
+      var out = [];
+      MP_SECTIONS.forEach(function (s) { out = out.concat(sectionItems(s)); });
+      return out;
+    }
+
+    // ---------- filtering / sorting ----------
+    function matchQuery(item, q) {
+      if (!q) return true;
+      q = q.toLowerCase();
+      var hay = [item.judul, item.deskripsi, item.kategori, item.layanan, item.varian].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }
+    function matchTipe(item, key) {
+      if (key === 'semua') return true;
+      return String(item.tipe_order || 'direct').toLowerCase() === key;
+    }
+    function priceKey(item) {
+      var n = priceNum(item);
+      return n > 0 ? n : null;
+    }
+    function sortItems(list) {
+      if (state.sort === 'termurah' || state.sort === 'termahal') {
+        list.sort(function (a, b) {
+          var pa = priceKey(a), pb = priceKey(b);
+          if (pa === null && pb === null) return 0;
+          if (pa === null) return 1;
+          if (pb === null) return -1;
+          return state.sort === 'termurah' ? pa - pb : pb - pa;
+        });
+      } else if (state.sort === 'nama') {
+        list.sort(function (a, b) { return String(a.judul).localeCompare(String(b.judul)); });
+      }
+      return list;
+    }
+    function sectionVisible(sec) {
+      var items = sectionItems(sec).filter(function (it) {
+        return matchTipe(it, state.tipe) && matchQuery(it, state.q);
+      });
+      return sortItems(items);
+    }
+
+    // ---------- render: filter bars ----------
+    function chipClass(active) {
+      return 'px-4 py-2 rounded-full text-[9px] font-900 uppercase tracking-widest whitespace-nowrap transition border ' +
+        (active
+          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow'
+          : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400');
+    }
+    function renderFilterBars() {
+      var db = document.getElementById('mpDivisiBar');
+      db.innerHTML = MP_DIVISI.map(function (d) {
+        return '<button onclick="mpSetDivisi(\'' + d.key + '\')" class="' + chipClass(state.divisi === d.key) + '" data-divisi="' + d.key + '">' + esc(d.label) + '</button>';
+      }).join('');
+      var tb = document.getElementById('mpTipeBar');
+      tb.innerHTML = MP_TIPE.map(function (t) {
+        return '<button onclick="mpSetTipe(\'' + t.key + '\')" class="' + chipClass(state.tipe === t.key) + '" data-tipe="' + t.key + '">' + esc(t.label) + '</button>';
+      }).join('');
+    }
+    function refreshChips() {
+      document.querySelectorAll('#mpDivisiBar [data-divisi]').forEach(function (b) {
+        b.className = chipClass(state.divisi === b.getAttribute('data-divisi'));
+      });
+      document.querySelectorAll('#mpTipeBar [data-tipe]').forEach(function (b) {
+        b.className = chipClass(state.tipe === b.getAttribute('data-tipe'));
+      });
+    }
+    window.mpSetDivisi = function (k) { state.divisi = k; refreshChips(); renderGrid(); };
+    window.mpSetTipe = function (k) { state.tipe = k; refreshChips(); renderGrid(); };
+    window.mpSetSort = function (k) { state.sort = k; renderGrid(); };
+
+    // ---------- render: sections & cards ----------
+    function cardHtml(item) {
+      var hasImg = item.gambar && /^(https?:\/\/|data:image)/i.test(item.gambar);
+      var img = hasImg ? item.gambar : '';
+      var minNum = minOrderNum(item);
+      var estimasiTxt = item.estimasi ? esc(item.estimasi) : '';
+      var minTxt = (!estimasiTxt && minNum > 1) ? 'Min. ' + esc(item.min_order || minNum) : '';
+      var cornerBadge = estimasiTxt
+        ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-wider bg-emerald-600/90 text-white shadow max-w-[70%] truncate">' + estimasiTxt + '</span>'
+        : '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-wider bg-white/90 dark:bg-slate-900/90 text-slate-600 dark:text-slate-300 shadow">' + esc(tipeLabel(item.tipe_order)) + '</span>';
+      var diskonBadge = diskonPct(item) > 0
+        ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-wider bg-rose-500 text-white shadow">-' + diskonPct(item) + '%</span>'
+        : '';
+      var shopeePos = diskonBadge ? 'top-9' : 'top-2';
+      var mediaHtml = hasImg
+        ? '<img src="' + esc(img) + '" alt="' + esc(item.judul) + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.outerHTML=\'<div class=&quot;w-full h-full flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/30&quot;><i class=&quot;fas fa-file-signature text-4xl text-emerald-600&quot;></i></div>\'">'
+        : '<div class="w-full h-full flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/30"><i class="fas fa-file-signature text-4xl text-emerald-600"></i></div>';
+      return '' +
+        '<div class="group bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-md border border-slate-100 dark:border-slate-800 overflow-hidden cursor-pointer transition hover:shadow-xl hover:-translate-y-1" onclick="mpOpenProduct(\'' + esc(item.id) + '\')">' +
+          '<div class="relative aspect-square bg-slate-100 dark:bg-slate-950 overflow-hidden">' +
+            statusBadge(item.status) +
+            mediaHtml +
+            diskonBadge +
+            (item.shopee_url ? '<span class="absolute ' + shopeePos + ' right-2 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-wider bg-orange-500 text-white shadow">Shopee</span>' : '') +
+            cornerBadge +
+          '</div>' +
+          '<div class="p-3 sm:p-4">' +
+            '<h4 class="font-800 text-slate-800 dark:text-slate-100 text-[11px] sm:text-xs leading-snug line-clamp-2 min-h-[2.2em]">' + esc(item.judul) + '</h4>' +
+            '<p class="text-pink-600 dark:text-pink-400 font-800 text-xs sm:text-sm mt-1.5">' + priceHtml(item) + '</p>' +
+            (estimasiTxt ? '<p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Estimasi: ' + estimasiTxt + '</p>' : '') +
+            (minTxt ? '<p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">' + minTxt + '</p>' : '') +
+            '<div class="mt-2 pt-2 border-t border-slate-50 dark:border-slate-800">' +
+              '<span class="text-[8px] font-bold text-slate-400 uppercase tracking-wider">Divisi ' + esc(divisiLabel(item)) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    function sectionHtml(sec, items) {
+      return '' +
+        '<section class="mb-12">' +
+          '<div class="flex flex-wrap justify-between items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">' +
+            '<div>' +
+              '<h3 class="text-lg sm:text-2xl font-800 tracking-tighter text-slate-900 dark:text-white uppercase">' + esc(sec.title) + '</h3>' +
+              '<p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">' + esc(sec.sub) + '</p>' +
+            '</div>' +
+            '<div class="text-[10px] font-900 uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 rounded-full">Divisi ' + esc(sec.divisi || '') + '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">' +
+            items.map(cardHtml).join('') +
+          '</div>' +
+        '</section>';
+    }
+    function renderGrid() {
+      var grid = document.getElementById('mpGrid');
+      var empty = document.getElementById('mpEmpty');
+      var loading = document.getElementById('mpLoading');
+      if (loading) loading.classList.add('hidden');
+
+      var sections = MP_SECTIONS.filter(function (s) { return state.divisi === 'semua' || s.chip === state.divisi; });
+      var html = '';
+      var total = 0;
+      sections.forEach(function (sec) {
+        var items = sectionVisible(sec);
+        if (items.length === 0) return;
+        total += items.length;
+        html += sectionHtml(sec, items);
+      });
+      grid.innerHTML = html;
+      grid.classList.remove('hidden');
+      empty.classList.toggle('hidden', total > 0);
+    }
+
+    // ---------- product modal ----------
+    window.mpOpenProduct = function (id) {
+      var item = allCatalogItems().find(function (x) { return x.id === id; }) || null;
+      if (!item) return;
+      currentItem = item;
+      currentVariant = '';
+
+      document.getElementById('mpProdImg').src = item.gambar || MP_PLACEHOLDER;
+      document.getElementById('mpProdTitle').textContent = item.judul || '-';
+      document.getElementById('mpProdPic').textContent = 'Divisi ' + divisiLabel(item);
+      document.getElementById('mpProdDesc').textContent = item.deskripsi || 'Tidak ada deskripsi.';
+      var dPct = diskonPct(item);
+      document.getElementById('mpProdPrice').innerHTML = priceHtml(item) +
+        (dPct > 0 ? ' <span class="align-middle px-2 py-0.5 rounded-md text-[9px] font-900 uppercase tracking-wider bg-rose-500 text-white">-' + dPct + '%</span>' : '');
+      document.getElementById('mpProdMinVal').textContent = item.estimasi || item.min_order || '1';
+      document.getElementById('mpDirectWaLabel').textContent = 'Pesan Langsung via WhatsApp';
+
+      // Tombol Shopee (hanya untuk item Fashion dengan shopee_url)
+      var shopeeBtn = document.getElementById('mpShopeeBtn');
+      var hasShopee = !!(item.shopee_url && /^https?:\/\//i.test(item.shopee_url));
+      shopeeBtn.classList.toggle('hidden', !hasShopee);
+      document.getElementById('mpModalBtns').className = 'grid grid-cols-1 gap-3 pt-2 shrink-0 ' + (hasShopee ? 'sm:grid-cols-3' : 'sm:grid-cols-2');
+
+      var badge = document.getElementById('mpProdBadge');
+      badge.textContent = String(item.status || 'INFO').toUpperCase() === 'LAYANAN' ? 'JASA' : String(item.status || 'INFO').toUpperCase();
+      badge.className = 'absolute top-4 left-4 px-4 py-1.5 rounded-full text-[9px] font-900 uppercase tracking-widest text-white shadow ' +
+        (String(item.status).toUpperCase() === 'SELESAI' || String(item.status).toUpperCase() === 'READY' || String(item.status).toUpperCase() === 'LAYANAN' ? 'bg-emerald-500' :
+         String(item.status).toUpperCase() === 'DITOLAK' ? 'bg-rose-500' :
+         String(item.status).toUpperCase() === 'PRE-ORDER' || String(item.status).toUpperCase() === 'PREORDER' ? 'bg-amber-500' : 'bg-blue-500');
+
+      var variants = String(item.varian || '').split(/[,;|\/\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var vw = document.getElementById('mpVariantWrap');
+      var vl = document.getElementById('mpVariantList');
+      if (variants.length > 1) {
+        vw.classList.remove('hidden');
+        vl.innerHTML = variants.map(function (v, idx) {
+          return '<button type="button" onclick="mpPickVariant(this,\'' + esc(v) + '\')" class="mp-var px-4 py-2 rounded-xl text-[10px] font-800 uppercase tracking-wider border ' + (idx === 0 ? 'bg-slate-900 text-white border-slate-900' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700') + '">' + esc(v) + '</button>';
+        }).join('');
+        currentVariant = variants[0];
+      } else {
+        vw.classList.add('hidden');
+        vl.innerHTML = '';
+        currentVariant = variants[0] || '';
+      }
+
+      var qty = document.getElementById('mpQtyInput');
+      qty.min = minOrderNum(item);
+      qty.value = minOrderNum(item);
+
+      document.getElementById('mpProductModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+    window.mpPickVariant = function (btn, v) {
+      currentVariant = v;
+      document.querySelectorAll('.mp-var').forEach(function (b) {
+        b.className = 'mp-var px-4 py-2 rounded-xl text-[10px] font-800 uppercase tracking-wider border bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+      });
+      btn.className = 'mp-var px-4 py-2 rounded-xl text-[10px] font-800 uppercase tracking-wider border bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white';
+    };
+    window.mpQty = function (d) {
+      var q = document.getElementById('mpQtyInput');
+      var min = parseInt(q.min || '1', 10);
+      q.value = Math.max(min, (parseInt(q.value || '1', 10) || min) + d);
+    };
+    window.mpQtySync = function (v) {
+      var q = document.getElementById('mpQtyInput');
+      var min = parseInt(q.min || '1', 10);
+      var n = parseInt(v, 10);
+      if (isNaN(n) || n < min) q.value = min;
+    };
+    window.mpCloseProduct = function () {
+      document.getElementById('mpProductModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+
+    // ---------- cart ----------
+    function cartKey(item, variant) { return item.sheet + '|' + item.row_index + '|' + item.id + '|' + variant; }
+
+    window.mpAddToCart = function () {
+      if (!currentItem) return;
+      var qty = parseInt(document.getElementById('mpQtyInput').value, 10) || minOrderNum(currentItem);
+      qty = Math.max(minOrderNum(currentItem), qty);
+      var key = cartKey(currentItem, currentVariant);
+      var found = mpCart.find(function (c) { return c.key === key; });
+      if (found) found.qty += qty;
+      else {
+        mpCart.push({
+          key: key,
+          sheet: currentItem.sheet || '',
+          row_index: currentItem.row_index || 0,
+          id: currentItem.id,
+          divisi: currentItem.divisi || '',
+          pic_id: currentItem.pic_id,
+          judul: currentItem.judul,
+          varian: currentVariant,
+          qty: qty,
+          harga_num: priceNum(currentItem),
+          min_order: currentItem.min_order,
+          gambar: currentItem.gambar,
+          deskripsi: currentItem.deskripsi
+        });
+      }
+      saveCart();
+      showToast('Ditambahkan ke keranjang');
+      mpCloseProduct();
+    };
+
+    function cartSubtotal(group) {
+      return group.reduce(function (s, c) { return s + (c.harga_num || 0) * c.qty; }, 0);
+    }
+    function groupCart() {
+      var groups = {};
+      mpCart.forEach(function (c) {
+        var pid = String(c.pic_id || 'admin').toLowerCase();
+        if (!groups[pid]) groups[pid] = [];
+        groups[pid].push(c);
+      });
+      return groups;
+    }
+    function updateCartBadge() {
+      var total = mpCart.reduce(function (s, c) { return s + (c.qty || 1); }, 0);
+      ['cartBadge', 'cartBadgeMobile'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = total;
+        el.classList.toggle('hidden', total === 0);
+      });
+    }
+    function renderCart() {
+      var body = document.getElementById('mpCartBody');
+      var groups = groupCart();
+      var keys = Object.keys(groups);
+      if (keys.length === 0) {
+        body.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center py-16"><i class="fas fa-shopping-basket text-4xl text-slate-200 dark:text-slate-700 mb-4"></i><p class="text-slate-400 text-xs font-bold uppercase tracking-widest">Keranjang kosong</p></div>';
+        return;
+      }
+      body.innerHTML = keys.map(function (pid) {
+        var pic = picOf(pid);
+        var items = groups[pid];
+        var sub = cartSubtotal(items);
+        var rows = items.map(function (c) {
+          return '' +
+            '<div class="flex gap-3 py-3 border-b border-slate-50 dark:border-slate-800 last:border-0">' +
+              '<img src="' + esc(c.gambar || MP_PLACEHOLDER) + '" class="w-14 h-14 rounded-xl object-cover bg-slate-100 shrink-0" onerror="this.onerror=null;this.src=\'' + MP_PLACEHOLDER + '\'">' +
+              '<div class="flex-1 min-w-0">' +
+                '<p class="text-xs font-800 text-slate-800 dark:text-slate-100 truncate">' + esc(c.judul) + '</p>' +
+                (c.varian ? '<p class="text-[9px] font-bold text-slate-400 uppercase">Varian: ' + esc(c.varian) + '</p>' : '') +
+                '<p class="text-[10px] font-bold text-pink-600 mt-0.5">' + (c.harga_num > 0 ? formatRp(c.harga_num) : 'Konsultasi') + ' × ' + c.qty + '</p>' +
+              '</div>' +
+              '<div class="flex flex-col items-end justify-between">' +
+                '<button onclick="mpCartQty(\'' + c.key + '\')" class="text-slate-300 hover:text-slate-500 text-sm leading-none">&times;</button>' +
+                '<div class="flex items-center gap-1">' +
+                  '<button onclick="mpCartChange(\'' + c.key + '\',-1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-800">−</button>' +
+                  '<span class="text-[10px] font-800 w-6 text-center">' + c.qty + '</span>' +
+                  '<button onclick="mpCartChange(\'' + c.key + '\',1)" class="w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-800">+</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }).join('');
+        return '' +
+          '<div class="bg-slate-50 dark:bg-slate-850/50 rounded-2xl border border-slate-100 dark:border-slate-800 p-4">' +
+            '<div class="flex items-center justify-between mb-2">' +
+              '<h4 class="text-[11px] font-900 uppercase tracking-widest text-slate-800 dark:text-slate-100"><i class="fas fa-store mr-1.5 text-blue-600"></i>Pesanan Divisi ' + esc(pic.divisi || 'Umum') + '</h4>' +
+            '</div>' +
+            rows +
+            '<div class="flex justify-between items-center mt-3 mb-3">' +
+              '<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Subtotal</span>' +
+              '<span class="text-sm font-900 text-slate-800 dark:text-white">' + (sub > 0 ? formatRp(sub) : 'Konsultasi') + '</span>' +
+            '</div>' +
+            '<input id="mpGNama_' + pid + '" type="text" placeholder="Nama Pemesan" value="' + esc(groupMeta[pid + '_nama'] || '') + '" class="w-full mb-2 px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500">' +
+            '<input id="mpGCat_' + pid + '" type="text" placeholder="Catatan / Alamat (opsional)" value="' + esc(groupMeta[pid + '_cat'] || '') + '" class="w-full mb-3 px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500">' +
+            '<button onclick="mpCheckoutGroup(\'' + pid + '\')" class="w-full bg-green-500 hover:bg-green-600 text-white py-3.5 rounded-xl font-800 text-[10px] uppercase tracking-widest transition flex items-center justify-center gap-2 shadow-lg shadow-green-100">' +
+              '<i class="fab fa-whatsapp text-base"></i> Checkout via WhatsApp' +
+          '</div>';
+      }).join('');
+    }
+    window.mpCartChange = function (key, d) {
+      var c = mpCart.find(function (x) { return x.key === key; });
+      if (!c) return;
+      c.qty += d;
+      var min = minOrderNum({ min_order: c.min_order });
+      if (c.qty < min) { mpCart = mpCart.filter(function (x) { return x.key !== key; }); }
+      saveCart(); renderCart();
+    };
+    window.mpCartQty = function (key) {
+      mpCart = mpCart.filter(function (x) { return x.key !== key; });
+      saveCart(); renderCart();
+    };
+    window.openCartDrawer = function () {
+      renderCart();
+      document.getElementById('mpCartOverlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () {
+        document.getElementById('mpCartDrawer').classList.remove('translate-x-full');
+      }, 10);
+    };
+    window.mpCloseCart = function () {
+      document.getElementById('mpCartDrawer').classList.add('translate-x-full');
+      setTimeout(function () {
+        document.getElementById('mpCartOverlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    };
+
+    // ---------- checkout / WA / Orders ----------
+    function waNumber(pic) {
+      var n = String(pic.no_wa || '6281233223830').replace(/\D/g, '');
+      if (n.startsWith('0')) n = '62' + n.substring(1);
+      if (!n.startsWith('62')) n = '62' + n;
+      return n;
+    }
+    function orderId() { return 'ORD-' + Date.now().toString(36).toUpperCase(); }
+    function divisiName(item) {
+      var map = { desain: 'IT & Web', boutique: 'Konveksi', fashion: 'Fashion Ready', percetakan: 'Desain & Percetakan', jasa: 'Biro Jasa' };
+      return map[item.divisi] || item.divisi || '';
+    }
+    function logOrderRows(rows, cb) {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) { if (cb) cb(); return; }
+      var pending = rows.length;
+      var done = function () { pending--; if (pending <= 0 && cb) cb(); };
+      rows.forEach(function (r) {
+        google.script.run.withSuccessHandler(done).withFailureHandler(done).logOrderToSheet(r);
+      });
+    }
+    function buildWaText(pic, lines, meta) {
+      var msg = 'Halo, saya ingin memesan via Natala Studio:\n\n';
+      lines.forEach(function (l) { msg += l + '\n'; });
+      msg += '\nNama Pemesan: ' + (meta.nama || '-');
+      if (meta.catatan) msg += '\nCatatan/Alamat: ' + meta.catatan;
+      return encodeURIComponent(msg);
+    }
+    window.mpCheckoutGroup = function (pid) {
+      var groups = groupCart();
+      var items = groups[pid];
+      if (!items || !items.length) return;
+      var pic = picOf(pid);
+      var namaEl = document.getElementById('mpGNama_' + pid);
+      var catEl = document.getElementById('mpGCat_' + pid);
+      groupMeta[pid + '_nama'] = namaEl ? namaEl.value : '';
+      groupMeta[pid + '_cat'] = catEl ? catEl.value : '';
+      var meta = { nama: groupMeta[pid + '_nama'], catatan: groupMeta[pid + '_cat'] };
+
+      var lines = items.map(function (c) {
+        var v = c.varian ? ' (Varian: ' + c.varian + ')' : '';
+        return '• ' + c.judul + v + ' x' + c.qty + (c.harga_num > 0 ? ' — ' + formatRp(c.harga_num * c.qty) : ' — Konsultasi');
+      });
+      var sub = cartSubtotal(items);
+      lines.push('Estimasi Total: ' + (sub > 0 ? formatRp(sub) : 'Konsultasi'));
+
+      var oid = orderId();
+      var rows = items.map(function (c) {
+        return {
+          order_id: oid, divisi: divisiName(c), pic_id: pid,
+          nama_pemesan: meta.nama, no_wa_pemesan: '',
+          produk_jasa: c.judul, varian: c.varian || '', qty: c.qty,
+          total_estimasi: c.harga_num > 0 ? formatRp(c.harga_num * c.qty) : 'Konsultasi',
+          status_order: 'BARU', catatan: meta.catatan || ''
+        };
+      });
+      logOrderRows(rows, function () {
+        window.open('https://wa.me/' + waNumber(pic) + '?text=' + buildWaText(pic, lines, meta), '_blank');
+        mpCart = mpCart.filter(function (c) { return String(c.pic_id).toLowerCase() !== pid; });
+        saveCart(); renderCart();
+      });
+    };
+    window.mpOpenShopee = function () {
+      if (currentItem && currentItem.shopee_url) {
+        window.open(currentItem.shopee_url, '_blank');
+      }
+    };
+    window.mpOrderDirect = function () {
+      if (!currentItem) return;
+      var pic = picOf(currentItem.pic_id);
+      var qty = parseInt(document.getElementById('mpQtyInput').value, 10) || minOrderNum(currentItem);
+      var variant = currentVariant ? ' (Varian: ' + currentVariant + ')' : '';
+      var line = '• ' + currentItem.judul + variant + ' x' + qty + (priceNum(currentItem) > 0 ? ' — ' + formatRp(priceNum(currentItem) * qty) : ' — Konsultasi');
+      var lines = [line, 'Estimasi Total: ' + (priceNum(currentItem) > 0 ? formatRp(priceNum(currentItem) * qty) : 'Konsultasi')];
+      var oid = orderId();
+      logOrderRows([{
+        order_id: oid, divisi: divisiName(currentItem), pic_id: currentItem.pic_id,
+        nama_pemesan: '', no_wa_pemesan: '',
+        produk_jasa: currentItem.judul, varian: currentVariant || '', qty: qty,
+        total_estimasi: priceNum(currentItem) > 0 ? formatRp(priceNum(currentItem) * qty) : 'Konsultasi',
+        status_order: 'BARU', catatan: ''
+      }], function () {
+        // wa_url khusus (jika diisi) menggantikan routing WA PIC
+        var customWa = (currentItem.wa_url && /^https?:\/\//i.test(currentItem.wa_url)) ? currentItem.wa_url : null;
+        if (customWa) {
+          window.open(customWa, '_blank');
+        } else {
+          window.open('https://wa.me/' + waNumber(pic) + '?text=' + buildWaText(pic, lines, { nama: '-', catatan: '' }), '_blank');
+        }
+      });
+    };
+
+    // ---------- tracking (khusus data Biro Jasa, masked) ----------
+    function trackingCard(item) {
+      var s = String(item.status || 'ON PROCESS').toUpperCase();
+      var cls = s === 'SELESAI' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : s === 'DITOLAK' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-blue-50 text-blue-700 border-blue-200';
+      var pic = picOf(item.pic_id);
+      var waMsg = encodeURIComponent('Halo, saya ingin menanyakan status layanan ' + (item.layanan || '') + ' untuk kendaraan ' + (item.nomor_kendaraan || '-') + ' a.n. ' + (item.nama_pemilik || '-') + '.');
+      return '' +
+        '<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">' +
+          '<div class="flex justify-between items-start mb-3">' +
+            '<div><span class="text-[9px] font-900 uppercase tracking-widest text-emerald-600">' + esc(item.layanan || 'BIRO JASA') + '</span>' +
+            '<h4 class="font-800 text-slate-800 dark:text-slate-100 text-sm mt-0.5">' + esc(item.nomor_kendaraan || '-') + '</h4></div>' +
+            '<span class="' + cls + ' px-3 py-1 rounded-full text-[9px] font-900 uppercase tracking-wider border whitespace-nowrap">' + esc(s) + '</span>' +
+          '</div>' +
+          '<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1">Pemilik: ' + esc(item.nama_pemilik || '-') + (item.merek ? ' • ' + esc(item.merek) : '') + (item.type ? ' ' + esc(item.type) : '') + '</p>' +
+          (item.deskripsi ? '<p class="text-[10px] text-slate-400 italic mb-3 line-clamp-2">' + esc(item.deskripsi) + '</p>' : '<div class="mb-3"></div>') +
+          '<div class="flex justify-end pt-3 border-t border-slate-50 dark:border-slate-800">' +
+            '<a href="https://wa.me/' + waNumber(pic) + '?text=' + waMsg + '" target="_blank" class="bg-green-500 hover:bg-green-600 text-white px-3.5 py-1.5 rounded-full text-[9px] font-800 uppercase tracking-wider transition flex items-center gap-1"><i class="fab fa-whatsapp"></i>Tanya</a>' +
+          '</div>' +
+        '</div>';
+    }
+    window.mpRenderTracking = function () {
+      var q = (document.getElementById('mpTrackingSearch').value || '').toLowerCase();
+      var list = document.getElementById('mpTrackingList');
+      var items = mpData.trackingBiroJasa || [];
+      var filtered = items;
+      if (q) {
+        filtered = items.filter(function (i) {
+          return [i.nomor_kendaraan, i.nama_pemilik, i.layanan, i.deskripsi].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+      } else {
+        filtered = items.slice(0, 10); // tampil 10 terbaru dulu
+      }
+      list.innerHTML = filtered.length ? filtered.map(trackingCard).join('') :
+        '<div class="col-span-full py-14 text-center text-slate-400 text-xs font-bold uppercase tracking-widest"><i class="fas fa-folder-open text-3xl mb-3 block text-slate-200"></i>Berkas tidak ditemukan</div>';
+      var note = document.getElementById('mpTrackingNote');
+      if (note) note.textContent = q ? (filtered.length + ' hasil pencarian') : (items.length > 10 ? 'Menampilkan 10 berkas terbaru — ketik untuk mencari' : '');
+    };
+
+    // ---------- init ----------
+    function init() {
+      renderFilterBars();
+      updateCartBadge();
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        var ld = document.getElementById('mpLoading');
+        if (ld) ld.innerHTML = '<i class="fas fa-exclamation-triangle text-amber-400 text-2xl mb-3 block"></i> Gagal memuat data.';
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (data) {
+          mpData = data || mpData;
+          renderGrid();
+          mpRenderTracking();
+        })
+        .withFailureHandler(function (err) {
+          var el = document.getElementById('mpLoading');
+          if (el) el.innerHTML = '<i class="fas fa-exclamation-triangle text-amber-400 text-2xl mb-3 block"></i> Gagal memuat katalog: ' + esc(err && err.message ? err.message : 'unknown');
+        })
+        .getMarketplaceData();
+
+      // Akses tersembunyi ke halaman login admin:
+      // 1) Shortcut keyboard Ctrl+Shift+L  2) URL ?page=admin  3) triple-click logo (sudah ada)
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && String(e.key).toLowerCase() === 'l') {
+          e.preventDefault();
+          if (typeof showLoginView === 'function') showLoginView();
+        }
+      });
+      if (/[?&]page=admin\b/.test(window.location.search) && typeof showLoginView === 'function') {
+        showLoginView();
+      }
+
+      var s1 = document.getElementById('mpSearch');
+      var s2 = document.getElementById('mpSearchMobile');
+      if (s1) s1.addEventListener('input', function () { state.q = s1.value; if (s2) s2.value = s1.value; renderGrid(); });
+      if (s2) s2.addEventListener('input', function () { state.q = s2.value; if (s1) s1.value = s2.value; renderGrid(); });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
   </script>
 </body>
 

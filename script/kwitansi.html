@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kwitansi Pembayaran</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Times New Roman', Times, serif; background: #f1f5f9; color: #0f172a; }
+  .kwitansi-doc {
+    width: 210mm; min-height: 297mm; margin: 24px auto; background: #fff;
+    padding: 18mm 16mm; position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12); border: 1px solid #cbd5e1;
+  }
+  .kw-head { text-align: center; border-bottom: 3px double #0f172a; padding-bottom: 14px; }
+  .kw-head h1 { font-size: 26px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+  .kw-head p { font-size: 11px; color: #475569; margin-top: 4px; font-style: italic; }
+  .kw-meta { display: flex; justify-content: space-between; font-size: 12px; margin: 14px 0 4px; }
+  .kw-meta .right { text-align: right; }
+  .kw-divider { border-top: 1px solid #94a3b8; margin: 6px 0 12px; }
+  .kw-penerima { font-size: 13px; margin-bottom: 4px; }
+  .kw-penerima b { text-transform: uppercase; }
+  table.kw-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .kw-table th, .kw-table td { border: 1px solid #94a3b8; padding: 7px 9px; vertical-align: top; }
+  .kw-table th { background: #f1f5f9; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; text-align: left; }
+  .kw-table td.num, .kw-table th.num { text-align: right; white-space: nowrap; }
+  .kw-table td.ctr, .kw-table th.ctr { text-align: center; }
+  .kw-total td { font-weight: 800; font-size: 13px; background: #f8fafc; }
+  .kw-terbilang { font-size: 12px; margin-top: 12px; }
+  .kw-terbilang b { font-style: italic; }
+  .kw-ket { font-size: 12px; margin-top: 6px; }
+  .kw-sign { display: flex; justify-content: space-between; margin-top: 48px; font-size: 12px; position: relative; }
+  .kw-sign .col { width: 45%; text-align: center; }
+  .kw-sign .line { border-top: 1px solid #0f172a; margin: 64px 8px 4px; }
+  .kw-lunas {
+    position: absolute; right: 12%; top: 30px; width: 110px; height: 110px;
+    border: 3px double #16a34a; border-radius: 50%; color: #16a34a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; letter-spacing: 3px; transform: rotate(-12deg);
+    opacity: .85; pointer-events: none;
+  }
+  .kw-foot { margin-top: 40px; text-align: center; font-size: 10px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    .kwitansi-doc, .kwitansi-doc * { visibility: visible !important; }
+    .kwitansi-doc { position: absolute; left: 0; top: 0; margin: 0; box-shadow: none; border: none; width: 100%; min-height: auto; padding: 10mm; }
+    @page { size: A4 portrait; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="kwitansi-doc">
+  <div class="kw-head">
+    <h1>Kwitansi Pembayaran</h1>
+    <p>Bukti Pembayaran Resmi — Sah Sebagai Bukti Pembayaran</p>
+  </div>
+
+  <div class="kw-meta">
+    <div>Tanggal : <span id="kwTanggal">-</span></div>
+    <div class="right">No. Kwitansi : <span id="kwNo">-</span></div>
+  </div>
+  <div class="kw-divider"></div>
+
+  <div class="kw-penerima">Penerima (Kepada) : <b id="kwKepada">-</b></div>
+  <div class="kw-penerima">Dari : <span id="kwDari">Kirana Tanjung</span></div>
+
+  <table class="kw-table">
+    <thead>
+      <tr>
+        <th class="ctr" style="width:34px">NO</th>
+        <th style="width:110px">NO. TRANSAKSI</th>
+        <th>RINCIAN PEMBAYARAN</th>
+        <th class="num" style="width:120px">JUMLAH (Rp)</th>
+      </tr>
+    </thead>
+    <tbody id="kwRows"></tbody>
+    <tfoot>
+      <tr class="kw-total">
+        <td colspan="3">TOTAL</td>
+        <td class="num" id="kwTotalNum">0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="kw-terbilang">Terbilang : <b id="kwTerbilang">-</b></div>
+  <div class="kw-ket">Keterangan : <span id="kwKeterangan">Pembayaran telah diterima lunas dan sah.</span></div>
+
+  <div class="kw-sign">
+    <div class="col">
+      <div>Penerima,</div>
+      <div class="line"></div>
+      <div id="kwPenerimaNama">(.........................)</div>
+    </div>
+    <div class="col">
+      <div id="kwKota">Gresik, <span id="kwTanggalTtd">-</span></div>
+      <div>Yang Menyerahkan,</div>
+      <div class="line"></div>
+      <div id="kwPenyerah">Kirana Tanjung</div>
+      <div style="font-size:10px;color:#64748b" id="kwPenyerahSub">(atas nama -)</div>
+    </div>
+    <div class="kw-lunas" id="kwLunas" style="display:none">LUNAS</div>
+  </div>
+
+  <div class="kw-foot">Kwitansi ini dibuat rangkap 1 sebagai bukti pembayaran yang sah. — Terima kasih atas pembayarannya.</div>
+</div>
+</body>
+</html>

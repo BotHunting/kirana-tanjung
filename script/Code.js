@@ -48,15 +48,11 @@ function doGet(e) {
     )).setTitle('Surat Kuasa Kirana Tanjung');
   }
 
-  // Ambil data publik untuk tampilan awal
+  // Ambil data publik untuk tampilan awal (marketplace dimuat via google.script.run)
   const template = HtmlService.createTemplateFromFile('index');
-  template.publicDesain = getSheetData(ss, "Desain");
-  template.publicPercetakan = getSheetData(ss, "Percetakan");
-  template.publicBoutique = getSheetData(ss, "Boutique");
-  template.publicBiroJasa = getSheetData(ss, "Biro Jasa");
 
   return template.evaluate()
-    .setTitle('CV. KIRANA TANJUNG PELAKAR')
+    .setTitle('Natala Studio — by CV. Kirana Tanjung Pelakar')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -174,15 +170,77 @@ function getSheetData(ss, sheetName) {
     return Object.keys(item).some(k => k !== 'row_index' && item[k] !== "");
   });
 }
+/**
+ * Menyamakan nama sheet dari client (termasuk alias lama dari Flutter v1.1.3).
+ * "Desain" -> "IT" ; "Biro Jasa" -> nama sheet aktual.
+ */
+function canonicalSheetName(name) {
+  const n = String(name || '').trim();
+  const lower = n.toLowerCase();
+  if (lower === 'desain' || lower === 'it' || lower === 'it & web') return 'IT';
+  if (lower === 'biro jasa' || lower === 'birojasa' || lower === 'biro jasa & administrasi kendaraan') {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    return ss.getSheetByName('Biro Jasa') ? 'Biro Jasa' : 'Biro jasa';
+  }
+  // Alias untuk katalog layanan Surat (Biro Jasa)
+  if (lower === 'layanan surat' || lower === 'surat' || lower === 'biro jasa layanan') return 'Surat';
+  return n;
+}
+
+/** Parse angka format Indonesia ("150.000" / "150,5" / "Rp 150.000") → number. */
+function parseNum(v) {
+  let s = String(v == null ? '' : v).replace(/[^\d,.\-]/g, '');
+  if (!s) return 0;
+  if (s.indexOf(',') > -1 && s.indexOf('.') > -1) s = s.replace(/\./g, '').replace(',', '.');
+  else if (s.indexOf(',') > -1) s = s.replace(',', '.');
+  else s = s.replace(/\./g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+/** Diskon persen 0–100 dari sel sheet (boleh "10" atau "10%"). */
+function diskonPct(v) {
+  const n = parseNum(v);
+  if (isNaN(n) || n <= 0) return 0;
+  return Math.min(100, Math.round(n));
+}
+
+/** Harga final setelah diskon. */
+function hargaFinal(harga, diskon) {
+  return diskon > 0 ? Math.round(harga - (harga * diskon / 100)) : harga;
+}
+
+/**
+ * Tulis kolom opsional shopee_url, wa_url & diskon berdasarkan nama header baris 1.
+ * Tidak mengubah kapitalisasi URL; no-op jika kolom tidak ada di sheet.
+ */
+function setOptionalUrlCols(sheet, row, formData) {
+  try {
+    const lastCol = sheet.getLastColumn();
+    if (lastCol < 1) return;
+    const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0]
+      .map(h => String(h || '').trim().toLowerCase());
+    ['shopee_url', 'wa_url', 'diskon'].forEach(function (key) {
+      const ci = headers.indexOf(key);
+      if (ci !== -1) {
+        sheet.getRange(row, ci + 1).setValue(String(formData[key] || ''));
+      }
+    });
+  } catch (e) { /* abaikan */ }
+}
+
 // Fungsi untuk menyimpan data dari Dashboard ke Spreadsheet
 function addDataToSheet(sheetName, formData, username) {
   try {
+    sheetName = canonicalSheetName(sheetName);
     // Validate permission
     let permission = '';
-    if (sheetName === "Desain") permission = 'canEditDesain';
+    if (sheetName === "IT") permission = 'canEditDesain';
     else if (sheetName === "Percetakan") permission = 'canEditPrint';
     else if (sheetName === "Boutique") permission = 'canEditBoutique';
-    else if (sheetName === "Biro Jasa") permission = 'canEditJasa';
+    else if (sheetName === "Fashion") permission = 'canEditFashion';
+    else if (sheetName === "Biro Jasa" || sheetName === "Biro jasa") permission = 'canEditJasa';
+    else if (sheetName === "Surat") permission = 'canEditJasa';
 
     if (permission) {
       checkPermission(username, permission);
@@ -194,19 +252,37 @@ function addDataToSheet(sheetName, formData, username) {
     const timestamp = new Date();
 
     let rowData = [];
-    if (sheetName === "Desain") {
+    if (sheetName === "IT") {
       rowData = [timestamp, formData.nama, formData.deskripsi, formData.linkgambar, formData.tag, formData.whatsapp, formData.status];
+    } else if (sheetName === "Surat") {
+      rowData = [formData.judul, formData.kategori || 'BIRO JASA', formData.deskripsi, formData.harga, formData.estimasi, formData.gambar_url, formData.status || 'LAYANAN', formData.pic_id || 'sahri', formData.tipe_order || 'quote'];
+    } else if (sheetName === "Fashion") {
+      rowData = [formData.judul, formData.kategori || 'FASHION', formData.deskripsi, formData.harga, formData.stok, formData.gambar_url, formData.status || 'Ready', formData.pic_id || 'nia', formData.tipe_order || 'direct', formData.varian || '', formData.shopee_url || ''];
     } else if (sheetName === "Percetakan") {
       rowData = [timestamp, formData.deskripsi, formData.harga, formData.ikon, formData.whatsapp, formData.status, formData.keterangan, formData.min_order];
     } else if (sheetName === "Boutique") {
-      rowData = [formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status];
+      rowData = [formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status, formData.pic_id || '', formData.tipe_order || '', formData.varian || ''];
     } else if (sheetName === "Biro Jasa") {
       rowData = [timestamp, formData.layanan, formData.nama, formData.merek, formData.type, formData.nomor_kendaraan, formData.deskripsi, formData.durasi, formData.whatsapp, formData.aktif, formData.foto_stnk, username || ""];
     } else {
       throw new Error("Sheet tidak didukung: " + sheetName);
     }
 
+    // Field opsional di ekor sheet (tidak menggeser kolom lama untuk Flutter).
+    // IT: harga, pic_id, tipe_order, varian | Percetakan: pic_id, tipe_order
+    const tailExtras = (sheetName === "IT")
+      ? [formData.harga, formData.pic_id, formData.tipe_order, formData.varian]
+      : (sheetName === "Percetakan" ? [formData.pic_id, formData.tipe_order] : []);
+    let colIdx = rowData.length;
+    const lastCol = sheet.getLastColumn();
+    while (colIdx < lastCol && tailExtras.length) {
+      rowData.push(tailExtras.shift() || '');
+      colIdx++;
+    }
+    if (rowData.length > lastCol) rowData = rowData.slice(0, lastCol);
+
     sheet.appendRow(rowData);
+    setOptionalUrlCols(sheet, sheet.getLastRow(), formData);
     return { success: true, message: "Data berhasil ditambahkan ke " + sheetName };
   } catch (e) {
     console.error("Add data error:", e);
@@ -219,6 +295,7 @@ function deleteDataFromSheet(sheetName, rowIndex, username) {
     // Validate permission - only admin can delete
     checkPermission(username, 'canDeleteData');
 
+    sheetName = canonicalSheetName(sheetName);
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
     if (!sheet) throw new Error("Sheet tidak ditemukan: " + sheetName);
     const row = parseInt(rowIndex);
@@ -236,12 +313,15 @@ function deleteDataFromSheet(sheetName, rowIndex, username) {
 // Fungsi untuk memperbarui data yang sudah ada
 function updateDataInSheet(sheetName, rowIndex, formData, username) {
   try {
+    sheetName = canonicalSheetName(sheetName);
     // Validate permission
     let permission = '';
-    if (sheetName.toLowerCase() === "desain") permission = 'canEditDesain';
-    else if (sheetName.toLowerCase() === "percetakan") permission = 'canEditPrint';
-    else if (sheetName.toLowerCase() === "boutique") permission = 'canEditBoutique';
-    else if (sheetName.toLowerCase() === "biro jasa") permission = 'canEditJasa';
+    if (sheetName === "IT") permission = 'canEditDesain';
+    else if (sheetName === "Percetakan") permission = 'canEditPrint';
+    else if (sheetName === "Boutique") permission = 'canEditBoutique';
+    else if (sheetName === "Fashion") permission = 'canEditFashion';
+    else if (sheetName === "Biro Jasa" || sheetName === "Biro jasa") permission = 'canEditJasa';
+    else if (sheetName === "Surat") permission = 'canEditJasa';
 
     if (permission) {
       checkPermission(username, permission);
@@ -257,15 +337,31 @@ function updateDataInSheet(sheetName, rowIndex, formData, username) {
 
     // Mapping kolom sesuai struktur (Kolom 1 adalah Timestamp, jangan diubah)
     let rowData = [];
-    if (sheetName.toLowerCase() === "desain") {
+    const lname = sheetName.toLowerCase();
+    if (lname === "surat") {
+      rowData = [[formData.judul, formData.kategori || 'BIRO JASA', formData.deskripsi, formData.harga, formData.estimasi, formData.gambar_url, formData.status || 'LAYANAN', formData.pic_id || 'sahri', formData.tipe_order || 'quote']];
+      sheet.getRange(row, 1, 1, 9).setValues(rowData);
+    } else if (lname === "it") {
       rowData = [[formData.nama, formData.deskripsi, formData.linkgambar, formData.tag, formData.whatsapp, formData.status]];
       sheet.getRange(row, 2, 1, 6).setValues(rowData);
-    } else if (sheetName.toLowerCase() === "percetakan") {
+      // Kolom opsional di ekor: harga, pic_id, tipe_order, varian (jika sheet punya)
+      const itExtras = [formData.harga, formData.pic_id, formData.tipe_order, formData.varian];
+      if (sheet.getLastColumn() >= 11) {
+        sheet.getRange(row, 8, 1, 4).setValues([itExtras]);
+      }
+    } else if (lname === "fashion") {
+      rowData = [[formData.judul, formData.kategori || 'FASHION', formData.deskripsi, formData.harga, formData.stok, formData.gambar_url, formData.status || 'Ready', formData.pic_id || 'nia', formData.tipe_order || 'direct', formData.varian || '', formData.shopee_url || '']];
+      sheet.getRange(row, 1, 1, 11).setValues(rowData);
+    } else if (lname === "percetakan") {
       rowData = [[formData.deskripsi, formData.harga, formData.ikon, formData.whatsapp, formData.status, formData.keterangan, formData.min_order]];
       sheet.getRange(row, 2, 1, 7).setValues(rowData);
+      // Kolom opsional di ekor: pic_id, tipe_order (jika sheet punya)
+      if (sheet.getLastColumn() >= 10) {
+        sheet.getRange(row, 9, 1, 2).setValues([[formData.pic_id || '', formData.tipe_order || '']]);
+      }
     } else if (sheetName.toLowerCase() === "boutique") {
-      rowData = [[formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status]];
-      sheet.getRange(row, 1, 1, 7).setValues(rowData);
+      rowData = [[formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status, formData.pic_id || '', formData.tipe_order || '', formData.varian || '']];
+      sheet.getRange(row, 1, 1, 10).setValues(rowData);
     } else if (sheetName.toLowerCase() === "biro jasa") {
       rowData = [[formData.layanan, formData.nama, formData.merek, formData.type, formData.nomor_kendaraan, formData.deskripsi, formData.durasi, formData.whatsapp, formData.aktif, formData.foto_stnk, formData.username || ""]];
       sheet.getRange(row, 2, 1, 11).setValues(rowData);
@@ -273,6 +369,7 @@ function updateDataInSheet(sheetName, rowIndex, formData, username) {
       throw new Error("Sheet tidak didukung: " + sheetName);
     }
 
+    setOptionalUrlCols(sheet, row, formData);
     return { success: true, message: "Data berhasil diperbarui!" };
   } catch (e) {
     console.error("Update data error:", e);
@@ -300,13 +397,143 @@ function getAllDataForDashboard(username) {
     });
   }
 
+  const itData = getSheetData(ss, "IT");
   return {
-    desain: getSheetData(ss, "Desain"),
+    desain: itData,
+    it: itData,
+    fashion: getSheetData(ss, "Fashion"),
     percetakan: getSheetData(ss, "Percetakan"),
     boutique: getSheetData(ss, "Boutique"),
     biroJasa: biroJasaData,
+    surat: getSheetData(ss, "Surat"),
+    orders: getSheetData(ss, ensureOrdersSheet(ss).getName()),
+    pics: getAdminPics(ss),
     users: getSheetData(ss, "Users")
   };
+}
+
+/** Daftar PIC (is_pic == TRUE) untuk dropdown admin — menyertakan nama. */
+function getAdminPics(ss) {
+  const sheet = ss.getSheetByName("Users");
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  const pics = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    const isPic = ['TRUE', '1', 'YES', 'Y', 'YA'].indexOf(String(row[8] || '').trim().toUpperCase()) !== -1;
+    if (!isPic) continue;
+    const picId = String(row[0] || '').trim();
+    if (!picId) continue;
+    pics.push({
+      pic_id: picId,
+      nama: String(row[2] || '').trim(),
+      divisi: String(row[6] || '').trim(),
+      no_wa: String(row[7] || '').trim()
+    });
+  }
+  return pics;
+}
+
+const ORDERS_HEADERS = ['Timestamp', 'Order_ID', 'Divisi', 'PIC_ID', 'Nama_Pemesan', 'No_WA_Pemesan', 'Produk_Jasa', 'Varian', 'Qty', 'Total_Estimasi', 'Status_Order', 'Catatan'];
+
+function ensureOrdersSheet(ss) {
+  let sheet = ss.getSheetByName("Orders");
+  if (!sheet) {
+    sheet = ss.insertSheet("Orders");
+    sheet.appendRow(ORDERS_HEADERS);
+    sheet.getRange(1, 1, 1, ORDERS_HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+/** Tambah order manual dari admin (order WA langsung / input manual). */
+function addOrderAdmin(orderData, username) {
+  try {
+    checkPermission(username, 'canManageOrders');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureOrdersSheet(ss);
+    sheet.appendRow([
+      new Date(),
+      orderData.order_id || ('ORD-' + Date.now().toString(36).toUpperCase()),
+      orderData.divisi || '',
+      orderData.pic_id || '',
+      orderData.nama_pemesan || '',
+      orderData.no_wa_pemesan || '',
+      orderData.produk_jasa || '',
+      orderData.varian || '',
+      orderData.qty || '',
+      orderData.total_estimasi || '',
+      orderData.status_order || 'BARU',
+      orderData.catatan || ''
+    ]);
+    return { success: true, message: 'Order berhasil ditambahkan.' };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function updateOrderAdmin(rowIndex, orderData, username) {
+  try {
+    checkPermission(username, 'canManageOrders');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureOrdersSheet(ss);
+    const row = parseInt(rowIndex);
+    if (!Number.isInteger(row) || row < 2 || row > sheet.getLastRow()) {
+      throw new Error('Nomor baris order tidak valid');
+    }
+    sheet.getRange(row, 2, 1, 11).setValues([[
+      orderData.order_id || '',
+      orderData.divisi || '',
+      orderData.pic_id || '',
+      orderData.nama_pemesan || '',
+      orderData.no_wa_pemesan || '',
+      orderData.produk_jasa || '',
+      orderData.varian || '',
+      orderData.qty || '',
+      orderData.total_estimasi || '',
+      orderData.status_order || 'BARU',
+      orderData.catatan || ''
+    ]]);
+    return { success: true, message: 'Order berhasil diperbarui.' };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+/** Update cepat status order saja (untuk dropdown inline). */
+function updateOrderStatusAdmin(rowIndex, status, username) {
+  try {
+    checkPermission(username, 'canManageOrders');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureOrdersSheet(ss);
+    const row = parseInt(rowIndex);
+    const allowed = ['BARU', 'DIPROSES', 'SELESAI', 'DIBATALKAN'];
+    const st = String(status || '').toUpperCase();
+    if (allowed.indexOf(st) === -1) throw new Error('Status tidak valid');
+    if (!Number.isInteger(row) || row < 2 || row > sheet.getLastRow()) {
+      throw new Error('Nomor baris order tidak valid');
+    }
+    sheet.getRange(row, 11).setValue(st); // Kolom K: Status_Order
+    return { success: true, message: 'Status order → ' + st };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+function deleteOrderAdmin(rowIndex, username) {
+  try {
+    checkPermission(username, 'canManageOrders');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureOrdersSheet(ss);
+    const row = parseInt(rowIndex);
+    if (!Number.isInteger(row) || row < 2 || row > sheet.getLastRow()) {
+      throw new Error('Nomor baris order tidak valid');
+    }
+    sheet.deleteRow(row);
+    return { success: true, message: 'Order berhasil dihapus.' };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
 }
 
 // Fungsi untuk memanggil & menyajikan file kuasa.html
@@ -351,6 +578,109 @@ function getKuasaHtml(nama, nomorUji, merkType, penerimaNama, penerimaNik, pener
   return html;
 }
 
+// --- KWITANSI PEMBAYARAN ---
+function getPicNamaById(picId) {
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Users");
+    if (!sheet) return '';
+    const values = sheet.getDataRange().getValues();
+    const target = String(picId || '').trim().toLowerCase();
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][0] || '').trim().toLowerCase() === target) {
+        return String(values[i][2] || '').trim();
+      }
+    }
+  } catch (e) { /* abaikan */ }
+  return '';
+}
+
+function terbilang(n) {
+  n = Math.round(Number(n) || 0);
+  if (n === 0) return 'Nol';
+  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+  function konversi(x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return konversi(x - 10) + ' Belas';
+    if (x < 100) {
+      const rem = x % 10;
+      return satuan[Math.floor(x / 10)] + ' Puluh' + (rem ? ' ' + satuan[rem] : '');
+    }
+    if (x < 200) return 'Seratus' + (x > 100 ? ' ' + konversi(x - 100) : '');
+    if (x < 1000) {
+      const rem = x % 100;
+      return satuan[Math.floor(x / 100)] + ' Ratus' + (rem ? ' ' + konversi(rem) : '');
+    }
+    if (x < 2000) return 'Seribu' + (x > 1000 ? ' ' + konversi(x - 1000) : '');
+    if (x < 1000000) {
+      const rem = x % 1000;
+      return konversi(Math.floor(x / 1000)) + ' Ribu' + (rem ? ' ' + konversi(rem) : '');
+    }
+    if (x < 1000000000) {
+      const rem = x % 1000000;
+      return konversi(Math.floor(x / 1000000)) + ' Juta' + (rem ? ' ' + konversi(rem) : '');
+    }
+    const rem = x % 1000000000;
+    return konversi(Math.floor(x / 1000000000)) + ' Miliar' + (rem ? ' ' + konversi(rem) : '');
+  }
+  return konversi(n);
+}
+
+function getKwitansiHtml(orderJson) {
+  const o = JSON.parse(orderJson || '{}');
+  let html = HtmlService.createHtmlOutputFromFile('kwitansi').getContent();
+
+  const rep = (id, val) => {
+    const re = new RegExp('(<\\w+[^>]*\\bid="' + id + '"[^>]*>)[^<]*(<\\/\\w+>)');
+    html = html.replace(re, (m, open, close) => open + val + close);
+  };
+
+  const tgl = o.tanggal ? new Date(o.tanggal) : new Date();
+  const tglStr = Utilities.formatDate(isNaN(tgl) ? new Date() : tgl, Session.getScriptTimeZone(), 'dd MMMM yyyy');
+  const tglShort = Utilities.formatDate(isNaN(tgl) ? new Date() : tgl, Session.getScriptTimeZone(), 'ddMMyyyy');
+
+  rep('kwTanggal', escapeHtml(tglStr));
+
+  const orderId = String(o.order_id || '-').replace(/[^A-Za-z0-9]/g, '');
+  const suffix = orderId.slice(-4) || '0000';
+  rep('kwNo', escapeHtml('KP/' + tglShort + '/' + suffix));
+
+  rep('kwKepada', escapeHtml(String(o.nama_pemesan || '-').toUpperCase()));
+
+  const picNama = getPicNamaById(o.pic_id) || 'Kirana Tanjung';
+  rep('kwDari', escapeHtml('Kirana Tanjung atas nama ' + picNama));
+
+  // Baris rincian pembayaran
+  const total = Number(o.total_estimasi) || 0;
+  const qty = Number(o.qty) || 1;
+  const rincian = (String(o.produk_jasa || '-') + (o.varian ? ' — ' + o.varian : '') + ' (x' + qty + ')')
+    + (o.catatan ? ' — ' + o.catatan : '');
+  const fmtNum = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const rowsHtml =
+    '<tr><td class="ctr">1</td><td>' + escapeHtml(o.order_id || '-') + '</td>' +
+    '<td>' + escapeHtml(rincian) + '</td>' +
+    '<td class="num">' + escapeHtml(fmtNum(total)) + '</td></tr>';
+  html = html.replace('<tbody id="kwRows"></tbody>', () => '<tbody id="kwRows">' + rowsHtml + '</tbody>');
+
+  rep('kwTotalNum', escapeHtml(fmtNum(total)));
+  rep('kwTerbilang', escapeHtml(terbilang(total) + ' Rupiah'));
+
+  const lunas = String(o.status_order || '').toUpperCase() === 'SELESAI';
+  if (lunas) {
+    html = html.replace('<div class="kw-lunas" id="kwLunas" style="display:none">LUNAS</div>',
+      '<div class="kw-lunas" id="kwLunas">LUNAS</div>');
+  }
+  const ket = lunas
+    ? 'Pembayaran telah diterima lunas dan sah.'
+    : 'Pembayaran diterima — Status: ' + escapeHtml(String(o.status_order || '-')) + (o.catatan ? ' | ' + escapeHtml(o.catatan) : '');
+  rep('kwKeterangan', ket);
+
+  rep('kwPenerimaNama', escapeHtml(String(o.nama_pemesan || '-')));
+  rep('kwTanggalTtd', escapeHtml(tglStr));
+  rep('kwPenyerahSub', escapeHtml('(atas nama ' + picNama + ')'));
+
+  return html;
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, function(character) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character];
@@ -392,9 +722,11 @@ function hasPermission(role, permission) {
       canEditDesain: true,
       canEditPrint: true,
       canEditBoutique: true,
+      canEditFashion: true,
       canEditJasa: true,
       canDeleteData: true,
-      canManageUsers: true
+      canManageUsers: true,
+      canManageOrders: true
     },
     staff: {
       canViewAnalytics: true,
@@ -404,9 +736,11 @@ function hasPermission(role, permission) {
       canEditDesain: true,
       canEditPrint: true,
       canEditBoutique: true,
+      canEditFashion: true,
       canEditJasa: true,
       canDeleteData: false,
-      canManageUsers: false
+      canManageUsers: false,
+      canManageOrders: true
     },
     user: {
       canViewAnalytics: false,
@@ -416,9 +750,11 @@ function hasPermission(role, permission) {
       canEditDesain: false,
       canEditPrint: false,
       canEditBoutique: false,
+      canEditFashion: false,
       canEditJasa: false,
       canDeleteData: false,
-      canManageUsers: false
+      canManageUsers: false,
+      canManageOrders: false
     }
   };
 
@@ -433,6 +769,329 @@ function checkPermission(username, permission) {
   return true;
 }
 
+// ============================================================
+// MARKETPLACE HYBRID — Natala Studio (publik, single fetch)
+// ============================================================
+
+/**
+ * Mengambil seluruh katalog marketplace + daftar PIC dalam satu eksekusi.
+ * Data sensitif (password, NIK, alamat, role) TIDAK pernah dikirim ke publik.
+ * Data Biro Jasa di-mask server-side (nama & nomor kendaraan).
+ */
+function getMarketplaceData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const pics = getPublicPics(ss);
+
+  return {
+    pics: pics,
+    katalog: {
+      desain: getSheetDesain(ss),
+      boutique: getSheetBoutique(ss),
+      fashion: getSheetFashion(ss),
+      percetakan: getSheetPercetakan(ss),
+      surat: getSheetSurat(ss)
+    },
+    trackingBiroJasa: getMaskedBiroJasa(ss, pics)
+  };
+}
+
+/** Daftar PIC dari tab Users (is_pic == TRUE). Hanya field aman yang dikirim. */
+function getPublicPics(ss) {
+  const sheet = ss.getSheetByName("Users");
+  if (!sheet) return [];
+  const values = sheet.getDataRange().getValues();
+  const pics = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    const isPic = ['TRUE', '1', 'YES', 'Y', 'YA'].indexOf(String(row[8] || '').trim().toUpperCase()) !== -1;
+    if (!isPic) continue; // Kolom I: is_pic
+    const picId = String(row[0] || '').trim();
+    if (!picId) continue;
+    pics.push({
+      pic_id: picId,
+      divisi: String(row[6] || '').trim(), // Kolom G: divisi
+      no_wa: String(row[7] || '').trim(),  // Kolom H: no_wa
+      tipe_transaksi: String(row[9] || '').trim() // Kolom J: tipe_transaksi
+    });
+  }
+
+  // Pastikan akun 'sahri' (Biro Jasa) tetap tersedia untuk routing WA,
+  // meskipun is_pic belum TRUE. Jika tidak ada no_wa, fallback ke PIC pertama (Faris).
+  const sahriPic = pics.find(p => p.pic_id.toLowerCase() === 'sahri');
+  if (!sahriPic) {
+    const fallbackWa = pics[0] ? pics[0].no_wa : '';
+    const target = values.slice(1).find(r => String(r[0] || '').trim().toLowerCase() === 'sahri');
+    if (target) {
+      pics.push({
+        pic_id: 'sahri',
+        divisi: 'Biro Jasa',
+        no_wa: String(target[7] || '').trim() || fallbackWa,
+        tipe_transaksi: ''
+      });
+    }
+  }
+
+  return pics;
+}
+
+function getBiroJasaSheet(ss) {
+  return ss.getSheetByName("Biro Jasa") || ss.getSheetByName("Biro jasa");
+}
+
+/** Katalog IT & Web (dulu sheet "Desain", kini tab "IT"). */
+function getSheetDesain(ss) {
+  let idx = 0;
+  return getSheetData(ss, "IT").filter(function (d) {
+    return String(d.status || '').toUpperCase() !== 'DITOLAK';
+  }).map(function (d) {
+    return {
+      id: 'desain_' + (++idx),
+      divisi: 'desain',
+      sheet: 'IT',
+      row_index: d.row_index,
+      judul: d.nama || '',
+      kategori: d.tag || 'WEBDESIGN',
+      deskripsi: d.deskripsi || '',
+      harga: d.harga || '',
+      diskon: diskonPct(d.diskon),
+      harga_final: hargaFinal(parseNum(d.harga), diskonPct(d.diskon)),
+      min_order: '1 Project',
+      gambar: d.linkgambar || '',
+      status: String(d.status || 'ON PROCESS').toUpperCase(),
+      pic_id: String(d.pic_id || '').trim().toLowerCase() || 'faris',
+      tipe_order: String(d.tipe_order || '').trim().toLowerCase() || 'quote',
+      varian: d.varian || '',
+      layanan: '',
+      whatsapp: d.whatsapp || '',
+      shopee_url: d.shopee_url || '',
+      wa_url: d.wa_url || ''
+    };
+  });
+}
+
+/** Katalog Boutique (Konveksi — Zain & Fashion Ready — Nia). */
+function getSheetBoutique(ss) {
+  let idx = 0;
+  return getSheetData(ss, "Boutique").filter(function (b) {
+    return String(b.status || 'AKTIF').toUpperCase() !== 'DITOLAK';
+  }).map(function (b) {
+    const status = String(b.status || 'AKTIF').toUpperCase();
+    const kategori = String(b.kategori || 'BOUTIQUE').toUpperCase();
+    return {
+      id: 'boutique_' + (++idx),
+      divisi: 'boutique',
+      sheet: 'Boutique',
+      row_index: b.row_index,
+      judul: b.judul || '',
+      kategori: kategori,
+      deskripsi: b.deskripsi || '',
+      harga: b.harga || '',
+      diskon: diskonPct(b.diskon),
+      harga_final: hargaFinal(parseNum(b.harga), diskonPct(b.diskon)),
+      min_order: b.min_order || '1 Pcs',
+      gambar: b.gambar_url || '',
+      status: status,
+      pic_id: String(b.pic_id || '').trim().toLowerCase() ||
+        (kategori === 'KONVEKSI' ? 'zain' : 'nia'),
+      tipe_order: String(b.tipe_order || '').trim().toLowerCase() ||
+        (status === 'PRE-ORDER' || status === 'PREORDER' ? 'preorder' : 'direct'),
+      varian: b.varian || '',
+      layanan: '',
+      shopee_url: b.shopee_url || '',
+      wa_url: b.wa_url || ''
+    };
+  });
+}
+
+/** Katalog Fashion Ready (sheet "Fashion" A–K, PIC Nia, support Shopee). */
+function getSheetFashion(ss) {
+  let idx = 0;
+  const sheet = ss.getSheetByName("Fashion");
+  if (!sheet) return [];
+  return getSheetData(ss, "Fashion").filter(function (f) {
+    return String(f.status || '').toUpperCase() !== 'DITOLAK';
+  }).map(function (f) {
+    const status = String(f.status || 'READY').toUpperCase();
+    return {
+      id: 'fashion_' + (++idx),
+      divisi: 'fashion',
+      sheet: 'Fashion',
+      row_index: f.row_index,
+      judul: f.judul || '',
+      kategori: f.kategori || 'FASHION',
+      deskripsi: f.deskripsi || '',
+      harga: f.harga || '',
+      diskon: diskonPct(f.diskon),
+      harga_final: hargaFinal(parseNum(f.harga), diskonPct(f.diskon)),
+      stok: f.stok || '',
+      min_order: '1 Pcs',
+      gambar: f.gambar_url || '',
+      status: status,
+      pic_id: String(f.pic_id || '').trim().toLowerCase() || 'nia',
+      tipe_order: String(f.tipe_order || '').trim().toLowerCase() || 'direct',
+      varian: f.varian || '',
+      shopee_url: f.shopee_url || '',
+      wa_url: f.wa_url || '',
+      layanan: ''
+    };
+  });
+}
+
+/** Katalog Percetakan (Desain & Cetak — PIC Adi). */
+function getSheetPercetakan(ss) {
+  let idx = 0;
+  return getSheetData(ss, "Percetakan").filter(function (p) {
+    return String(p.status || '').toUpperCase() !== 'DITOLAK';
+  }).map(function (p) {
+    const status = String(p.status || '').toUpperCase();
+    return {
+      id: 'percetakan_' + (++idx),
+      divisi: 'percetakan',
+      sheet: 'Percetakan',
+      row_index: p.row_index,
+      judul: p.deskripsi || '',
+      kategori: 'PERCETAKAN',
+      deskripsi: p.keterangan || '',
+      harga: p.harga || '',
+      diskon: diskonPct(p.diskon),
+      harga_final: hargaFinal(parseNum(p.harga), diskonPct(p.diskon)),
+      min_order: p.min_order || '1 Pcs',
+      gambar: p.ikon || '',
+      status: status || 'READY',
+      pic_id: String(p.pic_id || '').trim().toLowerCase() || 'adi',
+      tipe_order: String(p.tipe_order || '').trim().toLowerCase() || 'direct',
+      varian: p.varian || '',
+      layanan: '',
+      whatsapp: p.whatsapp || '',
+      shopee_url: p.shopee_url || '',
+      wa_url: p.wa_url || ''
+    };
+  });
+}
+
+/** Katalog Layanan Biro Jasa dari sheet "Surat" (A–I). */
+function getSheetSurat(ss) {
+  let idx = 0;
+  const sheet = ss.getSheetByName("Surat");
+  if (!sheet) return [];
+  return getSheetData(ss, "Surat").filter(function (s) {
+    return String(s.status || '').toUpperCase() !== 'DITOLAK';
+  }).map(function (s) {
+    const status = String(s.status || 'LAYANAN').toUpperCase();
+    return {
+      id: 'surat_' + (++idx),
+      divisi: 'jasa',
+      sheet: 'Surat',
+      row_index: s.row_index,
+      judul: s.judul || '',
+      kategori: s.kategori || 'BIRO JASA',
+      deskripsi: s.deskripsi || '',
+      harga: s.harga || '',
+      diskon: diskonPct(s.diskon),
+      harga_final: hargaFinal(parseNum(s.harga), diskonPct(s.diskon)),
+      estimasi: s.estimasi || '',
+      min_order: s.estimasi || '',
+      gambar: s.gambar_url || '',
+      status: status,
+      pic_id: String(s.pic_id || '').trim().toLowerCase() || 'sahri',
+      tipe_order: String(s.tipe_order || '').trim().toLowerCase() || 'quote',
+      varian: '',
+      layanan: s.judul || ''
+    };
+  });
+}
+
+/**
+ * Data Biro Jasa untuk Lacak Berkas SAJA — sudah di-mask.
+ * JANGAN gunakan untuk kartu katalog.
+ */
+function getMaskedBiroJasa(ss, pics) {
+  const biroSheet = getBiroJasaSheet(ss);
+  if (!biroSheet) return [];
+  // Daftar pic_id yang valid dari tab Users (is_pic == TRUE)
+  const validPics = {};
+  (pics || []).forEach(function (p) {
+    validPics[String(p.pic_id || '').toLowerCase()] = true;
+  });
+  const hasPics = Object.keys(validPics).length > 0;
+  const items = [];
+  let idx = 0;
+  getSheetData(ss, biroSheet.getName()).forEach(function (j) {
+    const status = String(j.durasi || j.status || 'ON PROCESS').toUpperCase();
+    if (status === 'DITOLAK') return;
+    // username (kolom L) yang bukan PIC aktif (mis. 'bot', 'sahri') → fallback 'faris'
+    let picId = String(j.pic_id || j.username || '').trim().toLowerCase();
+    if (!picId || (hasPics && !validPics[picId])) picId = 'faris';
+    items.push({
+      id: 'birojasa_' + (++idx),
+      divisi: 'birojasa',
+      sheet: biroSheet.getName(),
+      row_index: j.row_index,
+      judul: j.layanan || 'BIRO JASA',
+      kategori: 'BIRO JASA',
+      deskripsi: j.deskripsi || '',
+      status: status,
+      pic_id: picId,
+      tipe_order: String(j.tipe || j.tipe_order || '').trim().toLowerCase() || 'quote',
+      layanan: j.layanan || '',
+      nomor_kendaraan: maskPlat(j.nomor_kendaraan || j.no_kendaraan || ''),
+      nama_pemilik: maskNama(j.nama || j.nama_pemilik || ''),
+      merek: j.merek || '',
+      type: j.type || ''
+    });
+  });
+  // Terbaru di atas (row_index terbesar dulu)
+  items.sort(function (a, b) { return (b.row_index || 0) - (a.row_index || 0); });
+  return items;
+}
+
+/** Masking nama: 3 huruf pertama + **** */
+function maskNama(value) {
+  const s = String(value || '').trim();
+  if (!s) return '';
+  return s.substring(0, 3) + '****';
+}
+
+/** Masking nomor kendaraan: pertahankan awal & akhir, tengah diganti '*'. */
+function maskPlat(value) {
+  const s = String(value || '').trim();
+  if (!s) return '';
+  if (s.length <= 6) return s.charAt(0) + '**' + s.charAt(s.length - 1);
+  const head = s.substring(0, Math.min(4, s.length - 4));
+  const tail = s.substring(s.length - Math.min(3, s.length - head.length - 2));
+  const midLen = Math.max(2, s.length - head.length - tail.length);
+  return head + '*'.repeat(midLen) + tail;
+}
+
+/**
+ * Mencatat order ke tab Orders (Master Order semua divisi).
+ * Dibuat otomatis bila belum ada.
+ */
+function logOrderToSheet(orderData) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensureOrdersSheet(ss);
+    sheet.appendRow([
+      new Date(),
+      orderData.order_id || '',
+      orderData.divisi || '',
+      orderData.pic_id || '',
+      orderData.nama_pemesan || orderData.nama || '',
+      orderData.no_wa_pemesan || orderData.no_hp || '',
+      orderData.produk_jasa || orderData.detail_item || '',
+      orderData.varian || '',
+      orderData.qty || '',
+      orderData.total_estimasi || orderData.estimasi_total || '',
+      orderData.status_order || 'BARU',
+      orderData.catatan || ''
+    ]);
+    return { success: true };
+  } catch (e) {
+    console.error("logOrderToSheet error:", e);
+    return { success: false, message: e.toString() };
+  }
+}
+
 // --- Fungsi Import Data dari CSV ---
 function importDataFromCSV(category, importData, username) {
   try {
@@ -440,12 +1099,15 @@ function importDataFromCSV(category, importData, username) {
     checkPermission(username, 'canImportData');
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const resolvedCategory = canonicalSheetName(category);
     let sheetName = '';
 
-    if (category === 'Desain') sheetName = 'Desain';
-    else if (category === 'Percetakan') sheetName = 'Percetakan';
-    else if (category === 'Boutique') sheetName = 'Boutique';
-    else if (category === 'Biro Jasa') sheetName = 'Biro Jasa';
+    if (resolvedCategory === 'IT') sheetName = 'IT';
+    else if (resolvedCategory === 'Percetakan') sheetName = 'Percetakan';
+    else if (resolvedCategory === 'Boutique') sheetName = 'Boutique';
+    else if (resolvedCategory === 'Fashion') sheetName = 'Fashion';
+    else if (resolvedCategory === 'Biro Jasa' || resolvedCategory === 'Biro jasa') sheetName = resolvedCategory;
+    else if (resolvedCategory === 'Surat') sheetName = 'Surat';
     else return { success: false, message: 'Kategori tidak valid' };
 
     const sheet = ss.getSheetByName(sheetName);
@@ -453,7 +1115,7 @@ function importDataFromCSV(category, importData, username) {
 
     // Map CSV headers to sheet columns
     const headerMap = {
-      'Desain': {
+      'IT': {
         'Project': 'nama',
         'Tag': 'tag',
         'Deskripsi': 'deskripsi',
@@ -478,6 +1140,19 @@ function importDataFromCSV(category, importData, username) {
         'Status': 'status',
         'Gambar URL': 'gambar_url'
       },
+      'Fashion': {
+        'Judul': 'judul',
+        'Kategori': 'kategori',
+        'Deskripsi': 'deskripsi',
+        'Harga': 'harga',
+        'Stok': 'stok',
+        'Gambar URL': 'gambar_url',
+        'Status': 'status',
+        'PIC ID': 'pic_id',
+        'Tipe Order': 'tipe_order',
+        'Varian': 'varian',
+        'Shopee URL': 'shopee_url'
+      },
       'Biro Jasa': {
         'Layanan': 'layanan',
         'Nama': 'nama',
@@ -491,10 +1166,21 @@ function importDataFromCSV(category, importData, username) {
         'STNK': 'foto_stnk',
         'WhatsApp': 'whatsapp',
         'Username': 'username'
+      },
+      'Surat': {
+        'Layanan': 'judul',
+        'Kategori': 'kategori',
+        'Deskripsi': 'deskripsi',
+        'Harga': 'harga',
+        'Estimasi': 'estimasi',
+        'Gambar URL': 'gambar_url',
+        'Status': 'status',
+        'PIC ID': 'pic_id',
+        'Tipe Order': 'tipe_order'
       }
     };
 
-    const map = headerMap[category];
+    const map = headerMap[sheetName];
     const timestamp = new Date();
     let successCount = 0;
     let errorCount = 0;
@@ -503,7 +1189,7 @@ function importDataFromCSV(category, importData, username) {
       try {
         let rowData = [];
 
-        if (category === 'Desain') {
+        if (sheetName === 'IT') {
           rowData = [
             timestamp,
             row['Project'] || '',
@@ -513,7 +1199,21 @@ function importDataFromCSV(category, importData, username) {
             row['WhatsApp'] || '',
             row['Status'] || 'ON PROCESS'
           ];
-        } else if (category === 'Percetakan') {
+        } else if (sheetName === 'Fashion') {
+          rowData = [
+            row['Judul'] || '',
+            row['Kategori'] || 'FASHION',
+            row['Deskripsi'] || '',
+            row['Harga'] || '',
+            row['Stok'] || '',
+            row['Gambar URL'] || '',
+            row['Status'] || 'Ready',
+            row['PIC ID'] || row['Pic ID'] || row['pic_id'] || 'nia',
+            row['Tipe Order'] || row['Tipe_order'] || row['tipe_order'] || 'direct',
+            row['Varian'] || '',
+            row['Shopee URL'] || row['shopee_url'] || ''
+          ];
+        } else if (sheetName === 'Percetakan') {
           rowData = [
             timestamp,
             row['Produk'] || '',
@@ -524,7 +1224,7 @@ function importDataFromCSV(category, importData, username) {
             row['Keterangan'] || '',
             row['Min. Order'] || '1 Pcs'
           ];
-        } else if (category === 'Boutique') {
+        } else if (sheetName === 'Boutique') {
           rowData = [
             row['Judul'] || '',
             row['Kategori'] || 'BOUTIQUE',
@@ -532,9 +1232,12 @@ function importDataFromCSV(category, importData, username) {
             row['Harga'] || '',
             row['Min. Order'] || '1 Pcs',
             row['Gambar URL'] || '',
-            row['Status'] || 'AKTIF'
+            row['Status'] || 'AKTIF',
+            row['PIC ID'] || row['Pic ID'] || row['pic_id'] || '',
+            row['Tipe Order'] || row['Tipe_order'] || row['tipe_order'] || '',
+            row['Varian'] || ''
           ];
-        } else if (category === 'Biro Jasa') {
+        } else if (sheetName === 'Biro Jasa' || sheetName === 'Biro jasa') {
           rowData = [
             timestamp,
             row['Layanan'] || '',
@@ -548,6 +1251,18 @@ function importDataFromCSV(category, importData, username) {
             row['Masa Aktif'] || '',
             row['STNK'] || '',
             row['Username'] || username // Use the logged-in username
+          ];
+        } else if (sheetName === 'Surat') {
+          rowData = [
+            row['Layanan'] || row['Judul'] || '',
+            row['Kategori'] || 'BIRO JASA',
+            row['Deskripsi'] || '',
+            row['Harga'] || '',
+            row['Estimasi'] || '',
+            row['Gambar URL'] || row['gambar_url'] || '',
+            row['Status'] || 'LAYANAN',
+            row['PIC ID'] || row['Pic ID'] || row['pic_id'] || 'sahri',
+            row['Tipe Order'] || row['Tipe_order'] || row['tipe_order'] || 'quote'
           ];
         }
 

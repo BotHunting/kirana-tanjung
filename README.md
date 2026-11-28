@@ -33,10 +33,13 @@ Sebelum memulai, pastikan Anda memiliki:
 2. **Buat Sheet Tabs**
    Buat sheet tabs berikut dengan struktur yang sesuai:
    - `Users` - Data user dan role
-   - `Desain` - Data layanan desain
+   - `Desain` - Data layanan desain (alias: `IT`)
    - `Percetakan` - Data produk percetakan
    - `Boutique` - Data produk boutique
-   - `Biro Jasa` - Data layanan biro jasa (STNK, dll)
+   - `Fashion` - Data produk fashion
+   - `Biro Jasa` - Data layanan biro jasa (STNK, tracking berkas klien)
+   - `Surat` - Katalog layanan biro jasa (Layanan Surat & Administrasi Kendaraan)
+   - `Orders` - Data order/transaksi pelanggan
 
 3. **Setup Header Sheet Users**
    - Baris 1 (Header): Username, Password, Nama, NIK, Alamat, Role
@@ -193,8 +196,12 @@ Jika ingin menggunakan fitur WhatsApp Broadcast:
 - ✅ Login sistem dengan authentication
 - ✅ Dashboard admin untuk CRUD data
 - ✅ Search/filter real-time
-- ✅ Modal edit, preview produk, STNK, Surat Kuasa
-- ✅ WhatsApp integration per layanan
+- ✅ Modal edit, preview produk, STNK, Surat Kuasa, **Kwitansi Pembayaran**
+- ✅ WhatsApp integration per layanan (termasuk `wa_url` khusus per item)
+- ✅ Shopee link per item (`shopee_url`)
+- ✅ **Diskon % otomatis** (`harga_final` dihitung backend)
+- ✅ Katalog **Surat/Layanan Biro Jasa** dinamis dari sheet `Surat`
+- ✅ Tata kelola **Orders** (tambah/edit/hapus, status inline, cetak kwitansi)
 - ✅ Auto-scroll katalog produk
 - ✅ Data obfuscation untuk privacy
 - ✅ Auto-refresh dashboard (5 menit)
@@ -590,6 +597,21 @@ Judul,Kategori,Deskripsi,Harga,Min. Order,Status,Gambar URL
 Layanan,Nama,Merek,Type,No. Kendaraan,Deskripsi,Progres,Masa Aktif,Status,STNK,WhatsApp,Username
 ```
 
+### Surat (Layanan Biro Jasa)
+```csv
+Judul,Kategori,Deskripsi,Harga,Diskon,Estimasi,Gambar URL,Status,PIC ID,Tipe Order
+```
+
+### IT & Web
+```csv
+Nama,Tag,Link Gambar,Deskripsi,WhatsApp,Status,Harga,Diskon,PIC ID,Tipe Order,Varian,Shopee URL,WA URL
+```
+
+### Orders
+```csv
+Order ID,Tanggal,Nama Pemesan,No WA,Divisi,PIC,Produk,Jasa,Varian,Qty,Total Estimasi,Status,Catatan
+```
+
 ### Users
 ```csv
 Username,Password,Nama,NIK,Alamat,Role
@@ -642,6 +664,29 @@ Username,Password,Nama,NIK,Alamat,Role
     - `sendWABroadcast(..., username)`
     - `updateUserRole(..., requestUsername)`
 - **Result**: Admin dan Staff sekarang benar-benar melihat semua data, User hanya melihat data sendiri (berdasarkan kolom Username di sheet Biro Jasa)
+
+### v2.0 - Marketplace & Orders Management
+- **TATA KELOLA ORDER**: Tabel Orders dengan filter, status inline (BARU/DIPROSES/SELESAI/DIBATALKAN), CRUD order, tombol Kwitansi & follow-up WA
+- **Kwitansi Pembayaran**: File baru `kwitansi.html` + `getKwitansiHtml()` backend (pola sama seperti Surat Kuasa), nomor kwitansi `KP/DDMMYYYY/xxxx`, terbilang otomatis, stempel LUNAS jika SELESAI
+- **Analytics Orders**: KPI orders + chart doughnut status, bar per divisi, tren bulanan
+- **Modal Detail Produk**: Layout split 2 kolom, gambar `object-contain`, tombol Shopee/WA dinamis
+- **Database Explorer**: Tab baru **Surat (Layanan)**; tabel IT & Web 7 kolom (gambar, tag/tipe, harga/varian, deskripsi, WA, status, aksi)
+
+### v2.1 - Katalog Surat & Link Dinamis
+- **Katalog Biro Jasa → sheet `Surat`**: Kolom A–I (`judul, kategori, deskripsi, harga, estimasi, gambar_url, status, pic_id, tipe_order`); `MP_JASA` hardcode dihapus
+- **`shopee_url` & `wa_url`**: Kolom opsional di IT, Percetakan, Boutique, Fashion, Surat — tombol Shopee hanya muncul jika URL valid; `wa_url` mengarahkan WA langsung (fallback `wa.me/PIC`)
+- **`setOptionalUrlCols()`**: Helper backend menulis kolom opsional by header name (case-insensitive), aman jika kolom belum ada
+- **PIC `sahri`**: Fallback `no_wa` ke PIC pertama jika belum `is_pic`, agar tombol WA selalu aktif
+
+### v2.2 - Diskon Persen
+- **Kolom `diskon`** (0–100%) di kelima sheet katalog; backend menghitung `harga_final = harga - harga*diskon/100`
+- **Tampilan**: Badge `-X%`, harga asli dicoret + harga final di kartu, modal, dan kolom harga Database Explorer
+- **Keranjang & Orders**: `priceNum()` memprioritaskan `harga_final` → subtotal otomatis pakai harga diskon
+- **Form**: Input Diskon (%) di dashboard.html (5 tab) dan modal edit index.html
+
+### v2.3 - Perbaikan UI
+- Tab bar Database Explorer `flex-wrap` agar tidak merusak navbar
+- Modal produk: tombol X kontras, layout `max-h-[90vh]` tanpa scroll desktop
 
 ---
 
