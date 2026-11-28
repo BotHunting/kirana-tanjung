@@ -298,15 +298,15 @@
                 </div>
               </div>
             </div>
-            <div id="mpModalBtns" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 shrink-0">
-              <button onclick="mpAddToCart()" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition flex items-center justify-center gap-2">
+            <div id="mpModalBtns" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch pt-2 shrink-0">
+              <button onclick="mpAddToCart()" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 py-2.5 min-h-[46px] rounded-xl font-bold text-xs tracking-wide hover:bg-blue-600 dark:hover:bg-blue-500 transition inline-flex items-center justify-center gap-2 text-center leading-tight">
                 <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
               </button>
-              <button id="mpShopeeBtn" onclick="mpOpenShopee()" class="hidden bg-orange-500 hover:bg-orange-600 text-white py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest transition flex items-center justify-center gap-2 shadow-lg shadow-orange-100">
-                <i class="fas fa-bag-shopping"></i> Beli via Shopee
+              <button id="mpShopeeBtn" onclick="mpOpenShopee()" class="hidden bg-orange-500 hover:bg-orange-600 text-white px-3 py-2.5 min-h-[46px] rounded-xl font-bold text-xs tracking-wide transition inline-flex items-center justify-center gap-2 text-center leading-tight shadow-lg shadow-orange-100 dark:shadow-none">
+                <i class="fas fa-bag-shopping"></i> Beli di Shopee
               </button>
-              <button id="mpDirectWaBtn" onclick="mpOrderDirect()" class="bg-green-500 hover:bg-green-600 text-white py-4 rounded-2xl font-extrabold text-[11px] uppercase tracking-widest transition flex items-center justify-center gap-2 shadow-lg shadow-green-100">
-                <i class="fab fa-whatsapp text-lg"></i> <span id="mpDirectWaLabel">Pesan via WA</span>
+              <button id="mpDirectWaBtn" onclick="mpOrderDirect()" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2.5 min-h-[46px] rounded-xl font-bold text-xs tracking-wide transition inline-flex items-center justify-center gap-2 text-center leading-tight shadow-lg shadow-green-100 dark:shadow-none">
+                <i class="fab fa-whatsapp"></i> <span id="mpDirectWaLabel">Pesan via WA</span>
               </button>
             </div>
           </div>
@@ -2073,6 +2073,64 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }
       return fmtRpAdmin(fin);
     }
+    var VP_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'All Size', 'Custom Size', '28', '29', '30', '31', '32', '36', '37', '38', '39', '40'];
+    function initVariantPickers(root) {
+      (root || document).querySelectorAll('.vp-picker').forEach(function (box) {
+        if (box.dataset.vpInit) return;
+        box.dataset.vpInit = '1';
+        var hidden = box.querySelector('input[name="varian"]');
+        var btns = box.querySelector('.vp-btns');
+        var custom = box.querySelector('.vp-custom');
+        var reset = box.querySelector('.vp-reset');
+        var selected = new Set(String(hidden.value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
+        function allOpts() { return VP_PRESETS.concat([...selected].filter(function (s) { return VP_PRESETS.indexOf(s) === -1; })); }
+        function sync() { hidden.value = [...selected].join(', '); }
+        function render() {
+          btns.innerHTML = '';
+          allOpts().forEach(function (v) {
+            var on = selected.has(v);
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = v;
+            b.className = 'px-2.5 py-1.5 rounded-lg text-[9px] font-800 uppercase border transition ' +
+              (on ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-500 border-slate-200 hover:border-emerald-400 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700');
+            b.onclick = function () { on ? selected.delete(v) : selected.add(v); sync(); render(); };
+            btns.appendChild(b);
+          });
+          sync();
+        }
+        reset.onclick = function () { selected.clear(); render(); };
+        custom.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); var v = custom.value.trim(); if (v) { selected.add(v); custom.value = ''; render(); } }
+        });
+        render();
+      });
+    }
+    function variantPickerHtml(initial) {
+      var v = escapeHTML(String(initial || ''));
+      return '<div class="vp-picker"><input type="hidden" name="varian" value="' + v + '">'
+        + '<div class="vp-btns flex flex-wrap gap-1.5"></div>'
+        + '<div class="mt-2 flex gap-2">'
+        + '<input type="text" class="vp-custom flex-1 p-2 bg-slate-50 rounded-lg border-none outline-none focus:ring-2 focus:ring-emerald-500 text-[10px] font-bold" placeholder="+ Ukuran lain, tekan Enter">'
+        + '<button type="button" class="vp-reset px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 text-[9px] font-800 uppercase">Reset</button>'
+        + '</div></div>';
+    }
+
+    function renderExplorerThumb(rawUrl, fallbackIcon) {
+      const u = String(rawUrl || '').trim();
+      const box = 'w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0 border border-slate-200 dark:border-slate-700';
+      const iconCls = fallbackIcon || 'fas fa-image';
+      if (/^(https?:\/\/|data:image)/i.test(u)) {
+        return '<span class="relative w-12 h-12 flex-shrink-0">'
+          + '<img src="' + escapeHTML(u) + '" alt="" loading="lazy" class="w-12 h-12 rounded-xl object-cover border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800" onerror="this.style.display=\'none\'">'
+          + '<i class="' + escapeHTML(iconCls) + ' absolute inset-0 m-auto text-slate-400 text-lg"></i></span>';
+      }
+      if (u !== '' && !/^(konsultasi|-|n\/a)$/i.test(u)) {
+        const fa = /^(fas|fab|far|fal|fad)\s/i.test(u) ? u : (/^fa-/.test(u) ? 'fas ' + u : 'fas fa-' + u);
+        return '<span class="' + box + '"><i class="' + escapeHTML(fa) + ' text-slate-500"></i></span>';
+      }
+      return '<span class="' + box + '"><i class="' + escapeHTML(iconCls) + ' text-slate-400"></i></span>';
+    }
     function orderStatusNorm(o) {
       return String(o.status_order || 'BARU').toUpperCase();
     }
@@ -2543,9 +2601,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
           const stClass = st === 'SELESAI' ? 'bg-green-50 text-green-700 border-green-100'
             : st === 'DITOLAK' ? 'bg-red-50 text-red-700 border-red-100'
             : 'bg-amber-50 text-amber-700 border-amber-100';
-          const thumbHtml = /^(https?:\/\/|data:image)/i.test(imgUrl)
-            ? '<img src="' + escapeHTML(imgUrl) + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0" onerror="this.onerror=null; this.outerHTML=\'<span class=&quot;w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0&quot;><i class=&quot;fas fa-laptop-code&quot;></i></span>\';">'
-            : '<span class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-laptop-code"></i></span>';
+          const thumbHtml = renderExplorerThumb(imgUrl, 'fas fa-laptop-code');
           hDesain += '<tr class="hover:bg-slate-50/50 transition">'
             + '<td class="px-6 py-5 min-w-[240px]">'
             + '<div class="flex items-center gap-3">' + thumbHtml
@@ -2601,11 +2657,14 @@ Natala Studio - Kirana Tanjung Pelakar`;
 
         hPrint += '<tr class="hover:bg-slate-50/50 transition">'
           + '<td class="px-6 py-5 min-w-[260px] max-w-md">'
-          + '<div class="font-bold uppercase text-slate-800">' + escapeHTML(item.deskripsi || '-') + '</div>'
+          + '<div class="flex items-start gap-3">'
+          + renderExplorerThumb(item.ikon || item.gambar_url, 'fas fa-print')
+          + '<div class="min-w-0">'
+          + '<div class="font-bold uppercase text-slate-800 line-clamp-2">' + escapeHTML(item.deskripsi || '-') + '</div>'
           + '<span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[8px] font-900 uppercase tracking-widest bg-indigo-50 text-indigo-600 border border-indigo-100">PIC: ' + escapeHTML(String(item.pic_id || 'adi').toUpperCase()) + '</span>'
           + '<div class="text-slate-500 text-[11px] mt-1 max-w-xs line-clamp-2" title="' + escapeHTML(item.keterangan || '') + '">'
           + escapeHTML(item.keterangan || 'Belum ada keterangan')
-          + '</div></td>'
+          + '</div></div></div></td>'
           + '<td class="px-6 py-5 whitespace-nowrap font-bold text-indigo-600">' + adminPriceCell(item) + '</td>'
           + '<td class="px-6 py-5 whitespace-nowrap text-center text-slate-700">' + escapeHTML(item.min_order || '1 Pcs') + '</td>'
           + '<td class="px-6 py-5 whitespace-nowrap">' + (() => {
@@ -2635,7 +2694,15 @@ Natala Studio - Kirana Tanjung Pelakar`;
           
           hBoutique += `
             <tr class="hover:bg-slate-50/50 transition">
-              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.judul)}<div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || '-').toUpperCase())}</div></td>
+              <td class="px-6 py-5 min-w-[220px]">
+                <div class="flex items-start gap-3">
+                  ${renderExplorerThumb(item.gambar_url, 'fas fa-store')}
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-800 line-clamp-2">${escapeHTML(item.judul)}</div>
+                    <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || '-').toUpperCase())}</div>
+                  </div>
+                </div>
+              </td>
               <td class="px-6 py-5"><span class="bg-pink-50 text-pink-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">${escapeHTML(item.kategori || 'BOUTIQUE')}</span></td>
               <td class="px-6 py-5 italic text-slate-400 max-w-xs line-clamp-2" title="${escapeHTML(item.deskripsi || '')}">${escapeHTML(item.deskripsi)}</td>
               <td class="px-6 py-5 font-bold text-pink-600 whitespace-nowrap">${adminPriceCell(item)}</td>
@@ -2663,7 +2730,15 @@ Natala Studio - Kirana Tanjung Pelakar`;
           let statusClass = statusText === 'DITOLAK' || statusText === 'HABIS' ? 'bg-red-50 text-red-700 border-red-100' : 'bg-green-50 text-green-700 border-green-100';
           hFashion += `
             <tr class="hover:bg-slate-50/50 transition">
-              <td class="px-6 py-5 font-bold text-slate-800">${escapeHTML(item.judul)}<div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || 'nia').toUpperCase())}</div></td>
+              <td class="px-6 py-5 min-w-[220px]">
+                <div class="flex items-start gap-3">
+                  ${renderExplorerThumb(item.gambar_url, 'fas fa-tshirt')}
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-800 line-clamp-2">${escapeHTML(item.judul)}</div>
+                    <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5">PIC: ${escapeHTML((item.pic_id || 'nia').toUpperCase())}${item.shopee_url ? ' · <span class="text-orange-500">Shopee</span>' : ''}</div>
+                  </div>
+                </div>
+              </td>
               <td class="px-6 py-5"><span class="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-bold text-[9px] uppercase">${escapeHTML(item.kategori || 'FASHION')}</span></td>
               <td class="px-6 py-5 font-bold text-orange-600 whitespace-nowrap">${adminPriceCell(item)}</td>
               <td class="px-6 py-5 text-slate-700 whitespace-nowrap">${escapeHTML(item.stok || '-')}</td>
@@ -2800,9 +2875,7 @@ Terima kasih.`;
             : st === 'DITOLAK' ? 'bg-red-50 text-red-700 border-red-100'
             : 'bg-amber-50 text-amber-700 border-amber-100';
           const imgUrl = (item.gambar_url || '').trim();
-          const thumbHtml = /^(https?:\/\/|data:image)/i.test(imgUrl)
-            ? '<img src="' + escapeHTML(imgUrl) + '" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0" onerror="this.onerror=null; this.outerHTML=\'<span class=&quot;w-12 h-12 rounded-xl bg-teal-50 text-teal-500 flex items-center justify-center flex-shrink-0&quot;><i class=&quot;fas fa-file-signature&quot;></i></span>\';">'
-            : '<span class="w-12 h-12 rounded-xl bg-teal-50 text-teal-500 flex items-center justify-center flex-shrink-0"><i class="fas fa-file-signature"></i></span>';
+          const thumbHtml = renderExplorerThumb(imgUrl, 'fas fa-file-signature');
           const hargaNum = numVal(item.harga);
           const hargaTxt = adminPriceCell(item);
           const tipeOrder = String(item.tipe_order || 'quote').toUpperCase();
@@ -2876,11 +2949,13 @@ Terima kasih.`;
             inputField += `<option value="${escapeHTML(optValue)}" ${value === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
           }
           inputField += `</select>`;
-        } else if (key === 'status' && sheetName === "Boutique") {
-          const options = { "Ready": "READY (SIAP KIRIM)", "Pre-Order": "PRE-ORDER", "AKTIF": "AKTIF", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
+        } else if (key === 'status' && (sheetName === "Boutique" || sheetName === "Fashion")) {
+          const normSt = String(item.status || '').toUpperCase();
+          const cur = /HABIS|HISAP|SOLD/.test(normSt) ? 'Habis' : (/DITOLAK|SEMBUNYIKAN|ARSIP/.test(normSt) ? 'DITOLAK' : 'Tersedia');
+          const options = { "Tersedia": "TERSEDIA", "Habis": "HABIS", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
           inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
           for (const optValue in options) {
-            inputField += `<option value="${escapeHTML(optValue)}" ${value === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
+            inputField += `<option value="${escapeHTML(optValue)}" ${cur === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
           }
           inputField += `</select>`;
         } else if (key === 'kategori' && sheetName === "Boutique") {
@@ -2889,13 +2964,6 @@ Terima kasih.`;
           options.forEach(opt => {
             inputField += `<option value="${escapeHTML(opt)}" ${value === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`;
           });
-          inputField += `</select>`;
-        } else if (key === 'status' && sheetName === "Fashion") {
-          const options = { "Ready": "READY (SIAP KIRIM)", "Habis": "HABIS", "DITOLAK": "SEMBUNYIKAN (ARSIPKAN)" };
-          inputField = `<select name="${escapeHTML(key)}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold appearance-none cursor-pointer uppercase">`;
-          for (const optValue in options) {
-            inputField += `<option value="${escapeHTML(optValue)}" ${value === optValue ? 'selected' : ''}>${escapeHTML(options[optValue])}</option>`;
-          }
           inputField += `</select>`;
         } else if (key === 'pic_id' && (sheetName === "Boutique" || sheetName === "Fashion" || sheetName === "IT" || sheetName === "Percetakan" || sheetName === "Surat")) {
           const options = ["zain", "nia", "faris", "adi", "sahri"];
@@ -2934,6 +3002,8 @@ Terima kasih.`;
           inputField += `</select>`;
         } else if (key === 'aktif' && sheetName === "Biro Jasa") {
           inputField = `<input type="date" name="${escapeHTML(key)}" value="${value}" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-medium">`;
+        } else if (key === 'varian') {
+          inputField = variantPickerHtml(item.varian);
         } else if (key === 'diskon') {
           inputField = `<input type="number" name="${escapeHTML(key)}" value="${value}" min="0" max="100" placeholder="0" class="w-full p-3 bg-slate-50 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-500 text-xs font-bold">`;
         } else if (key === 'foto_stnk' || key === 'linkgambar' || key === 'gambar_url' || key === 'shopee_url' || key === 'wa_url') {
@@ -2951,6 +3021,7 @@ Terima kasih.`;
           </div>`;
       });
       fieldsContainer.innerHTML = html;
+      initVariantPickers(fieldsContainer);
       modal.classList.remove('hidden');
     }
 
@@ -3378,8 +3449,8 @@ Terima kasih.`;
     function statusBadge(status) {
       var s = String(status || '').toUpperCase();
       var cls = 'bg-slate-500';
-      if (s === 'READY' || s === 'SELESAI' || s === 'AKTIF' || s === 'LAYANAN') cls = 'bg-emerald-500';
-      else if (s === 'PRE-ORDER' || s === 'PREORDER' || s === 'ON PROCESS' || s === 'PROSES') cls = 'bg-amber-500';
+      if (s === 'READY' || s === 'TERSEDIA' || s === 'SELESAI' || s === 'AKTIF' || s === 'LAYANAN') cls = 'bg-emerald-500';
+      else if (s === 'HABIS' || s === 'PRE-ORDER' || s === 'PREORDER' || s === 'ON PROCESS' || s === 'PROSES') cls = 'bg-amber-500';
       else if (s === 'DITOLAK' || s === 'EXPIRED') cls = 'bg-rose-500';
       else if (s === 'QUOTE' || s === 'JASA') cls = 'bg-blue-500';
       var label = s === 'ON PROCESS' ? 'PROSES' : (s === 'LAYANAN' ? 'JASA' : (s || 'INFO'));
@@ -3568,13 +3639,13 @@ Terima kasih.`;
       document.getElementById('mpProdPrice').innerHTML = priceHtml(item) +
         (dPct > 0 ? ' <span class="align-middle px-2 py-0.5 rounded-md text-[9px] font-900 uppercase tracking-wider bg-rose-500 text-white">-' + dPct + '%</span>' : '');
       document.getElementById('mpProdMinVal').textContent = item.estimasi || item.min_order || '1';
-      document.getElementById('mpDirectWaLabel').textContent = 'Pesan Langsung via WhatsApp';
+      document.getElementById('mpDirectWaLabel').textContent = 'Pesan via WA';
 
       // Tombol Shopee (hanya untuk item Fashion dengan shopee_url)
       var shopeeBtn = document.getElementById('mpShopeeBtn');
       var hasShopee = !!(item.shopee_url && /^https?:\/\//i.test(item.shopee_url));
       shopeeBtn.classList.toggle('hidden', !hasShopee);
-      document.getElementById('mpModalBtns').className = 'grid grid-cols-1 gap-3 pt-2 shrink-0 ' + (hasShopee ? 'sm:grid-cols-3' : 'sm:grid-cols-2');
+      document.getElementById('mpModalBtns').className = 'grid grid-cols-1 items-stretch gap-2.5 pt-2 shrink-0 ' + (hasShopee ? 'sm:grid-cols-3' : 'sm:grid-cols-2');
 
       var badge = document.getElementById('mpProdBadge');
       badge.textContent = String(item.status || 'INFO').toUpperCase() === 'LAYANAN' ? 'JASA' : String(item.status || 'INFO').toUpperCase();
