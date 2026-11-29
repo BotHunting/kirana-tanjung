@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "8e0e31cc534558e53bf695e9dec6552e79794c85",
+    "indexed_at": "2026-11-29T20:13:20Z",
+    "project": "C-GitHub-kirana-tanjung",
+    "nodes": 1317,
+    "edges": 3306,
+    "original_size": 7667712,
+    "compressed_size": 1390666,
+    "compression_level": 3
+}

@@ -595,39 +595,6 @@
 </style>
 
 <script>
-  var VP_PRESETS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'All Size', 'Custom Size', '28', '29', '30', '31', '32', '36', '37', '38', '39', '40'];
-  function initVariantPickers(root) {
-    (root || document).querySelectorAll('.vp-picker').forEach(function (box) {
-      if (box.dataset.vpInit) return;
-      box.dataset.vpInit = '1';
-      var hidden = box.querySelector('input[name="varian"]');
-      var btns = box.querySelector('.vp-btns');
-      var custom = box.querySelector('.vp-custom');
-      var reset = box.querySelector('.vp-reset');
-      var selected = new Set(String(hidden.value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
-      function allOpts() { return VP_PRESETS.concat([...selected].filter(function (s) { return VP_PRESETS.indexOf(s) === -1; })); }
-      function sync() { hidden.value = [...selected].join(', '); }
-      function render() {
-        btns.innerHTML = '';
-        allOpts().forEach(function (v) {
-          var on = selected.has(v);
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = v;
-          b.className = 'px-2.5 py-1.5 rounded-lg text-[9px] font-800 uppercase border transition ' +
-            (on ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-500 border-slate-200 hover:border-emerald-400');
-          b.onclick = function () { on ? selected.delete(v) : selected.add(v); sync(); render(); };
-          btns.appendChild(b);
-        });
-        sync();
-      }
-      reset.onclick = function () { selected.clear(); render(); };
-      custom.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); var v = custom.value.trim(); if (v) { selected.add(v); custom.value = ''; render(); } }
-      });
-      render();
-    });
-  }
   document.addEventListener('DOMContentLoaded', function () { initVariantPickers(document); });
 
   function switchTab(id, btn) {

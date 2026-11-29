@@ -4,6 +4,7 @@
   "description": "<p align=\"center\">\r   <strong>Sistem Informasi Manajemen Terpadu & Portal Publik untuk CV. Kirana Tanjung Pelakar.</strong>\r </p>",
   "main": "index.js",
   "scripts": {
+    "sync:gas": "node sync-gas-url.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

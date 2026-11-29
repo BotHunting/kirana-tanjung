@@ -40,6 +40,7 @@ Sebelum memulai, pastikan Anda memiliki:
    - `Biro Jasa` - Data layanan biro jasa (STNK, tracking berkas klien)
    - `Surat` - Katalog layanan biro jasa (Layanan Surat & Administrasi Kendaraan)
    - `Orders` - Data order/transaksi pelanggan
+   - `Pengaturan` - CMS teks & tampilan website (kolom: `key`, `label`, `value`, `group`)
 
 3. **Setup Header Sheet Users**
    - Baris 1 (Header): Username, Password, Nama, NIK, Alamat, Role
@@ -121,12 +122,10 @@ Sebelum memulai, pastikan Anda memiliki:
 Jika ingin menggunakan fitur WhatsApp Broadcast:
 
 1. Ikuti panduan lengkap di [Setup WhatsApp Business API](#setup-whatsapp-business-api)
-2. Update credentials di `Code.js` baris 610-612:
-   ```javascript
-   const ACCESS_TOKEN = 'YOUR_ACCESS_TOKEN_HERE';
-   const PHONE_NUMBER_ID = 'YOUR_PHONE_NUMBER_ID_HERE';
-   const API_VERSION = 'v18.0';
-   ```
+2. Isi Script Properties di Apps Script (`Project Settings → Script Properties`):
+   - `WA_ACCESS_TOKEN` — access token WhatsApp Business API
+   - `WA_PHONE_NUMBER_ID` — Phone Number ID pengirim
+   - `WA_API_VERSION` — opsional (default `v18.0`)
 
 ### Langkah 5: Deploy Aplikasi
 
@@ -415,14 +414,17 @@ Timestamp | Layanan | Nama    | Merek | Type | No. Kendaraan | Deskripsi | Progr
 5. Copy **Access Token** yang dihasilkan
 6. ⚠️ **PENTING**: Simpan token ini dengan aman! Jangan bagikan ke publik.
 
-### Langkah 5: Update Code.js
-Buka file `Code.js` di baris 610-612, dan ganti dengan credentials Anda:
+### Langkah 5: Isi Script Properties WhatsApp
+`sendWABroadcast` membaca kredensial dari **Script Properties** (bukan hardcode di `Code.js`).
+Buka Apps Script → **Project Settings → Script Properties**, lalu tambahkan:
 
-```javascript
-const ACCESS_TOKEN = 'YOUR_ACCESS_TOKEN_HERE'; // Tempel access token Anda
-const PHONE_NUMBER_ID = 'YOUR_PHONE_NUMBER_ID_HERE'; // Tempel Phone Number ID Anda
-const API_VERSION = 'v18.0'; // Gunakan versi terbaru
-```
+| Property | Keterangan |
+|---|---|
+| `WA_ACCESS_TOKEN` | Access token dari Meta Business Suite > WhatsApp > API Setup |
+| `WA_PHONE_NUMBER_ID` | Phone Number ID pengirim |
+| `WA_API_VERSION` | Opsional, default `v18.0` |
+
+Jika `WA_ACCESS_TOKEN`/`WA_PHONE_NUMBER_ID` belum diisi, broadcast mengembalikan error konfigurasi dengan jelas.
 
 ### Langkah 6: Test Number
 1. Di WhatsApp settings, tambahkan nomor Anda sebagai **Test Number**
@@ -471,6 +473,27 @@ Pushed 6 files at [timestamp].
 
 Deployed [DEPLOYMENT_ID] @[VERSION]
 ```
+
+### Sinkronisasi URL `/exec` ke Klien
+
+Setiap deploy dapat menghasilkan URL `/exec` baru. Cukup salin URL terbaru ke
+`gas-endpoint.txt` di root repo — `index.html` dan `www/index.html` membacanya
+secara runtime via `fetch`, jadi iframe portal langsung mengikuti URL baru tanpa
+edit file lain.
+
+Untuk klien statis yang tidak bisa fetch (`flutter/lib/config.dart`), jalankan:
+
+```bash
+npm run sync:gas
+```
+
+Skrip ini memperbarui `index.html`, `www/index.html`, `flutter/lib/config.dart`,
+dan menyalin `gas-endpoint.txt` ke `www/` untuk aplikasi Capacitor. File yang
+disentuh:
+
+- `index.html` — fallback iframe portal Vercel
+- `www/index.html` — fallback iframe aplikasi Capacitor
+- `flutter/lib/config.dart` — `AppConfig.databaseUrl`
 
 ---
 
@@ -621,33 +644,56 @@ Username,Password,Nama,NIK,Alamat,Role
 
 ## 🔄 Version History
 
-### v1.0 - Initial Audit
-- Audit fitur yang sudah ada
-- Rekomendasi fitur tambahan
+### v2.3.4 - Integrasi Endpoint, CMS Pengaturan & Hardening
+- **Satu sumber URL `/exec`**: `gas-endpoint.txt` — `index.html`/`www/index.html` membacanya runtime via `fetch`; `sync-gas-url.js` (`npm run sync:gas`) menyinkronkan fallback HTML + `flutter/lib/config.dart`
+- **Dead code dihapus**: `doPost` dan `doGet?action=kuasa` di `Code.js` (tidak dipakai klien manapun); duplikat `initVariantPickers`/`VP_PRESETS` di `dashboard.html`
+- **`www/` dikeluarkan dari `.gitignore`**: aset Capacitor (`index.html`, `Kirana.png`, `materai.png`) kini ikut ter-track agar build baru tidak kosong
+- **WA Broadcast via Script Properties**: `sendWABroadcast` membaca `WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID`, dan `WA_API_VERSION` (opsional) dari Script Properties dengan guard error jelas — placeholder hardcode dihapus
+- **CMS Pengaturan Web**: sheet `Pengaturan` (kolom `key`, `label`, `value`, `group`) → `siteConfig` di `getMarketplaceData()` dan `pengaturan` di `getAllDataForDashboard()`; `saveSiteConfig()` khusus role ADMIN (upsert per key); tab **Pengaturan Web** baru di Database Explorer dengan form per-group, tombol Tambah Parameter & Simpan Pengaturan
+- **`data-config` di frontend publik**: logo, brand, hero, promo bar, footer (copyright, alamat, jam operasional), serta judul & deskripsi tiap divisi — `applySiteConfig()` mengisi dari sheet dengan fallback HTML bawaan; `show_tracking_section` mengatur visibilitas section Lacak Berkas
 
-### v1.1 - Phase 1 Implementation
-- Analytics Dashboard
-- Export Data (CSV)
-- Import Data (CSV)
-- WA Broadcast Notification
+### v2.3.2 - Hotfix Kualitas Kode & Stabilitas
+- **Surat Kuasa → iframe**: `previewKuasa()` kini memakai `<iframe id="iframeKuasa">` + `srcdoc` (pola sama seperti Kwitansi); data kendaraan/PIC di-inject via string-replace `fillSpan()` sebelum render; `kuasa.html` print CSS disederhanakan untuk konteks iframe + guard `__kuPrint()` anti double-print
+- **Failure handler `google.script.run`**: ditambahkan ke `getAllDataForDashboard`, `deleteOrderAdmin`, `deleteDataFromSheet`, `updateDataInSheet` (submit edit), dan `renderAdminTable` (sekarang hide loader + toast saat gagal)
+- **Fetch vs render dipisah**: `loadAdminData()` (fetch + guard `document.hidden` & modal terbuka) vs `renderAdminTable()` (render murni dari `currentData`) — interval auto-refresh 5 menit tidak lagi boros request saat tab tidak terlihat
+- **Marquee tanpa clone DOM**: `cloneNode(true)` dihapus; auto-scroll wrap-around saat mentok — tidak ada lagi kartu produk ganda di DOM/search
+- **`submitEdit` whitelist per sheet**: `CASE_PRESERVE` map eksplisit — field case-sensitive (`*_url`, `gambar_url`, `varian`, `deskripsi`, `catatan`, `password`) tidak lagi ter-`toUpperCase()`
+- **`handleForm` dashboard**: `withFailureHandler` + `resetVariantPickers()` — tombol tidak nyangkut disabled & picker ter-reset saat submit gagal
+- **Dead code**: `formatCurrency` sisa migrasi `adminPriceCell` dihapus
 
-### v1.2 - Role Management
-- Role system (Admin, Staff, User)
-- Backend validation
-- Frontend permission enforcement
-- Users tab untuk admin
+### v2.3.1 - Hotfix & Dark Mode
+- **Kwitansi tanpa looping cetak**: modal memakai `<iframe id="iframeKwitansi">` + `srcdoc`; `printKwitansi()` pakai lock 1,5 detik dan memanggil `iframe.contentWindow.__kwitansiPrint()`; `kwitansi.html` punya guard `__kwIsPrinting` + reset `afterprint`
+- **Search bar tunggal**: input `mpSearch` di header tampil di semua ukuran layar; blok `mpSearchMobile` duplikat dihapus
+- **Kontras dark mode**: aturan `.dark` global untuk `#dashboardView` (form, input, select, label), tabel Explorer & Orders, tab aktif, modal edit, dan variant picker — teks terang di kartu gelap, input `bg-slate-800`-equivalent `#1e293b`
 
-### v1.3 - User-Specific Data Filtering
-- Kolom Username di sheet Biro Jasa (Kolom L)
-- Filtering data per user untuk role user
-- Admin & Staff tetap view semua data
-- Update backend untuk username-based filtering
+### v2.3.0 - Thumbnail Explorer, Varian & Status Stok
+- **`renderExplorerThumb()`**: helper thumbnail `w-12 h-12` untuk semua tab katalog (IT, Percetakan, Konveksi, Fashion, Surat) — dukung URL gambar, ikon FA, dan fallback ikon per divisi; `loading="lazy"` + `onerror` fallback
+- **Checklist Varian**: `VP_PRESETS` + `initVariantPickers()` — tombol multi-select ukuran (XS–XXXL, All/Custom Size, 28–40) dengan input ukuran custom + tombol Reset; dipakai di form tambah (`dashboard.html`) dan modal edit (`index.html`); nilai tetap string koma
+- **Status Stok `Tersedia`/`Habis`**: dropdown status produk (Boutique & Fashion) dinormalisasi — `READY`/`AKTIF`/`SELESAI`→`Tersedia`, `HABIS`→`Habis`; `statusBadge()` mengenali `TERSEDIA`/`HABIS`
+- **Tombol modal produk**: grid `sm:grid-cols-2/3`, tinggi seragam `min-h-[46px]`, label ringkas (`Tambah ke Keranjang`, `Beli di Shopee`, `Pesan via WA`), dark-mode safe
 
-### v1.4 - Bug Fixes
-- Fix username vs nama confusion in backend calls
-- Update all backend functions to use username parameter
-- Fix session storage to include username
-- Update getAllDataForDashboard to properly filter by role
+### v2.3 - Perbaikan UI
+- Tab bar Database Explorer `flex-wrap` agar tidak merusak navbar
+- Modal produk: tombol X kontras, layout `max-h-[90vh]` tanpa scroll desktop
+
+### v2.2 - Diskon Persen
+- **Kolom `diskon`** (0–100%) di kelima sheet katalog; backend menghitung `harga_final = harga - harga*diskon/100`
+- **Tampilan**: Badge `-X%`, harga asli dicoret + harga final di kartu, modal, dan kolom harga Database Explorer
+- **Keranjang & Orders**: `priceNum()` memprioritaskan `harga_final` → subtotal otomatis pakai harga diskon
+- **Form**: Input Diskon (%) di dashboard.html (5 tab) dan modal edit index.html
+
+### v2.1 - Katalog Surat & Link Dinamis
+- **Katalog Biro Jasa → sheet `Surat`**: Kolom A–I (`judul, kategori, deskripsi, harga, estimasi, gambar_url, status, pic_id, tipe_order`); `MP_JASA` hardcode dihapus
+- **`shopee_url` & `wa_url`**: Kolom opsional di IT, Percetakan, Boutique, Fashion, Surat — tombol Shopee hanya muncul jika URL valid; `wa_url` mengarahkan WA langsung (fallback `wa.me/PIC`)
+- **`setOptionalUrlCols()`**: Helper backend menulis kolom opsional by header name (case-insensitive), aman jika kolom belum ada
+- **PIC `sahri`**: Fallback `no_wa` ke PIC pertama jika belum `is_pic`, agar tombol WA selalu aktif
+
+### v2.0 - Marketplace & Orders Management
+- **TATA KELOLA ORDER**: Tabel Orders dengan filter, status inline (BARU/DIPROSES/SELESAI/DIBATALKAN), CRUD order, tombol Kwitansi & follow-up WA
+- **Kwitansi Pembayaran**: File baru `kwitansi.html` + `getKwitansiHtml()` backend (pola sama seperti Surat Kuasa), nomor kwitansi `KP/DDMMYYYY/xxxx`, terbilang otomatis, stempel LUNAS jika SELESAI
+- **Analytics Orders**: KPI orders + chart doughnut status, bar per divisi, tren bulanan
+- **Modal Detail Produk**: Layout split 2 kolom, gambar `object-contain`, tombol Shopee/WA dinamis
+- **Database Explorer**: Tab baru **Surat (Layanan)**; tabel IT & Web 7 kolom (gambar, tag/tipe, harga/varian, deskripsi, WA, status, aksi)
 
 ### v1.5 - Critical Bug Fix (Username Parameter)
 - **Bug**: Frontend mengirim `nama` (nama lengkap) ke backend, tapi backend mencari role berdasarkan `username` (kolom A di sheet Users)
@@ -665,48 +711,33 @@ Username,Password,Nama,NIK,Alamat,Role
     - `updateUserRole(..., requestUsername)`
 - **Result**: Admin dan Staff sekarang benar-benar melihat semua data, User hanya melihat data sendiri (berdasarkan kolom Username di sheet Biro Jasa)
 
-### v2.0 - Marketplace & Orders Management
-- **TATA KELOLA ORDER**: Tabel Orders dengan filter, status inline (BARU/DIPROSES/SELESAI/DIBATALKAN), CRUD order, tombol Kwitansi & follow-up WA
-- **Kwitansi Pembayaran**: File baru `kwitansi.html` + `getKwitansiHtml()` backend (pola sama seperti Surat Kuasa), nomor kwitansi `KP/DDMMYYYY/xxxx`, terbilang otomatis, stempel LUNAS jika SELESAI
-- **Analytics Orders**: KPI orders + chart doughnut status, bar per divisi, tren bulanan
-- **Modal Detail Produk**: Layout split 2 kolom, gambar `object-contain`, tombol Shopee/WA dinamis
-- **Database Explorer**: Tab baru **Surat (Layanan)**; tabel IT & Web 7 kolom (gambar, tag/tipe, harga/varian, deskripsi, WA, status, aksi)
+### v1.4 - Bug Fixes
+- Fix username vs nama confusion in backend calls
+- Update all backend functions to use username parameter
+- Fix session storage to include username
+- Update getAllDataForDashboard to properly filter by role
 
-### v2.1 - Katalog Surat & Link Dinamis
-- **Katalog Biro Jasa → sheet `Surat`**: Kolom A–I (`judul, kategori, deskripsi, harga, estimasi, gambar_url, status, pic_id, tipe_order`); `MP_JASA` hardcode dihapus
-- **`shopee_url` & `wa_url`**: Kolom opsional di IT, Percetakan, Boutique, Fashion, Surat — tombol Shopee hanya muncul jika URL valid; `wa_url` mengarahkan WA langsung (fallback `wa.me/PIC`)
-- **`setOptionalUrlCols()`**: Helper backend menulis kolom opsional by header name (case-insensitive), aman jika kolom belum ada
-- **PIC `sahri`**: Fallback `no_wa` ke PIC pertama jika belum `is_pic`, agar tombol WA selalu aktif
+### v1.3 - User-Specific Data Filtering
+- Kolom Username di sheet Biro Jasa (Kolom L)
+- Filtering data per user untuk role user
+- Admin & Staff tetap view semua data
+- Update backend untuk username-based filtering
 
-### v2.2 - Diskon Persen
-- **Kolom `diskon`** (0–100%) di kelima sheet katalog; backend menghitung `harga_final = harga - harga*diskon/100`
-- **Tampilan**: Badge `-X%`, harga asli dicoret + harga final di kartu, modal, dan kolom harga Database Explorer
-- **Keranjang & Orders**: `priceNum()` memprioritaskan `harga_final` → subtotal otomatis pakai harga diskon
-- **Form**: Input Diskon (%) di dashboard.html (5 tab) dan modal edit index.html
+### v1.2 - Role Management
+- Role system (Admin, Staff, User)
+- Backend validation
+- Frontend permission enforcement
+- Users tab untuk admin
 
-### v2.3 - Perbaikan UI
-- Tab bar Database Explorer `flex-wrap` agar tidak merusak navbar
-- Modal produk: tombol X kontras, layout `max-h-[90vh]` tanpa scroll desktop
+### v1.1 - Phase 1 Implementation
+- Analytics Dashboard
+- Export Data (CSV)
+- Import Data (CSV)
+- WA Broadcast Notification
 
-### v2.3.0 - Thumbnail Explorer, Varian & Status Stok
-- **`renderExplorerThumb()`**: helper thumbnail `w-12 h-12` untuk semua tab katalog (IT, Percetakan, Konveksi, Fashion, Surat) — dukung URL gambar, ikon FA, dan fallback ikon per divisi; `loading="lazy"` + `onerror` fallback
-- **Checklist Varian**: `VP_PRESETS` + `initVariantPickers()` — tombol multi-select ukuran (XS–XXXL, All/Custom Size, 28–40) dengan input ukuran custom + tombol Reset; dipakai di form tambah (`dashboard.html`) dan modal edit (`index.html`); nilai tetap string koma
-- **Status Stok `Tersedia`/`Habis`**: dropdown status produk (Boutique & Fashion) dinormalisasi — `READY`/`AKTIF`/`SELESAI`→`Tersedia`, `HABIS`→`Habis`; `statusBadge()` mengenali `TERSEDIA`/`HABIS`
-- **Tombol modal produk**: grid `sm:grid-cols-2/3`, tinggi seragam `min-h-[46px]`, label ringkas (`Tambah ke Keranjang`, `Beli di Shopee`, `Pesan via WA`), dark-mode safe
-
-### v2.3.1 - Hotfix & Dark Mode
-- **Kwitansi tanpa looping cetak**: modal memakai `<iframe id="iframeKwitansi">` + `srcdoc`; `printKwitansi()` pakai lock 1,5 detik dan memanggil `iframe.contentWindow.__kwitansiPrint()`; `kwitansi.html` punya guard `__kwIsPrinting` + reset `afterprint`
-- **Search bar tunggal**: input `mpSearch` di header tampil di semua ukuran layar; blok `mpSearchMobile` duplikat dihapus
-- **Kontras dark mode**: aturan `.dark` global untuk `#dashboardView` (form, input, select, label), tabel Explorer & Orders, tab aktif, modal edit, dan variant picker — teks terang di kartu gelap, input `bg-slate-800`-equivalent `#1e293b`
-
-### v2.3.2 - Hotfix Kualitas Kode & Stabilitas
-- **Surat Kuasa → iframe**: `previewKuasa()` kini memakai `<iframe id="iframeKuasa">` + `srcdoc` (pola sama seperti Kwitansi); data kendaraan/PIC di-inject via string-replace `fillSpan()` sebelum render; `kuasa.html` print CSS disederhanakan untuk konteks iframe + guard `__kuPrint()` anti double-print
-- **Failure handler `google.script.run`**: ditambahkan ke `getAllDataForDashboard`, `deleteOrderAdmin`, `deleteDataFromSheet`, `updateDataInSheet` (submit edit), dan `renderAdminTable` (sekarang hide loader + toast saat gagal)
-- **Fetch vs render dipisah**: `loadAdminData()` (fetch + guard `document.hidden` & modal terbuka) vs `renderAdminTable()` (render murni dari `currentData`) — interval auto-refresh 5 menit tidak lagi boros request saat tab tidak terlihat
-- **Marquee tanpa clone DOM**: `cloneNode(true)` dihapus; auto-scroll wrap-around saat mentok — tidak ada lagi kartu produk ganda di DOM/search
-- **`submitEdit` whitelist per sheet**: `CASE_PRESERVE` map eksplisit — field case-sensitive (`*_url`, `gambar_url`, `varian`, `deskripsi`, `catatan`, `password`) tidak lagi ter-`toUpperCase()`
-- **`handleForm` dashboard**: `withFailureHandler` + `resetVariantPickers()` — tombol tidak nyangkut disabled & picker ter-reset saat submit gagal
-- **Dead code**: `formatCurrency` sisa migrasi `adminPriceCell` dihapus
+### v1.0 - Initial Audit
+- Audit fitur yang sudah ada
+- Rekomendasi fitur tambahan
 
 ---
 
@@ -720,4 +751,4 @@ Untuk bantuan atau pertanyaan:
 
 ---
 
-**Generated with [Devin](https://devin.ai)**
+**Generated with [Nobyta](https://bot-hunting.vercell.app)**

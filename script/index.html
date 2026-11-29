@@ -156,10 +156,10 @@
       <div class="flex justify-between items-center py-3 gap-3">
         <!-- Brand -->
         <div id="brand-logo" class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="showPublicView()">
-          <img src="https://raw.githubusercontent.com/BotHunting/kirana-tanjung/refs/heads/main/www/Kirana.png" alt="Kirana Tanjung Logo" class="h-9 w-9 object-contain">
+          <img src="https://raw.githubusercontent.com/BotHunting/kirana-tanjung/refs/heads/main/www/Kirana.png" alt="Kirana Tanjung Logo" data-config-src="logo_url" class="h-9 w-9 object-contain">
           <div class="flex flex-col">
-            <span class="text-lg font-900 tracking-tighter uppercase leading-none">NATALA <span class="text-blue-600 dark:text-blue-400">STUDIO</span></span>
-            <span class="text-[8px] font-extrabold text-slate-400 dark:text-slate-500 tracking-[0.15em] uppercase mt-0.5 leading-none">by CV. Kirana Tanjung Pelakar</span>
+            <span class="text-lg font-900 tracking-tighter uppercase leading-none" data-config-html="brand_name">NATALA <span class="text-blue-600 dark:text-blue-400">STUDIO</span></span>
+            <span class="text-[8px] font-extrabold text-slate-400 dark:text-slate-500 tracking-[0.15em] uppercase mt-0.5 leading-none" data-config="brand_subtitle">by CV. Kirana Tanjung Pelakar</span>
           </div>
         </div>
 
@@ -174,7 +174,7 @@
 
         <!-- Right Actions -->
         <div class="hidden md:flex items-center space-x-2 shrink-0">
-          <button onclick="navigateToSection('tracking')" class="px-4 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
+          <button onclick="navigateToSection('tracking')" class="js-tracking-link px-4 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
             <i class="fas fa-magnifying-glass-location mr-1.5"></i> Lacak Berkas
           </button>
           <button onclick="openCartDrawer()" class="relative px-4 py-2.5 rounded-full text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition">
@@ -213,7 +213,7 @@
     <div id="mobileMenu" class="hidden md:hidden bg-white/90 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800">
       <div class="px-6 pt-4 pb-6 space-y-3">
         <a href="javascript:void(0)" onclick="navigateToSection('katalog', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Katalog</a>
-        <a href="javascript:void(0)" onclick="navigateToSection('tracking', true)" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Lacak Berkas</a>
+        <a href="javascript:void(0)" onclick="navigateToSection('tracking', true)" class="js-tracking-link block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Lacak Berkas</a>
         <a href="javascript:void(0)" onclick="openCartDrawer()" class="block text-slate-600 dark:text-slate-300 font-bold hover:text-blue-600 dark:hover:text-blue-400 transition-all py-2 text-sm">Keranjang Belanja</a>
         <a id="mobileNavDashboard" href="javascript:void(0)" onclick="showDashboardView(true)" class="hidden text-blue-600 dark:text-blue-400 font-bold hover:text-blue-700 transition-all py-2 text-sm">Dashboard</a>
         <div class="border-t border-slate-200 dark:border-slate-800 pt-5 mt-3 space-y-4">
@@ -228,10 +228,11 @@
   <main id="publicView" class="view-transition pt-20">
     <!-- Hero -->
     <section class="pt-28 pb-6 px-6 text-center">
-      <h1 class="text-4xl md:text-6xl font-800 mb-4 tracking-tight leading-tight dark:text-white">
+      <div id="promoBar" data-config="promo_text" class="hidden mb-6 inline-block px-5 py-2 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[10px] font-800 uppercase tracking-widest"></div>
+      <h1 class="text-4xl md:text-6xl font-800 mb-4 tracking-tight leading-tight dark:text-white" data-config-html="hero_title">
         Marketplace <span class="gradient-text px-1">Natala Studio</span>
       </h1>
-      <p class="text-slate-400 dark:text-slate-300 max-w-2xl mx-auto mb-8 text-sm md:text-base font-medium leading-relaxed">Satu etalase untuk semua divisi: <strong>IT & Web</strong>, <strong>Biro Jasa</strong>, <strong>Konveksi</strong>, <strong>Fashion Ready</strong>, dan <strong>Desain & Percetakan</strong> — oleh CV. Kirana Tanjung Pelakar.</p>
+      <p class="text-slate-400 dark:text-slate-300 max-w-2xl mx-auto mb-8 text-sm md:text-base font-medium leading-relaxed" data-config-html="hero_subtitle">Satu etalase untuk semua divisi: <strong>IT & Web</strong>, <strong>Biro Jasa</strong>, <strong>Konveksi</strong>, <strong>Fashion Ready</strong>, dan <strong>Desain & Percetakan</strong> — oleh CV. Kirana Tanjung Pelakar.</p>
       <div class="flex flex-wrap justify-center gap-4">
         <button onclick="navigateToSection('katalog')" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-8 py-3.5 rounded-full font-800 text-[11px] tracking-[0.2em] shadow-xl hover:bg-blue-600 dark:hover:bg-blue-500 transition-all uppercase">Jelajahi Katalog</button>
         <a href="https://wa.me/<?= WA_CONTACTS.desain ?>?text=<?= encodeURIComponent('Halo Natala Studio, saya ingin konsultasi') ?>" target="_blank" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-white border-2 border-slate-200 dark:border-slate-700 px-8 py-3.5 rounded-full font-800 text-[11px] tracking-[0.2em] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all uppercase">Konsultasi WA</a>
@@ -509,6 +510,7 @@
               <button onclick="switchLogTab('logJasa', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Biro Jasa</button>
               <button onclick="switchLogTab('logSurat', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Surat (Layanan)</button>
               <button id="tabUsers" onclick="switchLogTab('logUsers', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all hidden">Users</button>
+              <button id="tabConfig" onclick="switchLogTab('logConfig', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all hidden">Pengaturan Web</button>
             </div>
             <button onclick="exportCurrentTable()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition flex items-center gap-2 shadow-lg shadow-emerald-100">
               <i class="fas fa-download"></i> Export CSV
@@ -588,6 +590,22 @@
             </thead>
             <tbody id="tbodyUsers" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
+        </div>
+
+        <div id="logConfig" class="log-content hidden p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Kelola teks &amp; tampilan website — tersimpan di sheet "Pengaturan"</p>
+            <div class="flex gap-2">
+              <button onclick="addConfigRow()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition flex items-center gap-2">
+                <i class="fas fa-plus"></i> Tambah Parameter
+              </button>
+              <button onclick="saveSiteConfigForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition flex items-center gap-2 shadow-lg shadow-emerald-100">
+                <i class="fas fa-save"></i> Simpan Pengaturan
+              </button>
+            </div>
+          </div>
+          <div id="configGroups" class="space-y-8"></div>
+          <div id="configNewRows" class="mt-8"></div>
         </div>
 
         <div id="tableLoader" class="hidden p-10 text-center">
@@ -997,8 +1015,10 @@
   </div>
 
   <footer class="py-20 text-center text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] no-print">
-    &copy; <span id="currentYear">2026</span> NATALA STUDIO. ALL RIGHTS RESERVED.<br>
-    <span class="text-[8px] text-slate-400 dark:text-slate-500 tracking-widest mt-1 block">by Kirana Tanjung Pelakar</span>
+    &copy; <span id="currentYear">2026</span> <span data-config="footer_text">NATALA STUDIO. ALL RIGHTS RESERVED.</span><br>
+    <span class="text-[8px] text-slate-400 dark:text-slate-500 tracking-widest mt-1 block" data-config="footer_sub">by Kirana Tanjung Pelakar</span>
+    <span class="text-[8px] text-slate-400 dark:text-slate-500 tracking-widest mt-1 block" data-config="address">Jl. Ky Syahlan 1 No. 7, Ds. Manyarejo, Kec. Manyar, Kab. Gresik</span>
+    <span class="text-[8px] text-slate-400 dark:text-slate-500 tracking-widest mt-1 block" data-config="operating_hours">Buka setiap hari — hubungi via WhatsApp untuk jam operasional.</span>
   </footer>
 
   <script>
@@ -1151,6 +1171,12 @@
       const tabUsers = document.getElementById('tabUsers');
       if (tabUsers) {
         tabUsers.style.display = permissions.canManageUsers ? 'block' : 'none';
+      }
+
+      // Show/hide Pengaturan Web tab (only for admin)
+      const tabConfig = document.getElementById('tabConfig');
+      if (tabConfig) {
+        tabConfig.style.display = permissions.canManageUsers ? 'block' : 'none';
       }
 
       // Hide/show tabs based on role
@@ -1383,6 +1409,18 @@
       if (id === 'logUsers' && window.currentUserSession?.role === 'admin') {
         renderUsersTable();
       }
+
+      // Render form Pengaturan Web when switching to config tab
+      if (id === 'logConfig' && window.currentUserSession?.role === 'admin') {
+        renderSiteConfigForm();
+      }
+
+      // Sembunyikan aksi tabel (Export/Import/Broadcast) saat tab Pengaturan aktif
+      var isConfigTab = (id === 'logConfig');
+      [['exportCurrentTable()', 'canExportData'], ['openImportModal()', 'canImportData'], ['openBroadcastModal()', 'canBroadcastWA']].forEach(function (pair) {
+        var b = document.querySelector('button[onclick="' + pair[0] + '"]');
+        if (b) b.style.display = (isConfigTab || !hasPermission(pair[1])) ? 'none' : 'flex';
+      });
     }
 
     function renderUsersTable() {
@@ -1412,6 +1450,97 @@
           </tr>`;
       });
       document.getElementById('tbodyUsers').innerHTML = hUsers || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data users</td></tr>';
+    }
+
+    // --- Pengaturan Web (sheet "Pengaturan") ---
+    var CONFIG_GROUPS = ['IDENTITAS', 'HERO & BANNER', 'JUDUL DIVISI', 'KONTAK & TAMPILAN'];
+
+    function configGroupOptions(current) {
+      var opts = CONFIG_GROUPS.slice();
+      if (current && opts.indexOf(current) === -1) opts.push(current);
+      return opts.map(function (g) {
+        return '<option value="' + escapeHTML(g) + '"' + (g === current ? ' selected' : '') + '>' + escapeHTML(g) + '</option>';
+      }).join('');
+    }
+
+    function configRowHtml(r, isNew) {
+      var keyField = isNew
+        ? '<input type="text" class="cfg-key w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500" placeholder="key_baru">'
+        : '<input type="hidden" class="cfg-key" value="' + escapeHTML(r.key) + '"><span class="block p-2.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate" title="' + escapeHTML(r.key) + '">' + escapeHTML(r.key) + '</span>';
+      return '<div class="cfg-row grid grid-cols-12 gap-2 items-center mb-2">' +
+        '<div class="col-span-12 md:col-span-3">' + keyField + '</div>' +
+        '<div class="col-span-12 md:col-span-3"><input type="text" class="cfg-label w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500" placeholder="Label" value="' + escapeHTML(isNew ? '' : (r.label || '')) + '"></div>' +
+        '<div class="col-span-12 md:col-span-4"><input type="text" class="cfg-value w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold outline-none focus:ring-2 focus:ring-blue-500" placeholder="Value" value="' + escapeHTML(isNew ? '' : (r.value || '')) + '"></div>' +
+        '<div class="col-span-9 md:col-span-1"><select class="cfg-group w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[10px] font-bold uppercase outline-none cursor-pointer">' + configGroupOptions(isNew ? 'LAINNYA' : (r.group || 'LAINNYA')) + '</select></div>' +
+        '<div class="col-span-3 md:col-span-1 text-right"><button type="button" onclick="this.closest(\'.cfg-row\').remove()" class="text-rose-500 hover:text-rose-700 p-2" title="Hapus baris"><i class="fas fa-trash"></i></button></div>' +
+      '</div>';
+    }
+
+    function renderSiteConfigForm() {
+      var wrap = document.getElementById('configGroups');
+      var newWrap = document.getElementById('configNewRows');
+      if (!wrap) return;
+      var rows = (window.currentData && window.currentData.pengaturan) || [];
+
+      // Kelompokkan per group; urutan group mengikuti CONFIG_GROUPS lalu sisanya
+      var byGroup = {};
+      var extraGroups = [];
+      rows.forEach(function (r) {
+        var g = r.group || 'LAINNYA';
+        if (!byGroup[g]) { byGroup[g] = []; if (CONFIG_GROUPS.indexOf(g) === -1) extraGroups.push(g); }
+        byGroup[g].push(r);
+      });
+      var ordered = CONFIG_GROUPS.filter(function (g) { return byGroup[g]; })
+        .concat(extraGroups);
+
+      var html = '';
+      ordered.forEach(function (g) {
+        html += '<div>' +
+          '<h4 class="text-[10px] font-900 uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 mb-3 border-b border-slate-200 dark:border-slate-700 pb-2">' + escapeHTML(g) + '</h4>' +
+          byGroup[g].map(function (r) { return configRowHtml(r, false); }).join('') +
+          '</div>';
+      });
+      wrap.innerHTML = html || '<p class="text-xs text-slate-400 italic">Belum ada parameter. Klik "Tambah Parameter" untuk membuat.</p>';
+      if (newWrap) newWrap.innerHTML = '';
+    }
+
+    function addConfigRow() {
+      var wrap = document.getElementById('configNewRows');
+      if (!wrap) return;
+      var div = document.createElement('div');
+      div.innerHTML = configRowHtml({}, true);
+      wrap.appendChild(div.firstElementChild);
+    }
+
+    function saveSiteConfigForm() {
+      var btn = document.querySelector('button[onclick="saveSiteConfigForm()"]');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#logConfig .cfg-row')).map(function (el) {
+        return {
+          key: el.querySelector('.cfg-key').value,
+          label: el.querySelector('.cfg-label').value,
+          value: el.querySelector('.cfg-value').value,
+          group: el.querySelector('.cfg-group').value
+        };
+      }).filter(function (r) { return String(r.key || '').trim() !== ''; });
+
+      if (rows.length === 0) { showToast('Tidak ada parameter untuk disimpan'); return; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> MENYIMPAN...'; }
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Simpan Pengaturan'; }
+          showToast(res.message);
+          if (res && res.success) {
+            loadAdminData();
+            var nw = document.getElementById('configNewRows');
+            if (nw) nw.innerHTML = '';
+          }
+        })
+        .withFailureHandler(function (err) {
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Simpan Pengaturan'; }
+          showToast('Gagal menyimpan: ' + (err && err.message ? err.message : err));
+        })
+        .saveSiteConfig(rows, window.currentUserSession?.username);
     }
 
     function exportCurrentTable() {
@@ -3422,6 +3551,15 @@ Terima kasih.`;
       { key: 'quote', label: 'Jasa & Konsultasi' }
     ];
 
+    // Pemetaan section katalog -> key pengaturan (sheet "Pengaturan")
+    var MP_SECTION_CONFIG = {
+      itweb: ['title_it', 'desc_it'],
+      konveksi: ['title_konveksi', 'desc_konveksi'],
+      fashion: ['title_fashion', 'desc_fashion'],
+      desaintcetak: ['title_percetakan', 'desc_percetakan'],
+      birojasa: ['title_birojasa', 'desc_birojasa']
+    };
+
     var state = { divisi: 'semua', tipe: 'semua', sort: 'default', q: '' };
     var mpData = { pics: [], katalog: { desain: [], boutique: [], fashion: [], percetakan: [] }, trackingBiroJasa: [] };
     var mpCart = loadCart();
@@ -3644,12 +3782,13 @@ Terima kasih.`;
         '</div>';
     }
     function sectionHtml(sec, items) {
+      var scfg = MP_SECTION_CONFIG[sec.key] || [];
       return '' +
         '<section class="mb-12">' +
           '<div class="flex flex-wrap justify-between items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">' +
             '<div>' +
-              '<h3 class="text-lg sm:text-2xl font-800 tracking-tighter text-slate-900 dark:text-white uppercase">' + esc(sec.title) + '</h3>' +
-              '<p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">' + esc(sec.sub) + '</p>' +
+              '<h3 class="text-lg sm:text-2xl font-800 tracking-tighter text-slate-900 dark:text-white uppercase"' + (scfg[0] ? ' data-config="' + scfg[0] + '"' : '') + '>' + esc(sec.title) + '</h3>' +
+              '<p class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest mt-1"' + (scfg[1] ? ' data-config="' + scfg[1] + '"' : '') + '>' + esc(sec.sub) + '</p>' +
             '</div>' +
             '<div class="text-[10px] font-900 uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 rounded-full">Divisi ' + esc(sec.divisi || '') + '</div>' +
           '</div>' +
@@ -4011,6 +4150,45 @@ Terima kasih.`;
       if (note) note.textContent = q ? (filtered.length + ' hasil pencarian') : (items.length > 10 ? 'Menampilkan 10 berkas terbaru — ketik untuk mencari' : '');
     };
 
+    // ---------- site config (sheet "Pengaturan") ----------
+    function applySiteConfig(cfg) {
+      if (!cfg) return;
+      // Teks biasa -> textContent ; HTML -> innerHTML ; src/href untuk media & link
+      document.querySelectorAll('[data-config]').forEach(function (el) {
+        var key = el.getAttribute('data-config');
+        var v = cfg[key];
+        if (v == null || String(v).trim() === '') return; // fallback ke HTML bawaan
+        el.textContent = v;
+        if (el.id === 'promoBar') el.classList.remove('hidden');
+      });
+      document.querySelectorAll('[data-config-html]').forEach(function (el) {
+        var v = cfg[el.getAttribute('data-config-html')];
+        if (v != null && String(v).trim() !== '') el.innerHTML = v;
+      });
+      document.querySelectorAll('[data-config-src]').forEach(function (el) {
+        var v = cfg[el.getAttribute('data-config-src')];
+        if (v != null && String(v).trim() !== '') el.src = v;
+      });
+      // Judul & subjudul tiap section katalog (dirender ulang dari MP_SECTIONS)
+      MP_SECTIONS.forEach(function (sec) {
+        var pair = MP_SECTION_CONFIG[sec.key];
+        if (!pair) return;
+        if (cfg[pair[0]] != null && String(cfg[pair[0]]).trim() !== '') sec.title = cfg[pair[0]];
+        if (cfg[pair[1]] != null && String(cfg[pair[1]]).trim() !== '') sec.sub = cfg[pair[1]];
+      });
+      // Visibilitas section Lacak Berkas
+      var showTrack = String(cfg.show_tracking_section || 'true').trim().toLowerCase();
+      var trackOn = !(showTrack === 'false' || showTrack === '0' || showTrack === 'tidak' || showTrack === 'no');
+      var trackSec = document.getElementById('tracking');
+      if (trackSec) trackSec.classList.toggle('hidden', !trackOn);
+      document.querySelectorAll('.js-tracking-link').forEach(function (el) {
+        el.classList.toggle('hidden', !trackOn);
+      });
+      if (typeof renderGrid === 'function' && document.getElementById('mpGrid') && !document.getElementById('mpGrid').classList.contains('hidden')) {
+        renderGrid();
+      }
+    }
+
     // ---------- init ----------
     function init() {
       renderFilterBars();
@@ -4023,6 +4201,7 @@ Terima kasih.`;
       google.script.run
         .withSuccessHandler(function (data) {
           mpData = data || mpData;
+          applySiteConfig(mpData.siteConfig);
           renderGrid();
           mpRenderTracking();
         })

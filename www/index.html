@@ -36,8 +36,19 @@
     </style>
 </head>
 <body>
-    <iframe src="https://script.google.com/macros/s/AKfycbxIqYx5i_I0eH0bnGnSs7A6rmNPqNuVpnfCAO_zcaft6gyqMZaNhhRK-jPkdfdpjUcB/exec">
+    <iframe id="portalFrame" src="https://script.google.com/macros/s/AKfycbxANywSUkSWVh-pTnx_1feshV2jGbfyBk2gBI4TtxgbOF8m5j3hOBgVE0SmTDEsLjAo/exec">
         Memuat Layanan...
     </iframe>
+    <script>
+        // Sumber kebenaran URL /exec: gas-endpoint.txt (disalin ke www/ oleh sync-gas-url.js)
+        fetch('gas-endpoint.txt')
+          .then(r => r.ok ? r.text() : Promise.reject(r.status))
+          .then(t => {
+            const u = t.trim();
+            const f = document.getElementById('portalFrame');
+            if (u && f.src.indexOf(u) === -1) f.src = u;
+          })
+          .catch(() => {});
+    </script>
 </body>
 </html>

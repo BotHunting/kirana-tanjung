@@ -37,17 +37,6 @@ function doGet(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 
-  if (e.parameter.action === 'kuasa') {
-    return HtmlService.createHtmlOutput(getKuasaHtml(
-      e.parameter.nama,
-      e.parameter.nomor_uji,
-      e.parameter.merk_type,
-      e.parameter.penerima_nama,
-      e.parameter.penerima_nik,
-      e.parameter.penerima_alamat
-    )).setTitle('Surat Kuasa Kirana Tanjung');
-  }
-
   // Ambil data publik untuk tampilan awal (marketplace dimuat via google.script.run)
   const template = HtmlService.createTemplateFromFile('index');
 
@@ -55,33 +44,6 @@ function doGet(e) {
     .setTitle('Natala Studio — by CV. Kirana Tanjung Pelakar')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
-/**
- * Menangani update status atau data dari aplikasi Android
- */
-function doPost(e) {
-  try {
-    const params = JSON.parse(e.postData.contents);
-    if (params.action === 'login') {
-      const result = checkLogin(params.username, params.password);
-      return ContentService.createTextOutput(JSON.stringify(result))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    if (params.action === 'updateStatus') {
-      const res = updateDataInSheet(params.sheetName, params.rowIndex, { status: params.newStatus }, params.username);
-      return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
-    }
-    if (params.action === 'updateData') {
-      const res = updateDataInSheet(params.sheetName, params.rowIndex, params.formData || {}, params.username);
-      return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ success: false, message: "Action tidak dikenal." }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({success: false, error: err.toString()}))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
 }
 
 function checkLogin(username, password) {
@@ -381,6 +343,90 @@ function updateDataInSheet(sheetName, rowIndex, formData, username) {
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
+// --- CMS Pengaturan Website (sheet "Pengaturan": key, label, value, group) ---
+const PENGATURAN_HEADERS = ['key', 'label', 'value', 'group'];
+
+function ensurePengaturanSheet(ss) {
+  let sheet = ss.getSheetByName("Pengaturan");
+  if (!sheet) {
+    sheet = ss.insertSheet("Pengaturan");
+    sheet.appendRow(PENGATURAN_HEADERS);
+    sheet.getRange(1, 1, 1, PENGATURAN_HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+/** Daftar baris pengaturan lengkap (row_index, key, label, value, group) untuk panel Admin. */
+function getPengaturanRows(ss) {
+  return getSheetData(ss, "Pengaturan")
+    .filter(function (r) { return String(r.key || '').trim() !== ''; })
+    .map(function (r) {
+      return {
+        row_index: r.row_index,
+        key: String(r.key || '').trim(),
+        label: String(r.label || '').trim(),
+        value: r.value == null ? '' : r.value,
+        group: String(r.group || '').trim() || 'LAINNYA'
+      };
+    });
+}
+
+/** Map key -> value untuk konsumsi publik (siteConfig). */
+function getSiteConfigMap(ss) {
+  const map = {};
+  getPengaturanRows(ss).forEach(function (r) { map[r.key] = r.value; });
+  return map;
+}
+
+/**
+ * Simpan update pengaturan web dari panel Admin.
+ * updates: array of { key, label, value, group }.
+ * Update kolom value berdasarkan key; tambah baris baru bila key belum ada.
+ */
+function saveSiteConfig(updates, username) {
+  try {
+    checkPermission(username, 'canManageUsers'); // khusus ADMIN
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ensurePengaturanSheet(ss);
+
+    if (!Array.isArray(updates)) updates = [];
+
+    // Petakan key -> nomor baris sheet (kolom A)
+    const lastRow = sheet.getLastRow();
+    const keyToRow = {};
+    if (lastRow >= 2) {
+      const keys = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < keys.length; i++) {
+        const k = String(keys[i][0] || '').trim().toLowerCase();
+        if (k && keyToRow[k] === undefined) keyToRow[k] = i + 2;
+      }
+    }
+
+    updates.forEach(function (u) {
+      const key = String(u.key || '').trim();
+      if (!key) return;
+      const label = String(u.label || '').trim();
+      const value = u.value == null ? '' : String(u.value);
+      const group = String(u.group || '').trim() || 'LAINNYA';
+      const existing = keyToRow[key.toLowerCase()];
+      if (existing) {
+        // Update value (kolom C); label & group ikut diperbarui bila diisi
+        sheet.getRange(existing, 3).setValue(value);
+        if (label) sheet.getRange(existing, 2).setValue(label);
+        if (group) sheet.getRange(existing, 4).setValue(group);
+      } else {
+        sheet.appendRow([key, label, value, group]);
+        keyToRow[key.toLowerCase()] = sheet.getLastRow();
+      }
+    });
+
+    return { success: true, message: "Pengaturan web berhasil disimpan!" };
+  } catch (e) {
+    console.error("saveSiteConfig error:", e);
+    return { success: false, message: "Gagal menyimpan pengaturan: " + e.toString() };
+  }
+}
+
 // Fungsi untuk mengambil semua data sekaligus untuk Dashboard
 function getAllDataForDashboard(username) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -408,7 +454,8 @@ function getAllDataForDashboard(username) {
     surat: getSheetData(ss, "Surat"),
     orders: getSheetData(ss, ensureOrdersSheet(ss).getName()),
     pics: getAdminPics(ss),
-    users: getSheetData(ss, "Users")
+    users: getSheetData(ss, "Users"),
+    pengaturan: getPengaturanRows(ss)
   };
 }
 
@@ -791,7 +838,8 @@ function getMarketplaceData() {
       percetakan: getSheetPercetakan(ss),
       surat: getSheetSurat(ss)
     },
-    trackingBiroJasa: getMaskedBiroJasa(ss, pics)
+    trackingBiroJasa: getMaskedBiroJasa(ss, pics),
+    siteConfig: getSiteConfigMap(ss)
   };
 }
 
@@ -1331,13 +1379,22 @@ function sendWABroadcast(messages, username) {
     // Validate permission - admin and staff can broadcast
     checkPermission(username, 'canBroadcastWA');
 
-    // Konfigurasi WhatsApp Business API (Meta)
-    // Anda perlu setup di Meta Business Suite: https://business.facebook.com/
+    // Konfigurasi WhatsApp Business API (Meta) dibaca dari Script Properties:
+    //   WA_ACCESS_TOKEN   — token dari Meta Business Suite > WhatsApp > API Setup
+    //   WA_PHONE_NUMBER_ID — Phone Number ID pengirim
+    //   WA_API_VERSION    — opsional, default 'v18.0'
+    const props = PropertiesService.getScriptProperties();
+    const ACCESS_TOKEN = props.getProperty('WA_ACCESS_TOKEN');
+    const PHONE_NUMBER_ID = props.getProperty('WA_PHONE_NUMBER_ID');
+    const API_VERSION = props.getProperty('WA_API_VERSION') || 'v18.0';
 
-    // Ganti dengan credentials WhatsApp Business API Anda
-    const ACCESS_TOKEN = 'YOUR_WHATSAPP_ACCESS_TOKEN'; // Dari Meta Business Suite
-    const PHONE_NUMBER_ID = 'YOUR_PHONE_NUMBER_ID'; // Dari Meta Business Suite
-    const API_VERSION = 'v18.0'; // Gunakan versi terbaru
+    if (!ACCESS_TOKEN || !PHONE_NUMBER_ID) {
+      return {
+        success: false,
+        message: 'WhatsApp Business API belum dikonfigurasi. Isi Script Properties: WA_ACCESS_TOKEN & WA_PHONE_NUMBER_ID.',
+        results: []
+      };
+    }
 
     let successCount = 0;
     let failCount = 0;

@@ -7,7 +7,7 @@ class AppConfig {
       'https://api.github.com/repos/BotHunting/kirana-tanjung/releases/latest';
 
   static const String databaseUrl =
-      'https://script.google.com/macros/s/AKfycbxn31GXwNKfW1vArADlFYKtV6drfbtMe9tD6IfkNbULRcGGrdAWRR_OPTbOZBl6ntji/exec';
+      'https://script.google.com/macros/s/AKfycbxANywSUkSWVh-pTnx_1feshV2jGbfyBk2gBI4TtxgbOF8m5j3hOBgVE0SmTDEsLjAo/exec';
 
   // Daftar Kontak WhatsApp Resmi Per Kategori
   static const String waDesainSistem = '6281290320438'; // Desain & Web System

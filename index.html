@@ -107,7 +107,7 @@
             <p>Untuk pengalaman terbaik, silakan aktifkan JavaScript di browser Anda.</p>
         </noscript>
 
-        <iframe title="Portal Layanan Natala Studio" src="https://script.google.com/macros/s/AKfycbw7-BGv52Qiyc3pkoUljSPi3BTir8U7sUEJQkaEj57wFevFg75KLkk7axR7LHeSsvBX/exec">
+        <iframe title="Portal Layanan Natala Studio" src="https://script.google.com/macros/s/AKfycbxANywSUkSWVh-pTnx_1feshV2jGbfyBk2gBI4TtxgbOF8m5j3hOBgVE0SmTDEsLjAo/exec">
             Memuat Layanan...
         </iframe>
     </main>
@@ -142,6 +142,15 @@
     <script>
         const iframe = document.querySelector('iframe');
         const loader = document.getElementById('loader');
+
+        // Sumber kebenaran URL /exec: gas-endpoint.txt — override src bila berbeda
+        fetch('gas-endpoint.txt')
+          .then(r => r.ok ? r.text() : Promise.reject(r.status))
+          .then(t => {
+            const u = t.trim();
+            if (u && iframe.src.indexOf(u) === -1) iframe.src = u;
+          })
+          .catch(() => {});
 
         iframe.addEventListener('load', function() {
             // Sembunyikan loader dengan transisi
