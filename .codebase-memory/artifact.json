@@ -1,12 +1,12 @@
 {
     "schema_version": 2,
-    "commit": "720adefbd8da1510f9d9e2715d31f3df6bf8a982",
-    "indexed_at": "2026-11-29T20:16:31Z",
+    "commit": "7426c949f2098f2ca21fe29720a549dcba8456e2",
+    "indexed_at": "2026-11-29T20:47:54Z",
     "project": "C-GitHub-kirana-tanjung",
     "nodes": 1317,
     "edges": 3308,
     "original_size": 7667712,
-    "compressed_size": 1387068,
+    "compressed_size": 1392594,
     "compression_level": 3,
     "reconcile_basis": "git-clean-head"
 }
