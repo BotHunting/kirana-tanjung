@@ -8,42 +8,17 @@
     body { font-family: 'Plus Jakarta Sans', sans-serif; color: #1e293b; }
     
     @media print {
-      /* Hide the non-printable elements within this template */
+      /* Dokumen ini dirender di dalam iframe srcdoc — cukup sembunyikan elemen non-cetak */
       .no-print { display: none !important; }
-
-      /* These styles target the PARENT document (index.html) to isolate the print area */
-      body > *:not(#modalSuratKuasa) {
-        display: none !important;
-      }
-
-      #modalSuratKuasa {
-        position: static !important;
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: none !important;
-        backdrop-filter: none !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
-
-      #modalSuratKuasa > div, #containerKuasa {
-        display: block !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background-color: white !important;
-      }
-
+      body { background: #fff !important; padding: 0 !important; }
       .print-area {
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        padding: 0 !important; /* Adjust margins on the page itself if needed */
+        max-width: 100% !important;
+        padding: 0 !important;
       }
+      @page { size: A4; margin: 12mm; }
     }
   </style>
 </head>
@@ -52,7 +27,7 @@
   <div class="max-w-4xl mx-auto mb-4 flex justify-between items-center no-print">
     <h2 class="text-lg font-bold text-slate-700">Pratinjau Surat Kuasa</h2>
     <div class="flex gap-2">
-      <button onclick="window.print()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-lg flex items-center gap-2 transition">
+      <button onclick="window.__kuPrint ? window.__kuPrint() : window.print()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-lg flex items-center gap-2 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
         Cetak / Simpan PDF
       </button>
@@ -128,5 +103,19 @@
 
   </div>
 
+<script>
+  var __kuIsPrinting = false;
+  window.addEventListener('afterprint', function () { __kuIsPrinting = false; });
+  window.__kuPrint = function () {
+    if (__kuIsPrinting) return;
+    __kuIsPrinting = true;
+    try {
+      window.focus();
+      window.print();
+    } finally {
+      setTimeout(function () { __kuIsPrinting = false; }, 1500);
+    }
+  };
+</script>
 </body>
 </html>

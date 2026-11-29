@@ -103,5 +103,19 @@
 
   <div class="kw-foot">Kwitansi ini dibuat rangkap 1 sebagai bukti pembayaran yang sah. — Terima kasih atas pembayarannya.</div>
 </div>
+<script>
+  var __kwIsPrinting = false;
+  window.addEventListener('afterprint', function () { __kwIsPrinting = false; });
+  window.__kwitansiPrint = function () {
+    if (__kwIsPrinting) return;
+    __kwIsPrinting = true;
+    try {
+      window.focus();
+      window.print();
+    } finally {
+      setTimeout(function () { __kwIsPrinting = false; }, 1500);
+    }
+  };
+</script>
 </body>
 </html>

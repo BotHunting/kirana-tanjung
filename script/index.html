@@ -52,8 +52,49 @@
     .dark .card-modern { background-color: #1e293b !important; border-color: rgba(51, 65, 85, 0.5) !important; }
     .dark .card-modern:hover { border-color: rgba(59, 130, 246, 0.4) !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
     .dark .text-slate-800 { color: #f1f5f9 !important; }
+    .dark .text-slate-700 { color: #cbd5e1 !important; }
     .dark .text-slate-600 { color: #cbd5e1 !important; }
-    
+    .dark .text-slate-500 { color: #94a3b8 !important; }
+    .dark .text-slate-400 { color: #94a3b8 !important; }
+
+    /* Dark Mode: Admin Dashboard, Explorer Tables, Forms & Modals */
+    .dark #dashboardView .bg-white { background-color: #0f172a !important; }
+    .dark #dashboardView .bg-slate-50 { background-color: #1e293b !important; }
+    .dark #dashboardView .border-slate-100, .dark #dashboardView .border-slate-200 { border-color: #1e293b !important; }
+    .dark #dashboardView input, .dark #dashboardView select, .dark #dashboardView textarea {
+      background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important;
+    }
+    .dark #dashboardView input::placeholder, .dark #dashboardView textarea::placeholder { color: #64748b !important; }
+    .dark #dashboardView option { background-color: #1e293b; color: #f1f5f9; }
+    .dark #dashboardView label { color: #cbd5e1 !important; }
+    .dark #dashboardView .text-slate-800 { color: #f1f5f9 !important; }
+
+    /* Explorer tables */
+    .dark .log-content { background-color: #0f172a; }
+    .dark .log-content th { color: #94a3b8 !important; }
+    .dark .log-content td { color: #e2e8f0; }
+    .dark .log-content tr:hover { background-color: rgba(30, 41, 59, 0.5); }
+    .dark #ordersTable th { color: #94a3b8 !important; }
+    .dark #ordersTable td { color: #e2e8f0; }
+    .dark #ordersTable tr:hover { background-color: rgba(30, 41, 59, 0.5); }
+
+    /* Explorer tab buttons */
+    .dark .log-tab-btn { color: #94a3b8 !important; }
+    .dark .log-tab-btn:hover { color: #e2e8f0 !important; }
+    .dark .active-log-tab { background-color: #1e293b !important; color: #93c5fd !important; box-shadow: none !important; }
+
+    /* Edit modal */
+    .dark #editModal .bg-white { background-color: #0f172a !important; }
+    .dark #editModal input, .dark #editModal select, .dark #editModal textarea {
+      background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important;
+    }
+    .dark #editModal label { color: #94a3b8 !important; }
+    .dark #editModal option { background-color: #1e293b; color: #f1f5f9; }
+
+    /* Variant picker buttons (non-active) */
+    .dark .vp-btns button:not(.bg-emerald-600) { background-color: #1e293b !important; color: #cbd5e1 !important; border-color: #334155 !important; }
+    .dark .vp-custom, .dark .vp-reset { background-color: #1e293b !important; color: #cbd5e1 !important; border-color: #334155 !important; }
+
     .hidden-view { display: none; }
     .gradient-text { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .mesh-bg { 
@@ -122,8 +163,8 @@
           </div>
         </div>
 
-        <!-- Global Search (desktop) -->
-        <div class="hidden lg:flex flex-1 max-w-xl mx-4">
+        <!-- Global Search (tampil di semua ukuran layar) -->
+        <div class="flex-1 max-w-xl mx-2 sm:mx-4 min-w-0">
           <div class="relative w-full">
             <input type="text" id="mpSearch" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off"
               class="w-full pl-11 pr-4 py-2.5 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 transition">
@@ -166,14 +207,6 @@
         </div>
       </div>
 
-      <!-- Mobile Search -->
-      <div class="lg:hidden pb-3">
-        <div class="relative">
-          <input type="text" id="mpSearchMobile" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off"
-            class="w-full pl-11 pr-4 py-2.5 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 transition">
-          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-        </div>
-      </div>
     </div>
 
     <!-- Mobile Menu Panel -->
@@ -902,8 +935,7 @@
           <i class="fas fa-times"></i>
         </button>
       </div>
-      <div id="containerKuasa" class="flex-1 bg-slate-100 p-4 overflow-auto">
-      </div>
+      <iframe id="iframeKuasa" name="iframeKuasa" class="w-full h-full border-0 bg-slate-100"></iframe>
     </div>
   </div>
 
@@ -923,8 +955,7 @@
           </button>
         </div>
       </div>
-      <div id="containerKwitansi" class="flex-1 bg-slate-100 p-4 overflow-auto">
-      </div>
+      <iframe id="iframeKwitansi" name="iframeKwitansi" class="w-full h-full border-0 bg-slate-100"></iframe>
     </div>
   </div>
 
@@ -1208,7 +1239,7 @@
         .withSuccessHandler(function(res) {
           if (res.success) {
             showToast(res.message);
-            renderAdminTable(); // Refresh table
+            loadAdminData(); // Refresh table
           } else {
             alert(res.message);
           }
@@ -1299,7 +1330,7 @@
               role: String(res.role || 'user').trim().toLowerCase()
             };
             applyRolePermissions();
-            renderAdminTable();
+            loadAdminData();
           } else {
           err.innerText = res ? res.message : "Terjadi kesalahan pada server.";
           btn.disabled = false;
@@ -1636,7 +1667,7 @@
             btn.innerHTML = '<i class="fas fa-upload"></i> Import Data';
             closeImportModal();
             showToast(res.message || 'Import berhasil!');
-            renderAdminTable(); // Refresh table
+            loadAdminData(); // Refresh table
           })
           .withFailureHandler(function(err) {
             btn.disabled = false;
@@ -2041,6 +2072,9 @@ Natala Studio - Kirana Tanjung Pelakar`;
         if (!data) return;
         window.currentData = data;
         renderAnalytics(data);
+      }).withFailureHandler(function(err) {
+        console.error('Gagal memuat data dashboard:', err);
+        showToast('Gagal memuat data: ' + (err && err.message ? err.message : err));
       }).getAllDataForDashboard(window.currentUserSession?.username);
     }
 
@@ -2545,7 +2579,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
         if (res && res.success) {
           showToast(res.message);
           closeOrderModal();
-          renderAdminTable();
+          loadAdminData();
         } else {
           alert((res && res.message) || 'Gagal menyimpan order');
         }
@@ -2559,10 +2593,12 @@ Natala Studio - Kirana Tanjung Pelakar`;
       google.script.run.withSuccessHandler(function(res) {
         if (res && res.success) {
           showToast(res.message);
-          renderAdminTable();
+          loadAdminData();
         } else {
           alert((res && res.message) || 'Gagal menghapus order');
         }
+      }).withFailureHandler(function(err) {
+        alert('Gagal menghapus order: ' + (err && err.message ? err.message : err));
       }).deleteOrderAdmin(rowIndex, window.currentUserSession?.username);
     }
 
@@ -2571,20 +2607,45 @@ Natala Studio - Kirana Tanjung Pelakar`;
       google.script.run.withSuccessHandler(function(res) {
         if (res && res.success) {
           showToast(res.message);
-          renderAdminTable();
+          loadAdminData();
         } else {
           alert((res && res.message) || 'Gagal menghapus data');
         }
+      }).withFailureHandler(function(err) {
+        alert('Gagal menghapus data: ' + (err && err.message ? err.message : err));
       }).deleteDataFromSheet(sheetName, rowIndex, window.currentUserSession?.username);
     }
 
-    function renderAdminTable() {
+    function loadAdminData() {
+      if (document.hidden) return;
+      const editModal = document.getElementById('editModal');
+      const orderModal = document.getElementById('orderModal');
+      const kwModal = document.getElementById('modalKwitansi');
+      const kuModal = document.getElementById('modalSuratKuasa');
+      if ((editModal && !editModal.classList.contains('hidden')) ||
+          (orderModal && !orderModal.classList.contains('hidden')) ||
+          (kwModal && !kwModal.classList.contains('hidden')) ||
+          (kuModal && !kuModal.classList.contains('hidden'))) return;
       document.getElementById('tableLoader').classList.remove('hidden');
       google.script.run.withSuccessHandler(function(data) {
         document.getElementById('tableLoader').classList.add('hidden');
         if (!data) return;
         console.log("Data diterima:", data); // Untuk debugging di F12
         window.currentData = data; // Simpan untuk referensi edit
+        renderAdminTable();
+      })
+      .withFailureHandler(err => {
+        console.error("Error loading table:", err);
+        const tl = document.getElementById('tableLoader');
+        if (tl) tl.classList.add('hidden');
+        showToast('Gagal memuat data tabel');
+      })
+      .getAllDataForDashboard(window.currentUserSession?.username);
+    }
+
+    function renderAdminTable() {
+      const data = window.currentData;
+      if (!data) { loadAdminData(); return; }
 
         // Render analytics as well
         renderAnalytics(data);
@@ -2629,16 +2690,6 @@ Natala Studio - Kirana Tanjung Pelakar`;
 
         // Render Percetakan
         let hPrint = '';
-        const formatCurrency = (val) => {
-          if (!val) return '-';
-          // Coba ekstrak angka dari string. Jika berhasil, format sebagai mata uang.
-          const num = parseInt(val.toString().replace(/\D/g, ''), 10);
-          if (!isNaN(num) && num > 0) {
-            return 'Rp ' + new Intl.NumberFormat('id-ID').format(num);
-          }
-          // Jika tidak ada angka atau bukan angka, kembalikan teks asli (misal: 'NEGO').
-          return val;
-        };
 
         (data.percetakan || []).sort((a, b) => b.row_index - a.row_index).forEach(item => {
           // Cari nomor WA dengan beberapa kemungkinan kunci (whatsapp, wa, no_whatsapp, dll)
@@ -2901,10 +2952,6 @@ Terima kasih.`;
             + '</div></td></tr>';
         });
         document.getElementById('tbodySurat').innerHTML = hSurat || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data surat</td></tr>';
-
-      })
-      .withFailureHandler(err => console.error("Error loading table:", err))
-      .getAllDataForDashboard(window.currentUserSession?.username);
     }
 
     function openEditModal(sheetName, rowIndex) {
@@ -3064,55 +3111,42 @@ Terima kasih.`;
 
     function previewKuasa(nama, noUji, merkType) {
       const modal = document.getElementById('modalSuratKuasa');
-      const container = document.getElementById('containerKuasa');
-      
-      // Tampilkan indikator loading
-      container.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-full gap-3 text-slate-500">
-          <i class="fas fa-spinner animate-spin text-3xl text-indigo-600"></i>
-          <p class="text-xs font-semibold">Memuat Surat Kuasa...</p>
-        </div>`;
+      const iframe = document.getElementById('iframeKuasa');
+
+      iframe.srcdoc = `<!DOCTYPE html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f1f5f9"><div style="text-align:center;color:#64748b"><div style="font-size:32px">⏳</div><p style="font-size:12px;font-weight:600;margin-top:8px">Memuat Surat Kuasa...</p></div></body></html>`;
       modal.classList.remove('hidden');
 
       // Panggil file 'kuasa.html' dari backend Apps Script
       google.script.run
         .withSuccessHandler(function(htmlContent) {
-          // Masukkan HTML ke dalam container modal
-          container.innerHTML = htmlContent;
-          
-          // Inject data kendaraan ke ID elemen yang ada di kuasa.html
-          if (document.getElementById('skNamaPemilik')) document.getElementById('skNamaPemilik').innerText = nama || '-';
-          if (document.getElementById('skNoUji')) document.getElementById('skNoUji').innerText = noUji || '-';
-          if (document.getElementById('skMerkType')) document.getElementById('skMerkType').innerText = merkType || '-';
-          
-          // Inject data Penerima Kuasa dari user yang sedang login
+          // Inject data langsung ke string HTML sebelum masuk iframe
+          const fillSpan = function(id, val) {
+            const safe = escapeHTML(String(val == null || val === '' ? '-' : val));
+            htmlContent = htmlContent.replace(new RegExp('(id="' + id + '"[^>]*>)[^<]*'), '$1' + safe);
+          };
+          fillSpan('skNamaPemilik', nama);
+          fillSpan('skNoUji', noUji);
+          fillSpan('skMerkType', merkType);
+
           const sessionUser = window.currentUserSession || {};
-          if (sessionUser.nama && document.getElementById('skPenerimaNama')) {
-            document.getElementById('skPenerimaNama').innerText = sessionUser.nama;
-          }
-          if (sessionUser.nik && document.getElementById('skPenerimaNik')) {
-            document.getElementById('skPenerimaNik').innerText = sessionUser.nik;
-          }
-          if (sessionUser.alamat && document.getElementById('skPenerimaAlamat')) {
-            document.getElementById('skPenerimaAlamat').innerText = sessionUser.alamat;
-          }
-          
-          // Inject Tanggal Hari Ini
-          if (document.getElementById('skTanggal')) {
-            const options = { day: 'numeric', month: 'long', year: 'numeric' };
-            document.getElementById('skTanggal').innerText = new Date().toLocaleDateString('id-ID', options);
-          }
+          fillSpan('skPenerimaNama', sessionUser.nama || 'MOHAMMAD SYAHRI');
+          fillSpan('skPenerimaNik', sessionUser.nik || '9203015308670001');
+          fillSpan('skPenerimaAlamat', sessionUser.alamat || 'Jl. Ky Syahlan 1 No. 7, Ds. Manyarejo, Kec. Manyar, Kab. Gresik');
+          fillSpan('skTanggal', new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
+
+          iframe.srcdoc = htmlContent;
         })
         .withFailureHandler(function(error) {
-          console.error("Gagal memuat Surat Tugas:", error);
-          container.innerHTML = `<div class="p-8 text-center text-red-500"><p class="font-bold">Gagal memuat template.</p><p class="text-xs mt-2">${error.message}</p></div>`;
+          console.error("Gagal memuat Surat Kuasa:", error);
+          iframe.srcdoc = `<!DOCTYPE html><html><body style="margin:0;padding:32px;font-family:sans-serif"><div style="color:#ef4444;text-align:center"><p style="font-weight:700">Gagal memuat template surat kuasa.</p><p style="font-size:12px;margin-top:8px">${String(error && error.message || error).replace(/</g, '&lt;')}</p></div></body></html>`;
         })
         .getKuasaHtml();
     }
 
     function closeModalKuasa() {
       document.getElementById('modalSuratKuasa').classList.add('hidden');
-      document.getElementById('containerKuasa').innerHTML = '';
+      const iframe = document.getElementById('iframeKuasa');
+      if (iframe) iframe.srcdoc = '';
     }
 
     function bukaModalKwitansi(rowIndex) {
@@ -3121,32 +3155,45 @@ Terima kasih.`;
       if (!order) { showToast('Data order tidak ditemukan'); return; }
 
       const modal = document.getElementById('modalKwitansi');
-      const container = document.getElementById('containerKwitansi');
-      container.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-full gap-3 text-slate-500">
-          <i class="fas fa-spinner animate-spin text-3xl text-amber-600"></i>
-          <p class="text-xs font-semibold">Memuat Kwitansi...</p>
-        </div>`;
+      const iframe = document.getElementById('iframeKwitansi');
+      iframe.srcdoc = `<!DOCTYPE html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f1f5f9"><div style="text-align:center;color:#64748b"><div style="font-size:32px">⏳</div><p style="font-size:12px;font-weight:600;margin-top:8px">Memuat Kwitansi...</p></div></body></html>`;
       modal.classList.remove('hidden');
 
       google.script.run
         .withSuccessHandler(function(htmlContent) {
-          container.innerHTML = htmlContent;
+          iframe.srcdoc = htmlContent;
         })
         .withFailureHandler(function(error) {
           console.error('Gagal memuat Kwitansi:', error);
-          container.innerHTML = `<div class="p-8 text-center text-red-500"><p class="font-bold">Gagal memuat template kwitansi.</p><p class="text-xs mt-2">${error.message || error}</p></div>`;
+          iframe.srcdoc = `<!DOCTYPE html><html><body style="margin:0;padding:32px;font-family:sans-serif"><div style="color:#ef4444;text-align:center"><p style="font-weight:700">Gagal memuat template kwitansi.</p><p style="font-size:12px;margin-top:8px">${String(error && error.message || error).replace(/</g, '&lt;')}</p></div></body></html>`;
         })
         .getKwitansiHtml(JSON.stringify(order));
     }
 
     function closeModalKwitansi() {
       document.getElementById('modalKwitansi').classList.add('hidden');
-      document.getElementById('containerKwitansi').innerHTML = '';
+      const iframe = document.getElementById('iframeKwitansi');
+      if (iframe) iframe.srcdoc = '';
     }
 
+    var kwitansiPrintLock = false;
     function printKwitansi() {
-      window.print();
+      if (kwitansiPrintLock) return;
+      const iframe = document.getElementById('iframeKwitansi');
+      if (!iframe || !iframe.contentWindow) { showToast('Kwitansi belum siap'); return; }
+      kwitansiPrintLock = true;
+      try {
+        iframe.contentWindow.focus();
+        if (typeof iframe.contentWindow.__kwitansiPrint === 'function') {
+          iframe.contentWindow.__kwitansiPrint();
+        } else {
+          iframe.contentWindow.print();
+        }
+      } catch (e) {
+        console.error('Gagal mencetak kwitansi:', e);
+        showToast('Gagal mencetak kwitansi');
+      }
+      setTimeout(function () { kwitansiPrintLock = false; }, 1500);
     }
 
     function previewStnk(url) {
@@ -3180,10 +3227,24 @@ Terima kasih.`;
       const btn = document.getElementById('btnUpdate');
       const formData = {};
       const rawData = new FormData(e.target);
-      
+
+      // Whitelist field yang mempertahankan case-sensitive per sheet
+      const CASE_PRESERVE = {
+        'IT': ['linkgambar', 'gambar_url', 'shopee_url', 'wa_url', 'varian', 'pic_id', 'tipe_order', 'deskripsi'],
+        'Percetakan': ['ikon', 'keterangan', 'min_order', 'shopee_url', 'wa_url', 'pic_id', 'tipe_order', 'deskripsi'],
+        'Boutique': ['kategori', 'min_order', 'gambar_url', 'shopee_url', 'wa_url', 'varian', 'pic_id', 'tipe_order', 'deskripsi'],
+        'Fashion': ['kategori', 'stok', 'gambar_url', 'shopee_url', 'wa_url', 'varian', 'pic_id', 'tipe_order', 'deskripsi'],
+        'Surat': ['kategori', 'estimasi', 'gambar_url', 'pic_id', 'tipe_order', 'deskripsi'],
+        'Biro Jasa': ['foto_stnk', 'whatsapp', 'deskripsi', 'nomor_kendaraan'],
+        'Orders': ['catatan', 'varian', 'no_wa'],
+        'Users': ['password']
+      };
+      const targetSheet = formData.sheet_name || document.getElementById('editSheetName').value;
+      const preserve = new Set(CASE_PRESERVE[targetSheet] || []);
+      preserve.add('sheet_name'); preserve.add('row_index');
+
       rawData.forEach((v, k) => {
-        // Jangan ubah kapitalisasi untuk nama sheet, index baris, dan URL gambar/stnk
-        if (k === 'sheet_name' || k === 'row_index' || k === 'foto_stnk' || k === 'linkgambar' || k === 'gambar_url' || k === 'shopee_url' || k === 'wa_url' || k === 'ikon' || k === 'pic_id' || k === 'tipe_order' || k === 'varian') {
+        if (preserve.has(k)) {
           formData[k] = v;
         } else {
           formData[k] = typeof v === 'string' ? v.toUpperCase() : v;
@@ -3199,7 +3260,11 @@ Terima kasih.`;
       google.script.run.withSuccessHandler(res => {
         showToast(res.message);
         closeEditModal();
-        renderAdminTable();
+        loadAdminData();
+        btn.disabled = false;
+        btn.innerText = "SIMPAN PERUBAHAN";
+      }).withFailureHandler(err => {
+        showToast('Gagal menyimpan: ' + (err && err.message ? err.message : err));
         btn.disabled = false;
         btn.innerText = "SIMPAN PERUBAHAN";
       }).updateDataInSheet(sheetName, rowIndex, formData, window.currentUserSession?.username);
@@ -3218,7 +3283,7 @@ Terima kasih.`;
     }
 
     // Auto refresh every 5 mins if active
-    setInterval(() => { if(!document.getElementById('dashboardView').classList.contains('hidden-view')) renderAdminTable(); }, 300000);
+    setInterval(() => { if(!document.getElementById('dashboardView').classList.contains('hidden-view')) loadAdminData(); }, 300000);
 
     // --- Auto-Scroll for Print Catalog (Seamless Marquee Loop) ---
     document.addEventListener('DOMContentLoaded', function() {
@@ -3230,26 +3295,15 @@ Terima kasih.`;
           return;
         }
 
-        // 1. Seamless Cloning: Duplicate items for an infinite loop effect.
-        const originalItems = Array.from(scrollContainer.children);
-        originalItems.forEach(item => {
-          const clone = item.cloneNode(true);
-          clone.setAttribute('aria-hidden', 'true'); // Hide clones from screen readers
-          scrollContainer.appendChild(clone);
-        });
-
         let isPaused = false;
         let animationFrameId;
 
         function autoScroll() {
           if (!isPaused && scrollContainer.scrollWidth > scrollContainer.clientWidth) {
-            // 2. Smooth Infinite Scroll
             scrollContainer.scrollLeft += 0.5; // Atur kecepatan di sini
-
-            // When the scroll reaches the start of the cloned items, reset it.
-            const originalContentWidth = scrollContainer.scrollWidth / 2;
-            if (scrollContainer.scrollLeft >= originalContentWidth) {
-              scrollContainer.scrollLeft -= originalContentWidth;
+            // Loop tanpa clone DOM: kembali ke awal saat mentok kanan
+            if (scrollContainer.scrollLeft >= scrollContainer.scrollWidth - scrollContainer.clientWidth - 1) {
+              scrollContainer.scrollLeft = 0;
             }
           }
           animationFrameId = requestAnimationFrame(autoScroll);
@@ -3991,9 +4045,7 @@ Terima kasih.`;
       }
 
       var s1 = document.getElementById('mpSearch');
-      var s2 = document.getElementById('mpSearchMobile');
-      if (s1) s1.addEventListener('input', function () { state.q = s1.value; if (s2) s2.value = s1.value; renderGrid(); });
-      if (s2) s2.addEventListener('input', function () { state.q = s2.value; if (s1) s1.value = s2.value; renderGrid(); });
+      if (s1) s1.addEventListener('input', function () { state.q = s1.value; renderGrid(); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

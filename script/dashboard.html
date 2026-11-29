@@ -1,6 +1,6 @@
 <div class="max-w-4xl mx-auto space-y-10 pb-20">
 
-  <div class="flex flex-wrap justify-center p-1.5 bg-slate-100 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200">
+  <div class="flex flex-wrap justify-center p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200 dark:ring-slate-700">
     <button onclick="switchTab('formDesain', this)"
       class="tab-btn active-tab-admin px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">IT &amp;
       WEB</button>
@@ -540,6 +540,47 @@
     animation: fadeIn 0.4s ease;
   }
 
+  /* Dark Mode overrides (dashboard.html di-include ke index.html yang pakai class .dark) */
+  .dark .admin-form {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f8fafc;
+  }
+  .dark .admin-form h3 { color: #f1f5f9 !important; }
+  .dark .admin-form label { color: #cbd5e1 !important; }
+  .dark .admin-form input,
+  .dark .admin-form select,
+  .dark .admin-form textarea {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  .dark .admin-form input::placeholder,
+  .dark .admin-form textarea::placeholder { color: #64748b !important; }
+  .dark .admin-form option { background-color: #1e293b; color: #f1f5f9; }
+  .dark .admin-form .bg-slate-50 { background-color: #1e293b !important; }
+
+  /* Tab navigasi form */
+  .dark .tab-btn { color: #94a3b8 !important; }
+  .dark .tab-btn:hover { color: #e2e8f0 !important; }
+  .dark .active-tab-admin {
+    background-color: #1e293b !important;
+    color: #93c5fd !important;
+    box-shadow: none !important;
+  }
+
+  /* Variant picker */
+  .dark .vp-btns button:not(.bg-emerald-600) {
+    background-color: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  .dark .vp-custom, .dark .vp-reset {
+    background-color: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+
   @keyframes fadeIn {
     from {
       opacity: 0;
@@ -597,6 +638,14 @@
     btn.classList.add('active-tab-admin');
   }
 
+  function resetVariantPickers(form) {
+    form.querySelectorAll('.vp-picker').forEach(function (b) {
+      delete b.dataset.vpInit;
+      b.querySelectorAll('.vp-btns button').forEach(function (x) { x.remove(); });
+    });
+    initVariantPickers(form);
+  }
+
   function handleForm(e, sheetName, formId) {
     e.preventDefault();
     const form = document.getElementById(formId);
@@ -612,11 +661,18 @@
     google.script.run.withSuccessHandler(function (res) {
       if (res.success) {
         form.reset();
-        form.querySelectorAll('.vp-picker').forEach(function (b) { delete b.dataset.vpInit; b.querySelectorAll('.vp-btns button').forEach(function (x) { x.remove(); }); });
-        initVariantPickers(form);
+        resetVariantPickers(form);
         showToast(res.message);
         renderAdminTable(); // Refresh table data
-      } else { alert(res.message); }
+      } else {
+        alert(res.message);
+        resetVariantPickers(form);
+      }
+      btn.disabled = false;
+      btn.innerText = originalText;
+    }).withFailureHandler(function (err) {
+      alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
+      resetVariantPickers(form);
       btn.disabled = false;
       btn.innerText = originalText;
     }).addDataToSheet(sheetName, formData, window.currentUserSession?.username);

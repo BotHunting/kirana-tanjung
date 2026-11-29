@@ -688,6 +688,26 @@ Username,Password,Nama,NIK,Alamat,Role
 - Tab bar Database Explorer `flex-wrap` agar tidak merusak navbar
 - Modal produk: tombol X kontras, layout `max-h-[90vh]` tanpa scroll desktop
 
+### v2.3.0 - Thumbnail Explorer, Varian & Status Stok
+- **`renderExplorerThumb()`**: helper thumbnail `w-12 h-12` untuk semua tab katalog (IT, Percetakan, Konveksi, Fashion, Surat) — dukung URL gambar, ikon FA, dan fallback ikon per divisi; `loading="lazy"` + `onerror` fallback
+- **Checklist Varian**: `VP_PRESETS` + `initVariantPickers()` — tombol multi-select ukuran (XS–XXXL, All/Custom Size, 28–40) dengan input ukuran custom + tombol Reset; dipakai di form tambah (`dashboard.html`) dan modal edit (`index.html`); nilai tetap string koma
+- **Status Stok `Tersedia`/`Habis`**: dropdown status produk (Boutique & Fashion) dinormalisasi — `READY`/`AKTIF`/`SELESAI`→`Tersedia`, `HABIS`→`Habis`; `statusBadge()` mengenali `TERSEDIA`/`HABIS`
+- **Tombol modal produk**: grid `sm:grid-cols-2/3`, tinggi seragam `min-h-[46px]`, label ringkas (`Tambah ke Keranjang`, `Beli di Shopee`, `Pesan via WA`), dark-mode safe
+
+### v2.3.1 - Hotfix & Dark Mode
+- **Kwitansi tanpa looping cetak**: modal memakai `<iframe id="iframeKwitansi">` + `srcdoc`; `printKwitansi()` pakai lock 1,5 detik dan memanggil `iframe.contentWindow.__kwitansiPrint()`; `kwitansi.html` punya guard `__kwIsPrinting` + reset `afterprint`
+- **Search bar tunggal**: input `mpSearch` di header tampil di semua ukuran layar; blok `mpSearchMobile` duplikat dihapus
+- **Kontras dark mode**: aturan `.dark` global untuk `#dashboardView` (form, input, select, label), tabel Explorer & Orders, tab aktif, modal edit, dan variant picker — teks terang di kartu gelap, input `bg-slate-800`-equivalent `#1e293b`
+
+### v2.3.2 - Hotfix Kualitas Kode & Stabilitas
+- **Surat Kuasa → iframe**: `previewKuasa()` kini memakai `<iframe id="iframeKuasa">` + `srcdoc` (pola sama seperti Kwitansi); data kendaraan/PIC di-inject via string-replace `fillSpan()` sebelum render; `kuasa.html` print CSS disederhanakan untuk konteks iframe + guard `__kuPrint()` anti double-print
+- **Failure handler `google.script.run`**: ditambahkan ke `getAllDataForDashboard`, `deleteOrderAdmin`, `deleteDataFromSheet`, `updateDataInSheet` (submit edit), dan `renderAdminTable` (sekarang hide loader + toast saat gagal)
+- **Fetch vs render dipisah**: `loadAdminData()` (fetch + guard `document.hidden` & modal terbuka) vs `renderAdminTable()` (render murni dari `currentData`) — interval auto-refresh 5 menit tidak lagi boros request saat tab tidak terlihat
+- **Marquee tanpa clone DOM**: `cloneNode(true)` dihapus; auto-scroll wrap-around saat mentok — tidak ada lagi kartu produk ganda di DOM/search
+- **`submitEdit` whitelist per sheet**: `CASE_PRESERVE` map eksplisit — field case-sensitive (`*_url`, `gambar_url`, `varian`, `deskripsi`, `catatan`, `password`) tidak lagi ter-`toUpperCase()`
+- **`handleForm` dashboard**: `withFailureHandler` + `resetVariantPickers()` — tombol tidak nyangkut disabled & picker ter-reset saat submit gagal
+- **Dead code**: `formatCurrency` sisa migrasi `adminPriceCell` dihapus
+
 ---
 
 ## 📞 Support
