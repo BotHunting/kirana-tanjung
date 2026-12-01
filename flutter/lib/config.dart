@@ -9,6 +9,97 @@ class AppConfig {
   static const String databaseUrl =
       'https://script.google.com/macros/s/AKfycbxANywSUkSWVh-pTnx_1feshV2jGbfyBk2gBI4TtxgbOF8m5j3hOBgVE0SmTDEsLjAo/exec';
 
+  // ============================================================
+  // SITE CONFIG (sheet "Pengaturan" -> key/value, fallback aman)
+  // ============================================================
+  static Map<String, String> siteConfig = const {};
+
+  /// Parse baris sheet Pengaturan [{key,label,value,group}] menjadi map key->value.
+  static void applySiteConfigRows(List<dynamic>? rows) {
+    final map = <String, String>{};
+    for (final row in rows ?? const []) {
+      if (row is! Map) continue;
+      final key = (row['key'] ?? '').toString().trim();
+      if (key.isEmpty) continue;
+      map[key] = (row['value'] ?? '').toString();
+    }
+    siteConfig = map;
+  }
+
+  /// Ambil nilai config; fallback ke [fallback] bila key kosong/belum ada.
+  static String siteValue(String key, [String fallback = '']) {
+    final v = siteConfig[key]?.trim() ?? '';
+    return v.isEmpty ? fallback : v;
+  }
+
+  static bool siteFlag(String key, {bool fallback = true}) {
+    final v = siteValue(key, fallback ? 'true' : 'false').toLowerCase();
+    return !['false', '0', 'tidak', 'no'].contains(v);
+  }
+
+  // ============================================================
+  // HARGA, DISKON & STATUS KATALOG
+  // ============================================================
+
+  /// Parse angka format Indonesia ("150.000" / "150,5" / "Rp 150.000") -> int.
+  static int parseHarga(dynamic value) {
+    var s = (value ?? '').toString().replaceAll(RegExp(r'[^\d,.\-]'), '');
+    if (s.isEmpty) return 0;
+    if (s.contains(',') && s.contains('.')) {
+      s = s.replaceAll('.', '').replaceAll(',', '.');
+    } else if (s.contains(',')) {
+      s = s.replaceAll(',', '.');
+    } else {
+      s = s.replaceAll('.', '');
+    }
+    return double.tryParse(s)?.round() ?? 0;
+  }
+
+  /// Diskon persen 0-100 ("10" atau "10%").
+  static int diskonPct(dynamic value) {
+    final n = parseHarga(value);
+    if (n <= 0) return 0;
+    return n > 100 ? 100 : n;
+  }
+
+  /// Harga final setelah diskon (sesuai logika backend Code.js).
+  static int hargaAkhir(dynamic harga, dynamic diskon) {
+    final h = parseHarga(harga);
+    final d = diskonPct(diskon);
+    return d > 0 ? (h - (h * d / 100)).round() : h;
+  }
+
+  static bool isHttpUrl(dynamic value) {
+    final s = (value ?? '').toString().trim();
+    return s.startsWith('http://') || s.startsWith('https://');
+  }
+
+  /// Normalisasi status stok/ketersediaan -> 'Tersedia' | 'Habis' | ''.
+  static String stockStatus(dynamic status) {
+    final s = (status ?? '').toString().trim().toUpperCase();
+    if (s.isEmpty) return '';
+    const habis = [
+      'HABIS',
+      'PRE-ORDER',
+      'PREORDER',
+      'DITOLAK',
+      'DIARSIPKAN',
+      'SEMBUNYIKAN (ARSIPKAN)',
+      'EXPIRED',
+      'OUT OF STOCK',
+      'Habis'.toUpperCase(),
+    ];
+    if (habis.contains(s)) return 'Habis';
+    return 'Tersedia';
+  }
+
+  /// Opsi chip varian ukuran umum untuk form admin.
+  static const List<String> varianOptions = [
+    'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL',
+    'All Size', 'Custom Size',
+    '35', '36', '37', '38', '39', '40', '41', '42', '43', '44',
+  ];
+
   // Daftar Kontak WhatsApp Resmi Per Kategori
   static const String waDesainSistem = '6281290320438'; // Desain & Web System
   static const String waPercetakan = '6281233223830'; // Layanan Percetakan

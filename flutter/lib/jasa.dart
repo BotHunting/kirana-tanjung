@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'config.dart';
+import 'catalog_widgets.dart';
 
 String _maskData(String value, bool isLoggedIn, {int visiblePrefix = 3, int visibleSuffix = 2}) {
   if (isLoggedIn || value.isEmpty || value == '-') return value;
@@ -19,9 +21,14 @@ class BiroJasaView extends StatelessWidget {
     required this.onSearchChanged,
     required this.onShowKuasa,
     required this.isLoggedIn,
+    this.layananItems = const [],
   });
 
   final List<Map<String, dynamic>> items;
+
+  /// Katalog layanan Surat (sheet "Surat") — ditampilkan sebagai section
+  /// "Layanan" di atas daftar tracking kendaraan.
+  final List<Map<String, dynamic>> layananItems;
   final String searchQuery;
   final ValueChanged<String> onSearchChanged;
   final void Function(Map<String, dynamic> item) onShowKuasa;
@@ -55,6 +62,22 @@ class BiroJasaView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filteredItems = _filterAndSortItems();
+    final showTracking = AppConfig.siteFlag('show_tracking_section');
+    final q = searchQuery.toLowerCase().trim();
+    final filteredLayanan = layananItems.where((it) {
+      if (q.isEmpty) return true;
+      final hay =
+          '${it['judul']} ${it['kategori']} ${it['deskripsi']}'
+              .toLowerCase();
+      return hay.contains(q);
+    }).toList();
+    final showLayanan = filteredLayanan.isNotEmpty;
+    final vehicles = showTracking ? filteredItems : const <Map<String, dynamic>>[];
+    final hasHeader = showLayanan && vehicles.isNotEmpty;
+    final totalCount = filteredLayanan.length +
+        vehicles.length +
+        (hasHeader ? 1 : 0) +
+        (showLayanan ? 1 : 0);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -121,7 +144,7 @@ class BiroJasaView extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: filteredItems.isEmpty
+              child: totalCount == 0
                   ? Center(
                       child: Text(
                         'Tidak ada data biro jasa ditemukan',
@@ -135,10 +158,51 @@ class BiroJasaView extends StatelessWidget {
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 10),
-                        itemCount: filteredItems.length,
+                        itemCount: totalCount,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
-                          return _buildItemCard(context, filteredItems[index]);
+                          var offset = 0;
+                          if (showLayanan) {
+                            if (index == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  'LAYANAN SURAT & ADMINISTRASI',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF94A3B8),
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              );
+                            }
+                            offset = 1;
+                          }
+                          final li = index - offset;
+                          if (li < filteredLayanan.length) {
+                            return _buildLayananCard(
+                                context, filteredLayanan[li]);
+                          }
+                          var vi = li - filteredLayanan.length;
+                          if (hasHeader) {
+                            if (vi == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  'STATUS PENGURUSAN KENDARAAN',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF94A3B8),
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              );
+                            }
+                            vi -= 1;
+                          }
+                          return _buildItemCard(context, vehicles[vi]);
                         },
                       ),
                     ),
@@ -385,5 +449,169 @@ class BiroJasaView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Kartu katalog layanan Surat (sheet "Surat" / Layanan Biro Jasa).
+  Widget _buildLayananCard(BuildContext context, Map<String, dynamic> item) {
+    final judul = (item['judul'] ?? item['layanan'] ?? 'Layanan')
+        .toString();
+    final kategori = (item['kategori'] ?? 'SURAT').toString();
+    final deskripsi = (item['deskripsi'] ?? '').toString();
+    final estimasi = (item['estimasi'] ?? '').toString();
+    final gambar = (item['gambar_url'] ?? '').toString().trim();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFF1F5F9)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (gambar.isNotEmpty)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: CachedNetworkImage(
+                      imageUrl: gambar,
+                      fit: BoxFit.cover,
+                      errorWidget: (_, __, ___) => Container(
+                        color: const Color(0xFFEFF6FF),
+                        child: const Icon(Icons.description_outlined,
+                            color: Color(0xFF1769FF), size: 26),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.description_outlined,
+                      color: Color(0xFF1769FF), size: 26),
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(judul,
+                        style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF0F172A))),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(kategori,
+                              style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF047857))),
+                        ),
+                        StockBadge(status: item['status']),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (deskripsi.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(deskripsi,
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11, color: const Color(0xFF64748B), height: 1.4)),
+          ],
+          if (estimasi.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(Icons.schedule_outlined,
+                    size: 13, color: Color(0xFF94A3B8)),
+                const SizedBox(width: 4),
+                Text('Estimasi: $estimasi',
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10, color: const Color(0xFF94A3B8))),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PriceTag(item: item, fontSize: 13),
+                    if ((item['varian'] ?? '').toString().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      VarianChip(value: item['varian']),
+                    ],
+                  ],
+                ),
+              ),
+              CatalogActionButtons(
+                item: item,
+                onFallbackWa: () => _kirimPesanLayanan(context, item),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _kirimPesanLayanan(BuildContext context, Map<String, dynamic> item) async {
+    final waUrlValue = (item['wa_url'] ?? '').toString().trim();
+    if (AppConfig.isHttpUrl(waUrlValue)) {
+      final uri = Uri.tryParse(waUrlValue);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        return;
+      }
+    }
+    final diskon = AppConfig.diskonPct(item['diskon']);
+    final hargaTampil = diskon > 0
+        ? '${AppConfig.formatCurrency('${AppConfig.hargaAkhir(item['harga'], item['diskon'])}')} (diskon $diskon%)'
+        : AppConfig.formatCurrency('${item['harga']}');
+    final message =
+        'Halo, saya tertarik dengan layanan:\n\n'
+        '• *Layanan*: ${item['judul']}\n'
+        '• *Kategori*: ${item['kategori']}\n'
+        '• *Harga*: $hargaTampil\n\n'
+        'Mohon info selengkapnya. Terima kasih!';
+    final waUrl = AppConfig.getWaUrl(AppConfig.waBiroJasa, message);
+    if (await canLaunchUrl(waUrl)) {
+      await launchUrl(waUrl, mode: LaunchMode.externalApplication);
+    }
   }
 }

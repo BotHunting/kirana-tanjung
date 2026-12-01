@@ -31,6 +31,8 @@ class AdminPage extends StatefulWidget {
     required this.desain,
     required this.percetakan,
     required this.boutique,
+    required this.fashion,
+    required this.surat,
     required this.biroJasa,
     required this.currentVersion,
     required this.latestVersion,
@@ -48,6 +50,8 @@ class AdminPage extends StatefulWidget {
   final List<dynamic> desain;
   final List<dynamic> percetakan;
   final List<dynamic> boutique;
+  final List<dynamic> fashion;
+  final List<dynamic> surat;
   final List<dynamic> biroJasa;
   final String currentVersion;
   final String? latestVersion;
@@ -259,6 +263,18 @@ class _AdminPageState extends State<AdminPage>
             ),
             const SizedBox(height: 8),
             _ExportOption(
+              label: 'Fashion',
+              count: widget.fashion.length,
+              onTap: () => _exportCSV('Fashion'),
+            ),
+            const SizedBox(height: 8),
+            _ExportOption(
+              label: 'Surat',
+              count: widget.surat.length,
+              onTap: () => _exportCSV('Surat'),
+            ),
+            const SizedBox(height: 8),
+            _ExportOption(
               label: 'Biro Jasa',
               count: widget.biroJasa.length,
               onTap: () => _exportCSV('Biro Jasa'),
@@ -384,6 +400,14 @@ class _AdminPageState extends State<AdminPage>
           csvContent = await CSVExportService.exportBoutique(widget.boutique);
           filename = 'boutique_${_getTimestamp()}.csv';
           break;
+        case 'Fashion':
+          csvContent = await CSVExportService.exportKatalog(widget.fashion, 'fashion');
+          filename = 'fashion_${_getTimestamp()}.csv';
+          break;
+        case 'Surat':
+          csvContent = await CSVExportService.exportKatalog(widget.surat, 'surat');
+          filename = 'surat_${_getTimestamp()}.csv';
+          break;
         case 'Biro Jasa':
           csvContent = await CSVExportService.exportBiroJasa(widget.biroJasa);
           filename = 'biro_jasa_${_getTimestamp()}.csv';
@@ -430,7 +454,7 @@ class _AdminPageState extends State<AdminPage>
     final canAdd = isAdmin || isStaff;
 
     return DefaultTabController(
-      length: isAdmin ? 6 : 5,
+      length: isAdmin ? 8 : 7,
       child: ListView(
         key: const ValueKey('admin'),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
@@ -529,6 +553,26 @@ class _AdminPageState extends State<AdminPage>
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildActionBtn(
+                        title: 'Tambah Fashion',
+                        icon: Icons.add,
+                        onTap: () => widget.onAdd('Fashion'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildActionBtn(
+                        title: 'Tambah Surat',
+                        icon: Icons.add,
+                        onTap: () => widget.onAdd('Surat'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           const SizedBox(height: 20),
@@ -592,6 +636,8 @@ class _AdminPageState extends State<AdminPage>
                 const Tab(text: 'Desain'),
                 const Tab(text: 'Cetak'),
                 const Tab(text: 'Boutique'),
+                const Tab(text: 'Fashion'),
+                const Tab(text: 'Surat'),
                 const Tab(text: 'Jasa'),
                 if (isAdmin) const Tab(text: 'Users'),
               ],
@@ -659,6 +705,28 @@ class _AdminPageState extends State<AdminPage>
                   onPrintKuasa: widget.onPrintKuasa,
                   query: query),
               AdminDataList(
+                  items: widget.fashion,
+                  titleKey: 'judul',
+                  statusKey: 'status',
+                  sheetName: 'Fashion',
+                  canEdit: canEdit,
+                  canDelete: canDelete,
+                  onEdit: widget.onEdit,
+                  onDelete: widget.onDelete,
+                  onPrintKuasa: widget.onPrintKuasa,
+                  query: query),
+              AdminDataList(
+                  items: widget.surat,
+                  titleKey: 'judul',
+                  statusKey: 'status',
+                  sheetName: 'Surat',
+                  canEdit: canEdit,
+                  canDelete: canDelete,
+                  onEdit: widget.onEdit,
+                  onDelete: widget.onDelete,
+                  onPrintKuasa: widget.onPrintKuasa,
+                  query: query),
+              AdminDataList(
                   items: widget.biroJasa,
                   titleKey: 'nomor_kendaraan',
                   statusKey: 'durasi',
@@ -715,7 +783,9 @@ class AdminDataList extends StatelessWidget {
           ? ['nama', 'deskripsi', 'tag', 'status']
           : sheetName == 'Percetakan'
               ? ['deskripsi', 'harga', 'status']
-              : sheetName == 'Boutique'
+              : sheetName == 'Boutique' ||
+                      sheetName == 'Fashion' ||
+                      sheetName == 'Surat'
                   ? [
                       'judul',
                       'kategori',
@@ -796,7 +866,9 @@ class AdminDataList extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                  ] else if (sheetName == 'Boutique') ...[
+                  ] else if (sheetName == 'Boutique' ||
+                      sheetName == 'Fashion' ||
+                      sheetName == 'Surat') ...[
                     SizedBox(
                       width: 42,
                       height: 42,
@@ -1222,11 +1294,30 @@ class EditDataSheet extends StatefulWidget {
 class _EditDataSheetState extends State<EditDataSheet> {
   late final Map<String, TextEditingController> controllers;
   late final Map<String, String> selections;
+  final Set<String> varianSelected = {};
   bool saving = false;
+
+  static const List<String> _katalogEkstra = [
+    'pic_id',
+    'tipe_order',
+    'shopee_url',
+    'wa_url',
+    'diskon',
+  ];
 
   List<String> get fields {
     if (widget.sheetName == 'Desain') {
-      return ['nama', 'deskripsi', 'linkgambar', 'tag', 'whatsapp', 'status'];
+      return [
+        'nama',
+        'deskripsi',
+        'linkgambar',
+        'tag',
+        'whatsapp',
+        'status',
+        'harga',
+        'varian',
+        ..._katalogEkstra,
+      ];
     }
     if (widget.sheetName == 'Percetakan') {
       return [
@@ -1236,18 +1327,34 @@ class _EditDataSheetState extends State<EditDataSheet> {
         'whatsapp',
         'status',
         'keterangan',
-        'min_order'
+        'min_order',
+        ..._katalogEkstra,
       ];
     }
-    if (widget.sheetName == 'Boutique') {
+    if (widget.sheetName == 'Boutique' || widget.sheetName == 'Fashion') {
+      final isFashion = widget.sheetName == 'Fashion';
       return [
         'judul',
         'kategori',
         'deskripsi',
         'harga',
-        'min_order',
+        if (isFashion) 'stok' else 'min_order',
         'gambar_url',
-        'status'
+        'status',
+        'varian',
+        ..._katalogEkstra,
+      ];
+    }
+    if (widget.sheetName == 'Surat') {
+      return [
+        'judul',
+        'kategori',
+        'deskripsi',
+        'harga',
+        'estimasi',
+        'gambar_url',
+        'status',
+        ..._katalogEkstra,
       ];
     }
     return [
@@ -1284,6 +1391,29 @@ class _EditDataSheetState extends State<EditDataSheet> {
       if (widget.sheetName == 'Boutique')
         'status': _choiceValue(
             appValue(widget.item, 'status'), ['AKTIF', 'DITOLAK'], 'AKTIF'),
+      if (widget.sheetName == 'Fashion')
+        'status': _choiceValue(appValue(widget.item, 'status'),
+            ['READY', 'HABIS', 'PRE-ORDER', 'AKTIF', 'DITOLAK'], 'READY'),
+      if (widget.sheetName == 'Surat')
+        'status': _choiceValue(appValue(widget.item, 'status'),
+            ['LAYANAN', 'SELESAI', 'DITOLAK'], 'LAYANAN'),
+      if (['Desain', 'Percetakan', 'Boutique', 'Fashion', 'Surat']
+          .contains(widget.sheetName))
+        'pic_id': _choiceValue(
+            appValue(widget.item, 'pic_id'),
+            ['zain', 'nia', 'faris', 'adi', 'sahri'],
+            widget.sheetName == 'Surat'
+                ? 'sahri'
+                : widget.sheetName == 'Fashion'
+                    ? 'nia'
+                    : 'zain'),
+      if (['Desain', 'Percetakan', 'Boutique', 'Fashion']
+          .contains(widget.sheetName))
+        'tipe_order': _choiceValue(appValue(widget.item, 'tipe_order'),
+            ['direct', 'preorder'], 'direct'),
+      if (widget.sheetName == 'Surat')
+        'tipe_order': _choiceValue(appValue(widget.item, 'tipe_order'),
+            ['quote', 'direct', 'preorder'], 'quote'),
       if (widget.sheetName == 'Biro Jasa')
         'layanan': _choiceValue(appValue(widget.item, 'layanan'),
             ['KIR', 'SAMSAT', 'REKOM'], 'KIR'),
@@ -1291,6 +1421,29 @@ class _EditDataSheetState extends State<EditDataSheet> {
         'durasi': _choiceValue(appValue(widget.item, 'durasi'),
             ['ON PROCESS', 'SELESAI', 'DITOLAK'], 'ON PROCESS'),
     };
+    _initVarian();
+  }
+
+  void _initVarian() {
+    if (!fields.contains('varian')) return;
+    final raw = appValue(widget.item, 'varian');
+    if (raw.trim().isEmpty) return;
+    final presets = <String>[];
+    final custom = <String>[];
+    for (final token in raw.split(RegExp(r'[,;/|]+'))) {
+      final t = token.trim();
+      if (t.isEmpty) continue;
+      if (AppConfig.varianOptions.any((o) => o.toUpperCase() == t.toUpperCase())) {
+        presets.add(AppConfig.varianOptions
+            .firstWhere((o) => o.toUpperCase() == t.toUpperCase()));
+      } else {
+        custom.add(t);
+      }
+    }
+    varianSelected.addAll(presets);
+    if (custom.isNotEmpty) {
+      controllers['varian']!.text = custom.join(', ');
+    }
   }
 
   @override
@@ -1307,6 +1460,15 @@ class _EditDataSheetState extends State<EditDataSheet> {
       for (final field in fields) field: controllers[field]!.text.trim(),
     };
     values.addAll(selections);
+    if (fields.contains('varian')) {
+      final merged = <String>[
+        for (final o in AppConfig.varianOptions)
+          if (varianSelected.contains(o)) o,
+        if (controllers['varian']!.text.trim().isNotEmpty)
+          controllers['varian']!.text.trim(),
+      ];
+      values['varian'] = merged.join(', ');
+    }
     if (widget.sheetName == 'Percetakan' && values['status'] == 'AKTIF') {
       values['status'] = 'SELESAI';
     } else if (widget.sheetName == 'Percetakan' &&
@@ -1383,6 +1545,7 @@ class _EditDataSheetState extends State<EditDataSheet> {
   }
 
   Widget _buildField(String field) {
+    if (field == 'varian') return _buildVarianField();
     final choices = _choicesFor(field);
     if (choices != null) {
       return DropdownButtonFormField<String>(
@@ -1420,6 +1583,54 @@ class _EditDataSheetState extends State<EditDataSheet> {
     );
   }
 
+  Widget _buildVarianField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Varian',
+            style: GoogleFonts.plusJakartaSans(
+                fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final option in AppConfig.varianOptions)
+              FilterChip(
+                label: Text(option,
+                    style: GoogleFonts.plusJakartaSans(fontSize: 11)),
+                selected: varianSelected.contains(option),
+                onSelected: (selected) => setState(() {
+                  if (selected) {
+                    varianSelected.add(option);
+                  } else {
+                    varianSelected.remove(option);
+                  }
+                }),
+                selectedColor: const Color(0xFFEFF6FF),
+                checkmarkColor: const Color(0xFF1769FF),
+                labelStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: varianSelected.contains(option)
+                        ? const Color(0xFF1769FF)
+                        : const Color(0xFF64748B)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controllers['varian'],
+          decoration: const InputDecoration(
+            labelText: 'Varian Kustom (opsional)',
+            hintText: 'mis. 38-39, Pink, Polos',
+            isDense: true,
+          ),
+        ),
+      ],
+    );
+  }
+
   List<String>? _choicesFor(String field) {
     if (widget.sheetName == 'Desain' && field == 'status') {
       return ['ON PROCESS', 'SELESAI', 'DITOLAK'];
@@ -1432,6 +1643,24 @@ class _EditDataSheetState extends State<EditDataSheet> {
     }
     if (widget.sheetName == 'Boutique' && field == 'kategori') {
       return ['BOUTIQUE', 'KONVEKSI'];
+    }
+    if (widget.sheetName == 'Fashion' && field == 'status') {
+      return ['READY', 'HABIS', 'PRE-ORDER', 'AKTIF', 'DITOLAK'];
+    }
+    if (widget.sheetName == 'Surat' && field == 'status') {
+      return ['LAYANAN', 'SELESAI', 'DITOLAK'];
+    }
+    if (['Desain', 'Percetakan', 'Boutique', 'Fashion', 'Surat']
+        .contains(widget.sheetName) &&
+        field == 'pic_id') {
+      return ['zain', 'nia', 'faris', 'adi', 'sahri'];
+    }
+    if (['Desain', 'Percetakan', 'Boutique', 'Fashion'].contains(widget.sheetName) &&
+        field == 'tipe_order') {
+      return ['direct', 'preorder'];
+    }
+    if (widget.sheetName == 'Surat' && field == 'tipe_order') {
+      return ['quote', 'direct', 'preorder'];
     }
     if (widget.sheetName == 'Biro Jasa' && field == 'layanan') {
       return ['KIR', 'SAMSAT', 'REKOM'];
@@ -1458,15 +1687,35 @@ class _EditDataSheetState extends State<EditDataSheet> {
     }
   }
 
-  String _labelFor(String field) => field
-      .replaceAll('_', ' ')
-      .split(' ')
-      .map((word) =>
-          word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
-      .join(' ');
+  String _labelFor(String field) {
+    const labels = {
+      'pic_id': 'PIC',
+      'tipe_order': 'Tipe Order',
+      'shopee_url': 'Shopee URL',
+      'wa_url': 'WhatsApp URL',
+      'diskon': 'Diskon (%)',
+      'estimasi': 'Estimasi',
+      'min_order': 'Min. Order',
+      'gambar_url': 'Gambar URL',
+      'linkgambar': 'Link Gambar',
+      'foto_stnk': 'Foto STNK',
+      'nomor_kendaraan': 'No. Kendaraan',
+      'stok': 'Stok',
+    };
+    if (labels.containsKey(field)) return labels[field]!;
+    return field
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map((word) =>
+            word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+  }
 
   String _choiceValue(String current, List<String> choices, String fallback) {
     final normalized = current.trim().toUpperCase();
-    return choices.contains(normalized) ? normalized : fallback;
+    for (final choice in choices) {
+      if (choice.toUpperCase() == normalized) return choice;
+    }
+    return fallback;
   }
 }

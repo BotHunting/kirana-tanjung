@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'catalog_widgets.dart';
 
 class PercetakanView extends StatelessWidget {
   const PercetakanView({
@@ -109,7 +110,6 @@ class PercetakanView extends StatelessWidget {
                                 item['deskripsi'] ??
                                 'Tanpa Nama')
                             .toString();
-                        final harga = (item['harga'] ?? '-').toString();
                         final iconValue =
                             (item['ikon'] ?? item['linkgambar'] ?? '')
                                 .toString();
@@ -149,24 +149,13 @@ class PercetakanView extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      harga.startsWith('Rp')
-                                          ? harga
-                                          : 'Rp $harga',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF1769FF),
-                                      ),
-                                    ),
+                                    PriceTag(item: item, fontSize: 13),
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                icon: const Icon(
-                                    Icons.chat_bubble_outline_rounded,
-                                    color: Color(0xFF475569)),
-                                onPressed: () => onChatPressed(item),
+                              CatalogActionButtons(
+                                item: item,
+                                onFallbackWa: () => onChatPressed(item),
                               ),
                             ],
                           ),

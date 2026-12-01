@@ -51,6 +51,42 @@ class CSVExportService {
     return _generateCSV(rows);
   }
 
+  /// Export katalog Fashion & Surat (kolom mengikuti struktur sheet backend).
+  static Future<String> exportKatalog(List<dynamic> items, String jenis) async {
+    final isSurat = jenis == 'surat';
+    final rows = <List<String>>[
+      isSurat
+          ? ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Estimasi', 'Status', 'PIC', 'Tipe Order', 'Gambar URL']
+          : ['Judul', 'Kategori', 'Deskripsi', 'Harga', 'Stok', 'Status', 'PIC', 'Tipe Order', 'Varian', 'Shopee URL', 'Gambar URL'],
+      ...items.map((item) => isSurat
+          ? [
+              appValue(item, 'judul'),
+              appValue(item, 'kategori'),
+              appValue(item, 'deskripsi'),
+              appValue(item, 'harga'),
+              appValue(item, 'estimasi'),
+              appValue(item, 'status'),
+              appValue(item, 'pic_id'),
+              appValue(item, 'tipe_order'),
+              appValue(item, 'gambar_url'),
+            ]
+          : [
+              appValue(item, 'judul'),
+              appValue(item, 'kategori'),
+              appValue(item, 'deskripsi'),
+              appValue(item, 'harga'),
+              appValue(item, 'stok'),
+              appValue(item, 'status'),
+              appValue(item, 'pic_id'),
+              appValue(item, 'tipe_order'),
+              appValue(item, 'varian'),
+              appValue(item, 'shopee_url'),
+              appValue(item, 'gambar_url'),
+            ]),
+    ];
+    return _generateCSV(rows);
+  }
+
   static Future<String> exportBiroJasa(List<dynamic> items) async {
     final rows = <List<String>>[
       ['Layanan', 'Nama', 'Merek', 'Type', 'No. Kendaraan', 'Deskripsi', 'Progres', 'Masa Aktif', 'Status', 'STNK', 'WhatsApp', 'Username'],
