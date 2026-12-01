@@ -1,0 +1,7 @@
+{
+  "requiredPlugins": [
+    "affaan-m/ECC",
+    "elementalsouls/Claude-BugHunter",
+    "thedotmack/claude-mem#plugin"
+  ]
+}
