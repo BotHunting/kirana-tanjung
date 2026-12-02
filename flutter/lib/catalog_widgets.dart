@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
@@ -25,7 +25,7 @@ class PriceTag extends StatelessWidget {
               color: const Color(0xFF8993A4)));
     }
 
-    final blue = const Color(0xFF1769FF);
+    const blue = Color(0xFF1769FF);
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,

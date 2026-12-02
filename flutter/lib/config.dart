@@ -87,7 +87,6 @@ class AppConfig {
       'SEMBUNYIKAN (ARSIPKAN)',
       'EXPIRED',
       'OUT OF STOCK',
-      'Habis'.toUpperCase(),
     ];
     if (habis.contains(s)) return 'Habis';
     return 'Tersedia';
