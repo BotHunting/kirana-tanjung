@@ -86,7 +86,10 @@ class _HomeShellState extends State<HomeShell> {
     'desain': [],
     'percetakan': [],
     'boutique': [],
+    'fashion': [],
     'biroJasa': [],
+    'surat': [],
+    'pengaturan': [],
   };
   int selectedIndex = 0;
   bool loading = true;
@@ -149,9 +152,13 @@ class _HomeShellState extends State<HomeShell> {
         data['desain'] = processedData['desain']!;
         data['percetakan'] = processedData['percetakan']!;
         data['boutique'] = processedData['boutique']!;
+        data['fashion'] = processedData['fashion']!;
         data['biroJasa'] = processedData['biroJasa']!;
+        data['surat'] = processedData['surat']!;
+        data['pengaturan'] = processedData['pengaturan']!;
         loading = false;
       });
+      AppConfig.applySiteConfigRows(processedData['pengaturan']);
       _checkAppUpdate();
     } catch (_) {
       if (!mounted) return;
@@ -501,19 +508,14 @@ class _HomeShellState extends State<HomeShell> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('NATALA',
+                      Text(AppConfig.siteValue('brand_name', 'NATALA STUDIO'),
                           style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w800,
                               color: ink,
                               fontSize: 15)),
-                      Text(' STUDIO',
-                          style: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.w800,
-                              color: blue,
-                              fontSize: 15)),
                     ],
                   ),
-                  Text('by Kirana Tanjung',
+                  Text(AppConfig.siteValue('brand_subtitle', 'by Kirana Tanjung'),
                       style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFF8993A4),
@@ -569,6 +571,7 @@ class _HomeShellState extends State<HomeShell> {
         if (isUserRole) {
           return BiroJasaView(
             items: filteredBiroJasa.cast<Map<String, dynamic>>(),
+            layananItems: data['surat']!.cast<Map<String, dynamic>>(),
             searchQuery: _searchJasaQuery,
             onSearchChanged: (val) => setState(() => _searchJasaQuery = val),
             onShowKuasa: _showKuasaPreview,
@@ -600,6 +603,7 @@ class _HomeShellState extends State<HomeShell> {
       case 3:
         return BiroJasaView(
           items: filteredBiroJasa.cast<Map<String, dynamic>>(),
+          layananItems: data['surat']!.cast<Map<String, dynamic>>(),
           searchQuery: _searchJasaQuery,
           onSearchChanged: (val) => setState(() => _searchJasaQuery = val),
           onShowKuasa: _showKuasaPreview,
@@ -607,7 +611,7 @@ class _HomeShellState extends State<HomeShell> {
         );
       case 4:
         return KonveksiView(
-          items: data['boutique']!,
+          items: [...data['boutique']!, ...data['fashion']!],
           onRefresh: fetchData,
         );
       case 5:
@@ -618,6 +622,8 @@ class _HomeShellState extends State<HomeShell> {
           desain: data['desain']!,
           percetakan: data['percetakan']!,
           boutique: data['boutique']!,
+          fashion: data['fashion']!,
+          surat: data['surat']!,
           biroJasa: data['biroJasa']!,
           currentVersion: _currentVersion,
           latestVersion: _latestVersion,
@@ -674,7 +680,9 @@ class _HomeShellState extends State<HomeShell> {
   Future<void> _confirmDelete(String sheetName, dynamic item) async {
     final title = sheetName == 'Biro Jasa'
         ? appValue(item, 'nomor_kendaraan', fallback: 'data ini')
-        : sheetName == 'Boutique'
+        : sheetName == 'Boutique' ||
+                sheetName == 'Fashion' ||
+                sheetName == 'Surat'
             ? appValue(item, 'judul', fallback: 'data ini')
             : appValue(item, sheetName == 'Desain' ? 'nama' : 'deskripsi',
                 fallback: 'data ini');
@@ -795,11 +803,12 @@ class _HomePage extends StatelessWidget {
                 label: 'Boutique',
                 icon: Icons.shopping_bag_outlined,
                 color: const Color(0xFFBE185D)),
-            StatTile(
-                value: '${biroJasa.length}',
-                label: 'Berkas Jasa',
-                icon: Icons.directions_car,
-                color: const Color(0xFF0C9B77)),
+            if (AppConfig.siteFlag('show_tracking_section'))
+              StatTile(
+                  value: '${biroJasa.length}',
+                  label: 'Berkas Jasa',
+                  icon: Icons.directions_car,
+                  color: const Color(0xFF0C9B77)),
           ],
         ),
         const SizedBox(height: 32),
@@ -810,28 +819,34 @@ class _HomePage extends StatelessWidget {
         _ServiceTile(
             icon: Icons.language,
             color: const Color(0xFF1769FF),
-            title: 'Digital Solution',
-            description: 'Sistem digital yang rapi untuk operasional bisnis.',
+            title: AppConfig.siteValue('title_it', 'Digital Solution'),
+            description: AppConfig.siteValue('desc_it',
+                'Sistem digital yang rapi untuk operasional bisnis.'),
             onTap: () => onNavigate(1)),
         _ServiceTile(
             icon: Icons.print,
             color: const Color(0xFF6556D9),
-            title: 'Percetakan',
-            description: 'Kebutuhan cetak untuk identitas bisnis Anda.',
+            title: AppConfig.siteValue('title_percetakan', 'Percetakan'),
+            description: AppConfig.siteValue('desc_percetakan',
+                'Kebutuhan cetak untuk identitas bisnis Anda.'),
             onTap: () => onNavigate(2)),
         _ServiceTile(
             icon: Icons.shopping_bag_outlined,
             color: const Color(0xFFBE185D),
-            title: 'Boutique & Konveksi',
-            description:
-                'Pemesanan pakaian, seragam, dan layanan boutique premium.',
+            title: AppConfig.siteValue(
+                'title_konveksi', 'Boutique & Konveksi'),
+            description: AppConfig.siteValue('desc_konveksi',
+                'Pemesanan pakaian, seragam, dan layanan boutique premium.'),
             onTap: () => onNavigate(4)),
-        _ServiceTile(
-            icon: Icons.description_outlined,
-            color: const Color(0xFF0C9B77),
-            title: 'Biro Jasa Kendaraan',
-            description: 'Pengurusan KIR, SAMSAT, dan rekomendasi.',
-            onTap: () => onNavigate(3)),
+        if (AppConfig.siteFlag('show_tracking_section'))
+          _ServiceTile(
+              icon: Icons.description_outlined,
+              color: const Color(0xFF0C9B77),
+              title: AppConfig.siteValue(
+                  'title_birojasa', 'Biro Jasa Kendaraan'),
+              description: AppConfig.siteValue('desc_birojasa',
+                  'Pengurusan KIR, SAMSAT, dan rekomendasi.'),
+              onTap: () => onNavigate(3)),
         const SizedBox(height: 22),
         const _SectionHeading(
             eyebrow: 'FEATURED SHOWCASE', title: 'Karya pilihan kami'),
@@ -875,7 +890,8 @@ class _HeroPanel extends StatelessWidget {
             decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(30)),
-            child: Text('NATALA STUDIO • BY KIRANA TANJUNG',
+            child: Text(
+                '${AppConfig.siteValue('brand_name', 'NATALA STUDIO').toUpperCase()} • BY KIRANA TANJUNG',
                 style: GoogleFonts.plusJakartaSans(
                     color: const Color(0xFF60A5FA),
                     fontSize: 9,
@@ -883,7 +899,8 @@ class _HeroPanel extends StatelessWidget {
                     letterSpacing: 1.2)),
           ),
           const SizedBox(height: 24),
-          Text('Solusi digital & administrasi kendaraan.',
+          Text(AppConfig.siteValue('hero_title',
+              'Solusi digital & administrasi kendaraan.'),
               style: GoogleFonts.plusJakartaSans(
                   letterSpacing: -0.5,
                   color: Colors.white,
@@ -892,7 +909,8 @@ class _HeroPanel extends StatelessWidget {
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           Text(
-              'Transformasi bisnis, sistem, dan dokumen kendaraan dalam satu layanan.',
+              AppConfig.siteValue('hero_subtitle',
+                  'Transformasi bisnis, sistem, dan dokumen kendaraan dalam satu layanan.'),
               style: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFFB8C3D6), fontSize: 12, height: 1.6)),
           const SizedBox(height: 22),
@@ -1584,23 +1602,83 @@ Map<String, List<dynamic>> _parseAndNormalize(String text) {
       'status',
       'keterangan',
       'min_order',
+      'harga',
+      'pic_id',
+      'tipe_order',
+      'varian',
+      'diskon',
+      'shopee_url',
+      'wa_url',
     ]),
     'boutique': _normaliseRows(decoded['boutique'], const [
       'judul',
       'kategori',
       'deskripsi',
       'harga',
+      'diskon',
       'min_order',
+      'estimasi',
       'gambar_url',
       'status',
+      'pic_id',
+      'tipe_order',
+      'varian',
+      'shopee_url',
+      'wa_url',
+    ]),
+    'fashion': _normaliseRows(decoded['fashion'], const [
+      'judul',
+      'kategori',
+      'deskripsi',
+      'harga',
+      'diskon',
+      'stok',
+      'min_order',
+      'estimasi',
+      'gambar_url',
+      'status',
+      'pic_id',
+      'tipe_order',
+      'varian',
+      'shopee_url',
+      'wa_url',
+    ]),
+    'surat': _normaliseRows(decoded['surat'], const [
+      'judul',
+      'kategori',
+      'deskripsi',
+      'harga',
+      'diskon',
+      'estimasi',
+      'gambar_url',
+      'status',
+      'pic_id',
+      'tipe_order',
+      'varian',
+      'shopee_url',
+      'wa_url',
+    ]),
+    'pengaturan': _normaliseRows(decoded['pengaturan'], const [
+      'key',
+      'label',
+      'value',
+      'group',
     ]),
     'percetakan': _normaliseRows(decoded['percetakan'], const [
       'timestamp',
       'deskripsi',
       'harga',
+      'diskon',
       'ikon',
       'whatsapp',
       'status',
+      'keterangan',
+      'min_order',
+      'pic_id',
+      'tipe_order',
+      'varian',
+      'shopee_url',
+      'wa_url',
     ]),
     'biroJasa': _normaliseRows(decoded['biroJasa'], const [
       'timestamp',

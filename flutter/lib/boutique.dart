@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
+import 'catalog_widgets.dart';
 import 'main.dart';
 
 class KonveksiView extends StatelessWidget {
@@ -15,11 +16,24 @@ class KonveksiView extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   void _kirimPesanWA(Map<String, dynamic> item) async {
+    // Prioritaskan wa_url dari sheet; fallback ke wa.me per divisi.
+    final waUrlValue = (item['wa_url'] ?? '').toString().trim();
+    if (AppConfig.isHttpUrl(waUrlValue)) {
+      final uri = Uri.tryParse(waUrlValue);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        return;
+      }
+    }
+    final diskon = AppConfig.diskonPct(item['diskon']);
+    final hargaTampil = diskon > 0
+        ? '${AppConfig.formatCurrency('${AppConfig.hargaAkhir(item['harga'], item['diskon'])}')} (diskon $diskon%)'
+        : AppConfig.formatCurrency('${item['harga']}');
     final message =
         'Halo Kak, saya ingin konsultasi order Konveksi/Boutique:\n\n'
         '• *Produk*: ${item['judul']}\n'
         '• *Kategori*: ${item['kategori']}\n'
-        '• *Harga*: ${item['harga']}\n\n'
+        '• *Harga*: $hargaTampil\n\n'
         'Bisa info detail bahan dan alur pemesanannya?';
     final waUrl = AppConfig.getWaUrl(AppConfig.waBoutique, message);
     if (await canLaunchUrl(waUrl)) {
@@ -80,7 +94,7 @@ class KonveksiView extends StatelessWidget {
                       width: double.infinity,
                       height: 180,
                       child: CatalogIcon(
-                        value: item['gambar_url'],
+                        value: item['gambar_url'].toString(),
                         size: 180,
                         enableZoom: true,
                       ),
@@ -135,32 +149,27 @@ class KonveksiView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      AppConfig.formatCurrency(item['harga']?.toString()),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1769FF),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PriceTag(item: item),
+                          if ((item['varian'] ?? '').toString().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            VarianChip(value: item['varian']),
+                          ],
+                        ],
                       ),
                     ),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF16A34A),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                      ),
-                      icon:
-                          const Icon(Icons.chat, size: 14, color: Colors.white),
-                      label: Text(
-                        'Konsultasi WA',
-                        style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      onPressed: () => _kirimPesanWA(item),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StockBadge(status: item['status']),
+                        CatalogActionButtons(
+                          item: item,
+                          onFallbackWa: () => _kirimPesanWA(item),
+                        ),
+                      ],
                     ),
                   ],
                 ),

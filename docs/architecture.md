@@ -33,12 +33,14 @@
 | `index.html` | Landing page publik "Natala Studio": meta SEO, loader, `<iframe>` ke GAS `/exec`, JSON-LD, `robots.txt`/`sitemap.xml` untuk Vercel. Fetch `gas-endpoint.txt` untuk override URL iframe saat runtime |
 | `gas-endpoint.txt` | **Sumber kebenaran** URL `/exec` deployment GAS |
 | `sync-gas-url.js` / `sync-gas-url.ps1` | `npm run sync:gas` — rewrite URL `/exec` di `index.html`, `www/index.html`, `flutter/lib/config.dart`, lalu copy endpoint ke `www/gas-endpoint.txt` |
-| `package.json` | Hanya dependency `@capacitor/*` + script `sync:gas`. `"main": "index.js"` tidak dipakai (tidak ada index.js) |
+| `package.json` + `package-lock.json` | Dependency `@capacitor/*` + script `sync:gas` (`node_modules/` hasil install, tidak di-track). `"main": "index.js"` tidak dipakai (tidak ada index.js) |
 | `capacitor.config.json` | `appId: com.kiranatanjung.app`, `webDir: "www"` — untuk build Android Capacitor dari shell `www/` (folder `android/` hasil `cap add` di-ignore) |
-| `www/` | Web assets statis: `index.html` (shell iframe untuk Capacitor), `gas-endpoint.txt` (copy), `Kirana.png` (logo), `materai.png` (gambar materai), `.vscode/` |
+| `www/` | Web assets statis: `index.html` (shell iframe untuk Capacitor, fetch `gas-endpoint.txt` saat runtime), `gas-endpoint.txt` (copy), `Kirana.png` (logo), `materai.png` (gambar materai) |
 | `robots.txt`, `sitemap.xml` | SEO untuk landing page |
+| `AGENTS.md` | Rules always-on untuk agen (wajib baca `docs/spec.md` + `docs/architecture.md` dulu) |
+| `docs/` | `spec.md` (spesifikasi produk/roles/aturan bisnis) + `architecture.md` (file ini) |
 | `PRD_Kirana_Tanjung.pdf`, `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | Dokumentasi produk & repo |
-| `.devin/` | `config.json` (requiredPlugins: `affaan-m/ECC`, `elementalsouls/Claude-BugHunter`, `thedotmack/claude-mem#plugin`) + `skills/` (skill lokal). claude-mem = memori persisten lintas sesi; datanya lokal per mesin — sinkronkan folder data claude-mem bila pindah PC |
+| `.devin/` | `config.json` (requiredPlugins: `affaan-m/ECC`, `elementalsouls/Claude-BugHunter`, `thedotmack/claude-mem#plugin`) + `skills/` (`karpathy-guidelines`, `modern-web-guidance`, `project-web-guidance`, `scrapling-official`). claude-mem = memori persisten lintas sesi; datanya lokal per mesin — sinkronkan folder data claude-mem bila pindah PC |
 | `.agents/rules/full-stack.md` | Rules format `.agents` |
 | `.github/` | Issue templates + workflows (CodeQL, Jekyll-Docker, static — untuk GitHub Pages) |
 | `.codebase-memory/` | Artefak memory tooling (bukan kode aplikasi) |
@@ -56,7 +58,7 @@
 | `kuasa.html` | Template Surat Kuasa — dirender server-side `getKuasaHtml()` via `HtmlService.createHtmlOutputFromFile('kuasa')` |
 | `kwitansi.html` | Template Kwitansi — dirender `getKwitansiHtml()` dengan pola yang sama |
 | `google534188cf26a92a25.html` | File verifikasi domain Google |
-| `package.json` | Hanya devDependency `@types/google-apps-script` untuk type-checking |
+| `package.json` + `package-lock.json` | Dependency `@types/google-apps-script` untuk type-checking (`npm install` di folder ini) |
 | `.vscode/settings.json` | Setting editor folder ini |
 
 ### `flutter/` — aplikasi Android native

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'config.dart';
+import 'catalog_widgets.dart';
+import 'main.dart' show appNormalisePhone;
 
 class WebDesignView extends StatelessWidget {
   const WebDesignView({
@@ -107,7 +110,6 @@ class WebDesignView extends StatelessWidget {
                             (item['judul'] ?? item['nama'] ?? 'Tanpa Nama')
                                 .toString();
                         final desc = (item['deskripsi'] ?? '-').toString();
-                        final harga = (item['harga'] ?? '-').toString();
                         final iconValue =
                             (item['linkgambar'] ?? item['ikon'] ?? '')
                                 .toString();
@@ -157,16 +159,19 @@ class WebDesignView extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      AppConfig.formatCurrency(harga),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF1769FF),
-                                      ),
-                                    ),
+                                    PriceTag(item: item),
+                                    if ((item['varian'] ?? '')
+                                        .toString()
+                                        .isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      VarianChip(value: item['varian']),
+                                    ],
                                   ],
                                 ),
+                              ),
+                              CatalogActionButtons(
+                                item: item,
+                                onFallbackWa: () => _chatWa(item),
                               ),
                             ],
                           ),
@@ -178,6 +183,15 @@ class WebDesignView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _chatWa(Map<String, dynamic> item) async {
+    var phone = appNormalisePhone((item['whatsapp'] ?? '').toString());
+    if (phone.isEmpty) phone = AppConfig.waDesainSistem;
+    final message =
+        'Halo, saya tertarik dengan layanan: ${(item['nama'] ?? item['judul'] ?? '').toString()}';
+    final uri = AppConfig.getWaUrl(phone, message);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   OutlineInputBorder _buildCustomOutlineBorder({bool isActive = false}) {
