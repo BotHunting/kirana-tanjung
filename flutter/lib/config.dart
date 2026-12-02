@@ -74,21 +74,61 @@ class AppConfig {
     return s.startsWith('http://') || s.startsWith('https://');
   }
 
+  /// Status yang secara eksplisit berarti stok habis.
+  /// Status lain (READY, AKTIF, PRE-ORDER, TERSEDIA, SIAP KIRIM, kosong, dst)
+  /// dinormalisasi menjadi 'Tersedia'.
+  static const Set<String> _habisStatus = {
+    'HABIS',
+    'STOK HABIS',
+    'OUT OF STOCK',
+    'KOSONG',
+    'SOLD OUT',
+  };
+
+  /// Deteksi item divisi Konveksi/Boutique atau pre-order produksi
+  /// (kategori mengandung konveksi/boutique/pre-order, `tipe_order` pre-order,
+  /// atau ada `min_order` yang menandakan produksi/pesanan khusus).
+  static bool isKonveksiItem(Map<String, dynamic>? item) {
+    if (item == null) return false;
+    final kategori = (item['kategori'] ?? '').toString().toUpperCase();
+    if (kategori.contains('KONVEKSI') ||
+        kategori.contains('BOUTIQUE') ||
+        kategori.contains('PRE-ORDER') ||
+        kategori.contains('PRE ORDER')) {
+      return true;
+    }
+    final tipeOrder = (item['tipe_order'] ?? '').toString().toUpperCase();
+    if (tipeOrder.contains('PRE')) return true;
+    final minOrder = (item['min_order'] ?? '').toString().trim();
+    if (minOrder.isNotEmpty && minOrder != '0' && minOrder != '-') return true;
+    return false;
+  }
+
+  /// True bila `stok`/`kuota` terisi angka <= 0 (bukan teks seperti "Ready").
+  static bool _stokNonPositif(Map<String, dynamic>? item) {
+    if (item == null) return false;
+    for (final key in const ['stok', 'kuota', 'stok_kuota']) {
+      final raw = (item[key] ?? '').toString().trim();
+      if (raw.isEmpty || !RegExp(r'\d').hasMatch(raw)) continue;
+      if (parseHarga(raw) <= 0) return true;
+    }
+    return false;
+  }
+
   /// Normalisasi status stok/ketersediaan -> 'Tersedia' | 'Habis' | ''.
-  static String stockStatus(dynamic status) {
+  ///
+  /// [item] opsional: bila diisi, dipakai untuk mendeteksi item Konveksi /
+  /// pre-order (default 'Tersedia' kecuali eksplisit habis) dan stok <= 0.
+  static String stockStatus(dynamic status, [Map<String, dynamic>? item]) {
     final s = (status ?? '').toString().trim().toUpperCase();
-    if (s.isEmpty) return '';
-    const habis = [
-      'HABIS',
-      'PRE-ORDER',
-      'PREORDER',
-      'DITOLAK',
-      'DIARSIPKAN',
-      'SEMBUNYIKAN (ARSIPKAN)',
-      'EXPIRED',
-      'OUT OF STOCK',
-    ];
-    if (habis.contains(s)) return 'Habis';
+    if (_habisStatus.contains(s)) return 'Habis';
+    if (_stokNonPositif(item) && !isKonveksiItem(item)) return 'Habis';
+    if (s.isEmpty) {
+      // Item konveksi/pre-order atau katalog yang memang dikirim dengan item
+      // dianggap tersedia; tanpa konteks item, pertahankan perilaku lama.
+      return item != null ? 'Tersedia' : '';
+    }
+    // READY, SIAP KIRIM, PRE-ORDER, TERSEDIA, AKTIF, dll -> Tersedia.
     return 'Tersedia';
   }
 

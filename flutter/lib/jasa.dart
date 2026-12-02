@@ -536,7 +536,7 @@ class BiroJasaView extends StatelessWidget {
                                   fontWeight: FontWeight.w800,
                                   color: const Color(0xFF047857))),
                         ),
-                        StockBadge(status: item['status']),
+                        StockBadge(status: item['status'], item: item),
                       ],
                     ),
                   ],

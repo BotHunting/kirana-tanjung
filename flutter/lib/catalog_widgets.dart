@@ -141,13 +141,17 @@ class VarianChip extends StatelessWidget {
 
 /// Badge status stok ternormalisasi: Tersedia (hijau) / Habis (merah).
 class StockBadge extends StatelessWidget {
-  const StockBadge({super.key, required this.status});
+  const StockBadge({super.key, required this.status, this.item});
 
   final dynamic status;
 
+  /// Item katalog opsional — dipakai untuk deteksi Konveksi/pre-order
+  /// dan stok <= 0 pada `AppConfig.stockStatus`.
+  final Map<String, dynamic>? item;
+
   @override
   Widget build(BuildContext context) {
-    final label = AppConfig.stockStatus(status);
+    final label = AppConfig.stockStatus(status, item);
     if (label.isEmpty) return const SizedBox.shrink();
     final habis = label == 'Habis';
     return Container(

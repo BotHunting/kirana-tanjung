@@ -164,7 +164,7 @@ class KonveksiView extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        StockBadge(status: item['status']),
+                        StockBadge(status: item['status'], item: item),
                         CatalogActionButtons(
                           item: item,
                           onFallbackWa: () => _kirimPesanWA(item),
