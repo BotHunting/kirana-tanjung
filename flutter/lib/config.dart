@@ -103,6 +103,7 @@ class AppConfig {
   static const String waDesainSistem = '6281290320438'; // Desain & Web System
   static const String waPercetakan = '6281233223830'; // Layanan Percetakan
   static const String waBoutique = '6281938929455'; // Boutique & Konveksi
+  static const String waFashion = '6281938929455'; // Fashion Ready (PIC Nia)
   static const String waBiroJasa = '6281290320438'; // Biro Jasa Transportasi
 
   // Helper Pembuat Link WA

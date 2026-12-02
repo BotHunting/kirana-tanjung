@@ -13,6 +13,7 @@ import 'config.dart';
 import 'kuasa.dart';
 import 'design.dart';
 import 'boutique.dart';
+import 'fashion.dart';
 import 'percetakan.dart';
 import 'jasa.dart';
 import 'dashboard.dart';
@@ -307,12 +308,12 @@ class _HomeShellState extends State<HomeShell> {
       userAlamat = result.alamat;
       userRole = result.role;
       // User role: hanya tab Biro Jasa (index 1 setelah filter)
-      // Staff: Dashboard (index 5)
-      // Admin: Dashboard (index 5)
+      // Staff: Dashboard (index 6)
+      // Admin: Dashboard (index 6)
       if (result.role == 'user') {
         selectedIndex = 1;
       } else {
-        selectedIndex = 5;
+        selectedIndex = 6;
       }
     });
     _showMessage('Selamat datang, ${result.name}');
@@ -441,6 +442,10 @@ class _HomeShellState extends State<HomeShell> {
           icon: Icon(Icons.shopping_bag_outlined),
           selectedIcon: Icon(Icons.shopping_bag),
           label: 'Boutique'),
+      const NavigationDestination(
+          icon: Icon(Icons.checkroom_outlined),
+          selectedIcon: Icon(Icons.checkroom),
+          label: 'Fashion'),
     ];
 
     // User role: hanya tab Biro Jasa yang terlihat
@@ -555,7 +560,7 @@ class _HomeShellState extends State<HomeShell> {
         : data['biroJasa']!;
 
     // User role: hanya ada 2 tab (Beranda[0], Biro Jasa[1])
-    // Staff & Admin: 6 tab (Beranda[0], Web Design[1], Percetakan[2], Biro Jasa[3], Boutique[4], Dashboard[5])
+    // Staff & Admin: 7 tab (Beranda[0], Web Design[1], Percetakan[2], Biro Jasa[3], Boutique[4], Fashion[5], Dashboard[6])
     final isUserRole = loggedIn && userRole == 'user';
 
     switch (selectedIndex) {
@@ -611,10 +616,15 @@ class _HomeShellState extends State<HomeShell> {
         );
       case 4:
         return KonveksiView(
-          items: [...data['boutique']!, ...data['fashion']!],
+          items: data['boutique']!,
           onRefresh: fetchData,
         );
       case 5:
+        return FashionView(
+          items: data['fashion']!,
+          onRefresh: fetchData,
+        );
+      case 6:
         return AdminPage(
           name: userName ?? 'Admin',
           role: userRole ?? 'admin',
