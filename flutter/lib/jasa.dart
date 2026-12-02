@@ -236,6 +236,25 @@ class BiroJasaView extends StatelessWidget {
         ? (item['durasi'] ?? 'ON PROCESS').toString()
         : '***';
     final isSelesai = statusPengurusan.contains('SELESAI');
+    // Tahap stepper: 0=Diterima, 1=Diproses, 2=Selesai; -1=batal/non-aktif
+    final statusUpper = statusPengurusan.toUpperCase();
+    final trackingStep = !isLoggedIn
+        ? -1
+        : statusUpper.contains('BATAL') ||
+                statusUpper.contains('DITOLAK') ||
+                statusUpper.contains('GAGAL')
+            ? -1
+            : statusUpper.contains('SELESAI') ||
+                    statusUpper.contains('LUNAS') ||
+                    statusUpper.contains('APPROVED')
+                ? 2
+                : statusUpper.contains('PROCES') ||
+                        statusUpper.contains('DIPROSES') ||
+                        statusUpper.contains('VERIFIKASI') ||
+                        statusUpper.contains('TINJAU') ||
+                        statusUpper.contains('DIANTRI')
+                    ? 1
+                    : 0;
 
     final expiry = isLoggedIn
         ? AppConfig.getSisaHari(masaAktifStr)
@@ -348,6 +367,11 @@ class BiroJasaView extends StatelessWidget {
               ),
             ],
           ),
+          // Stepper status pengurusan berkas (khusus user login)
+          if (trackingStep >= 0) ...[
+            const SizedBox(height: 10),
+            _TrackingStepper(current: trackingStep),
+          ],
           if (perluWarning && isLoggedIn) ...[
             const SizedBox(height: 8),
             Container(
@@ -613,5 +637,64 @@ class BiroJasaView extends StatelessWidget {
     if (await canLaunchUrl(waUrl)) {
       await launchUrl(waUrl, mode: LaunchMode.externalApplication);
     }
+  }
+}
+
+/// Stepper kompak status pengurusan berkas: Diterima ? Diproses ? Selesai.
+class _TrackingStepper extends StatelessWidget {
+  const _TrackingStepper({required this.current});
+  final int current; // 0,1,2
+
+  static const _steps = ['Diterima', 'Diproses', 'Selesai'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < _steps.length; i++) ...[
+          if (i > 0)
+            Expanded(
+              child: Container(
+                height: 2,
+                color: i <= current
+                    ? const Color(0xFF0C9B77)
+                    : const Color(0xFFE2E8F0),
+              ),
+            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i <= current
+                      ? const Color(0xFF0C9B77)
+                      : Colors.white,
+                  border: Border.all(
+                    color: i <= current
+                        ? const Color(0xFF0C9B77)
+                        : const Color(0xFFCBD5E1),
+                    width: 2,
+                  ),
+                ),
+                child: i < current
+                    ? const Icon(Icons.check, size: 10, color: Colors.white)
+                    : null,
+              ),
+              const SizedBox(height: 2),
+              Text(_steps[i],
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w700,
+                      color: i <= current
+                          ? const Color(0xFF0C9B77)
+                          : const Color(0xFF94A3B8))),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 }

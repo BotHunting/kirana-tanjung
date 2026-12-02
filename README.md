@@ -208,6 +208,39 @@ Jika ingin menggunakan fitur WhatsApp Broadcast:
 
 ---
 
+## 📱 Aplikasi Flutter — Update Terbaru
+
+Semua perubahan berikut hanya di dalam `flutter/` (tidak mengubah `script/Code.js` atau file web):
+
+### Navigasi & Dashboard
+- **Dashboard dipindah ke AppBar** — `BottomNavigationBar` kini hanya 6 tab katalog: `Beranda`, `IT & Web`, `Percetakan`, `Konveksi`, `Fashion`, `Biro Jasa`. Role `user` tetap hanya melihat `Beranda` + `Biro Jasa`.
+- **Tombol Dashboard** (`FilledButton` di AppBar) untuk admin/staff; tombol **Lacak Berkas** (jika `show_tracking_section` aktif) mengarah ke tab Biro Jasa — sudah role-aware (user → index nav yang benar).
+- **Dashboard ringkas**: 6 tombol `+ Tambah` diganti satu tombol **`+ Tambah`** yang membuka bottom sheet pemilih divisi; aksi cepat **WA Broadcast** & **Refresh** berupa ikon ringkas.
+- **KPI strip kompak**: `Orders`, `Omzet` (format `Rp Xjt`/`Rp Xrb`), `Selesai`, `Katalog` dalam satu baris.
+- **TabBar horizontal scroll** dengan `tabAlignment: start` — label tidak terpotong; panel filter Order dipadatkan (search selalu terlihat, stat chips scroll horizontal).
+
+### Beranda Gaya Marketplace
+- Search bar ringkas, **hero promo compact** (dari `siteConfig`/`Pengaturan`), strip statistik pill, **category chips** (`Semua`, `IT & Web`, `Percetakan`, `Konveksi`, `Fashion`, `Surat & Biro Jasa`) + sort chips (`Terbaru`, `Termurah`, `Termahal`, `Diskon`).
+- **Grid 2 kolom**: thumbnail seragam + badge diskon `-n%` & status `Tersedia`/`Habis` di sudut gambar, judul 2 baris, harga coret + harga final, chip varian/estimasi, aksi Shopee/WA.
+- **Bottom sheet detail produk**: tap kartu membuka detail (gambar, harga, varian, deskripsi, meta) + tombol Shopee/WA + "Buka di {divisi}".
+
+### Tata Kelola Order & Transaksi (tab dashboard)
+- Filter status (`SEMUA/BARU/DIPROSES/SELESAI/DIBATALKAN`), filter divisi, pencarian (Order ID/nama/WA/produk).
+- **Kartu order kompak** dengan **status stepper** `BARU → DIPROSES → SELESAI`, info pemesan/PIC/produk/total, aksi: ubah status, edit, hapus (konfirmasi), chat WA, kwitansi.
+- **Kwitansi PDF lokal** via `package:pdf` + `printing` (`Printing.sharePdf`) — layout A4 lengkap, offline-friendly; plus kirim rekap via WA.
+- Status stepper serupa untuk **tracking berkas Biro Jasa** (`Diterima → Diproses → Selesai`, hanya untuk user login).
+
+### Sinkronisasi Backend (`Pengaturan` → `siteConfig`)
+- `config.dart` membaca sheet `Pengaturan`: branding, hero/promo, judul+deskripsi tiap divisi, `show_tracking_section`, nomor WA per divisi — dengan fallback aman.
+- Field katalog baru didukung di parsing & form admin: `harga`, `diskon` (%), `harga_final`, `shopee_url`, `wa_url`, `varian` (chip multi-select ukuran), `pic_id`, `tipe_order`, `stok`; status ternormalisasi `Tersedia`/`Habis`.
+- Tab katalog **Surat** & **Fashion** tampil di beranda, jasa, dan dashboard admin.
+
+### ⚠️ Keterbatasan yang Diketahui
+- **Order write dari Flutter belum berfungsi penuh**: `doGet` di `Code.js` hanya mengekspos `updateData`/`addData`/`deleteData` generik yang tidak mendukung sheet `Orders` (fungsi `addOrderAdmin`/`updateOrderStatusAdmin`/dll sudah ada tapi hanya via `google.script.run` web). `deleteData('Orders')` berfungsi. Perlu endpoint HTTP baru di backend.
+- `flutter analyze` belum dijalankan di mesin development (Flutter SDK tidak terinstall).
+
+---
+
 ## 🚀 Phase 1 Features
 
 ### 1. Analytics Dashboard

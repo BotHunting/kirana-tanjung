@@ -8,7 +8,6 @@ import 'main.dart'
         appOpenWhatsApp,
         appOpenUrl,
         appFormatDate,
-        StatTile,
         EmptyState,
         IconBadge,
         CatalogIcon,
@@ -34,6 +33,7 @@ class AdminPage extends StatefulWidget {
     required this.fashion,
     required this.surat,
     required this.biroJasa,
+    required this.orders,
     required this.currentVersion,
     required this.latestVersion,
     required this.changelog,
@@ -42,6 +42,11 @@ class AdminPage extends StatefulWidget {
     required this.onAdd,
     required this.onDelete,
     required this.onPrintKuasa,
+    required this.onUpdateOrder,
+    required this.onAddOrder,
+    required this.onDeleteOrder,
+    required this.onPrintKwitansi,
+    this.onRefresh,
   });
 
   final String name;
@@ -53,6 +58,7 @@ class AdminPage extends StatefulWidget {
   final List<dynamic> fashion;
   final List<dynamic> surat;
   final List<dynamic> biroJasa;
+  final List<dynamic> orders;
   final String currentVersion;
   final String? latestVersion;
   final String? changelog;
@@ -61,6 +67,11 @@ class AdminPage extends StatefulWidget {
   final void Function(String sheetName) onAdd;
   final void Function(String sheetName, dynamic item) onDelete;
   final void Function(dynamic item) onPrintKuasa;
+  final Future<bool> Function(String sheetName, int rowIndex, Map<String, String> values) onUpdateOrder;
+  final Future<bool> Function(String sheetName, Map<String, String> values) onAddOrder;
+  final Future<bool> Function(String sheetName, int rowIndex) onDeleteOrder;
+  final void Function(dynamic item) onPrintKwitansi;
+  final VoidCallback? onRefresh;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
@@ -166,28 +177,117 @@ class _AdminPageState extends State<AdminPage>
     );
   }
 
-  Widget _buildActionBtn({
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-    Color? color,
-  }) {
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+  /// Bottom sheet pemilih divisi untuk tombol "+ Tambah".
+  void _showAddSheetPicker() {
+    const options = <(String label, String sheet, IconData icon)>[
+      ('IT & Web', 'Desain', Icons.language),
+      ('Percetakan', 'Percetakan', Icons.print),
+      ('Konveksi', 'Boutique', Icons.factory_outlined),
+      ('Fashion', 'Fashion', Icons.checkroom_outlined),
+      ('Surat', 'Surat', Icons.description_outlined),
+      ('Biro Jasa', 'Biro Jasa', Icons.directions_car_outlined),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        foregroundColor: color,
-        side: BorderSide(color: color ?? const Color(0xFF1769FF)),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text('Tambah Data ke Divisi',
+                style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF172033))),
+            const SizedBox(height: 10),
+            for (final (label, sheet, icon) in options)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(icon, color: const Color(0xFF1769FF), size: 20),
+                title: Text(label,
+                    style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13, fontWeight: FontWeight.w600)),
+                trailing: const Icon(Icons.chevron_right_rounded,
+                    color: Color(0xFF94A3B8)),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  widget.onAdd(sheet);
+                },
+              ),
+          ],
+        ),
       ),
-      icon: Icon(icon, size: 16),
-      label: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+    );
+  }
+
+  // ===== KPI strip helpers =====
+  double get _omzet => widget.orders.fold<double>(
+      0,
+      (sum, o) =>
+          sum + AppConfig.parseHarga(appValue(o, 'total_estimasi')));
+
+  int get _selesaiCount => widget.orders
+      .where((o) =>
+          appValue(o, 'status_order', fallback: 'BARU')
+              .toString()
+              .toUpperCase() ==
+          'SELESAI')
+      .length;
+
+  int get _katalogCount =>
+      widget.desain.length +
+      widget.percetakan.length +
+      widget.boutique.length +
+      widget.fashion.length +
+      widget.surat.length +
+      widget.biroJasa.length;
+
+  String _compactRp(double v) {
+    if (v >= 1000000) {
+      final jt = v / 1000000;
+      return 'Rp ${jt == jt.roundToDouble() ? jt.toStringAsFixed(0) : jt.toStringAsFixed(1)}jt';
+    }
+    if (v >= 1000) return 'Rp ${(v / 1000).floor()}rb';
+    return AppConfig.formatCurrency('${v.round()}');
+  }
+
+  Widget _kpiItem(String value, String label, Color color) {
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF172033))),
+          const SizedBox(height: 2),
+          Text(label,
+              style: GoogleFonts.plusJakartaSans(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: color)),
+        ],
       ),
     );
   }
@@ -452,9 +552,13 @@ class _AdminPageState extends State<AdminPage>
     final canEdit = isAdmin || isStaff;
     final canDelete = isAdmin;
     final canAdd = isAdmin || isStaff;
+    final canManageOrders = isAdmin || isStaff;
+
+    // Tab count: Analytics + 6 data tabs + Orders + (Users if admin)
+    final tabCount = 1 + 6 + 1 + (isAdmin ? 1 : 0);
 
     return DefaultTabController(
-      length: isAdmin ? 8 : 7,
+      length: tabCount,
       child: ListView(
         key: const ValueKey('admin'),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
@@ -510,120 +614,87 @@ class _AdminPageState extends State<AdminPage>
                 ),
               ),
             ),
-          const SizedBox(height: 14),
-          if (canAdd)
-            Column(
+          const SizedBox(height: 12),
+          // Baris aksi ringkas: + Tambah (pilih divisi), WA Broadcast, Refresh
+          if (canAdd || widget.role == 'admin' || widget.role == 'staff')
+            Row(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Desain',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Desain'),
+                if (canAdd)
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF1769FF),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: _showAddSheetPicker,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text('Tambah',
+                          style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                if (canAdd && (widget.role == 'admin' || widget.role == 'staff'))
+                  const SizedBox(width: 8),
+                if (widget.role == 'admin' || widget.role == 'staff') ...[
+                  IconButton.filledTonal(
+                    tooltip: 'WA Broadcast',
+                    onPressed: _openWABroadcast,
+                    icon: const Icon(Icons.send_rounded, size: 18),
+                    style: IconButton.styleFrom(
+                      backgroundColor:
+                          const Color(0xFF16A34A).withValues(alpha: 0.12),
+                      foregroundColor: const Color(0xFF16A34A),
+                    ),
+                  ),
+                  if (widget.onRefresh != null)
+                    IconButton.filledTonal(
+                      tooltip: 'Refresh data',
+                      onPressed: widget.onRefresh,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      style: IconButton.styleFrom(
+                        backgroundColor:
+                            const Color(0xFF1769FF).withValues(alpha: 0.12),
+                        foregroundColor: const Color(0xFF1769FF),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Cetak',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Percetakan'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Boutique',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Boutique'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Biro Jasa',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Biro Jasa'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Fashion',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Fashion'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildActionBtn(
-                        title: 'Tambah Surat',
-                        icon: Icons.add,
-                        onTap: () => widget.onAdd('Surat'),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ],
             ),
-          const SizedBox(height: 20),
-          if (widget.role == 'admin' || widget.role == 'staff')
-            _buildActionBtn(
-              title: 'WA Broadcast',
-              icon: Icons.send_rounded,
-              color: const Color(0xFF16A34A),
-              onTap: () => _openWABroadcast(),
-            ),
-          if (widget.role == 'admin' || widget.role == 'staff')
-            const SizedBox(height: 20),
+          const SizedBox(height: 10),
           TextField(
             onChanged: (value) => setState(() => query = value),
             decoration: const InputDecoration(
               hintText: 'Cari data di tab aktif...',
               prefixIcon: Icon(Icons.search_rounded),
-              contentPadding: EdgeInsets.symmetric(vertical: 16),
+              contentPadding: EdgeInsets.symmetric(vertical: 12),
+            ),
+          ),
+          const SizedBox(height: 10),
+          // KPI strip ringkas: Orders, Omzet, Selesai, Katalog
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE7EBF2)),
+            ),
+            child: Row(
+              children: [
+                _kpiItem('${widget.orders.length}', 'Orders',
+                    const Color(0xFF1769FF)),
+                _kpiItem(_compactRp(_omzet), 'Omzet',
+                    const Color(0xFF0C9B77)),
+                _kpiItem('$_selesaiCount', 'Selesai',
+                    const Color(0xFF15803D)),
+                _kpiItem('$_katalogCount', 'Katalog',
+                    const Color(0xFF6556D9)),
+              ],
             ),
           ),
           const SizedBox(height: 14),
-          Row(children: [
-            Expanded(
-                child: StatTile(
-                    value: '${widget.desain.length}',
-                    label: 'Desain',
-                    icon: Icons.language,
-                    color: const Color(0xFF1769FF))),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatTile(
-                    value: '${widget.percetakan.length}',
-                    label: 'Cetak',
-                    icon: Icons.print,
-                    color: const Color(0xFF6556D9))),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatTile(
-                    value: '${widget.boutique.length}',
-                    label: 'Boutique',
-                    icon: Icons.shopping_bag_outlined,
-                    color: const Color(0xFFBE185D))),
-            const SizedBox(width: 10),
-            Expanded(
-                child: StatTile(
-                    value: '${widget.biroJasa.length}',
-                    label: 'Jasa',
-                    icon: Icons.directions_car,
-                    color: const Color(0xFF0C9B77))),
-          ]),
-          const SizedBox(height: 26),
           Container(
             decoration: BoxDecoration(
                 color: Colors.white,
@@ -631,14 +702,16 @@ class _AdminPageState extends State<AdminPage>
                 border: Border.all(color: const Color(0xFFE7EBF2))),
             child: TabBar(
               isScrollable: true,
+              tabAlignment: TabAlignment.start,
               tabs: [
                 const Tab(text: 'Analytics'),
                 const Tab(text: 'Desain'),
                 const Tab(text: 'Cetak'),
-                const Tab(text: 'Boutique'),
+                const Tab(text: 'Konveksi'),
                 const Tab(text: 'Fashion'),
                 const Tab(text: 'Surat'),
                 const Tab(text: 'Jasa'),
+                const Tab(text: 'Order & Transaksi'),
                 if (isAdmin) const Tab(text: 'Users'),
               ],
             ),
@@ -663,7 +736,7 @@ class _AdminPageState extends State<AdminPage>
             ],
           ),
           SizedBox(
-            height: 360,
+            height: 420, // Increased height for Orders tab
             child: TabBarView(children: [
               AnalyticsDashboard(
                 desain: widget.desain,
@@ -737,6 +810,16 @@ class _AdminPageState extends State<AdminPage>
                   onDelete: widget.onDelete,
                   onPrintKuasa: widget.onPrintKuasa,
                   query: query),
+              OrdersManagement(
+                orders: widget.orders,
+                username: widget.username,
+                role: widget.role,
+                canManageOrders: canManageOrders,
+                onUpdateOrder: widget.onUpdateOrder,
+                onAddOrder: widget.onAddOrder,
+                onDeleteOrder: widget.onDeleteOrder,
+                onPrintKwitansi: widget.onPrintKwitansi,
+              ),
               if (isAdmin)
                 UsersList(
                   username: widget.username,
@@ -1717,5 +1800,858 @@ class _EditDataSheetState extends State<EditDataSheet> {
       if (choice.toUpperCase() == normalized) return choice;
     }
     return fallback;
+  }
+}
+
+/// =====================================================================
+/// TATA KELOLA ORDER & TRANSAKSI
+/// =====================================================================
+class OrdersManagement extends StatefulWidget {
+  const OrdersManagement({
+    super.key,
+    required this.orders,
+    required this.username,
+    required this.role,
+    required this.canManageOrders,
+    required this.onUpdateOrder,
+    required this.onAddOrder,
+    required this.onDeleteOrder,
+    required this.onPrintKwitansi,
+  });
+
+  final List<dynamic> orders;
+  final String username;
+  final String role;
+  final bool canManageOrders;
+  final Future<bool> Function(String sheetName, int rowIndex, Map<String, String> values) onUpdateOrder;
+  final Future<bool> Function(String sheetName, Map<String, String> values) onAddOrder;
+  final Future<bool> Function(String sheetName, int rowIndex) onDeleteOrder;
+  final void Function(dynamic item) onPrintKwitansi;
+
+  @override
+  State<OrdersManagement> createState() => _OrdersManagementState();
+}
+
+class _OrdersManagementState extends State<OrdersManagement> {
+  String _searchQuery = '';
+  String _statusFilter = 'SEMUA';
+  String _divisiFilter = 'SEMUA DIVISI';
+
+  static const _statusOptions = ['SEMUA', 'BARU', 'DIPROSES', 'SELESAI', 'DIBATALKAN'];
+  static const _divisiOptions = [
+    'SEMUA DIVISI',
+    'IT & Web',
+    'Percetakan',
+    'Konveksi',
+    'Fashion Ready',
+    'Biro Jasa',
+    'Surat',
+  ];
+
+  List<dynamic> get _filteredOrders {
+    return widget.orders.where((order) {
+      // Search filter
+      if (_searchQuery.trim().isNotEmpty) {
+        final q = _searchQuery.trim().toLowerCase();
+        final searchable = [
+          appValue(order, 'order_id'),
+          appValue(order, 'nama_pemesan'),
+          appValue(order, 'produk_jasa'),
+          appValue(order, 'detail_item'),
+          appValue(order, 'no_wa_pemesan'),
+        ].join(' ').toLowerCase();
+        if (!searchable.contains(q)) return false;
+      }
+
+      // Status filter
+      if (_statusFilter != 'SEMUA') {
+        final status = appValue(order, 'status_order', fallback: 'BARU').toUpperCase();
+        if (status != _statusFilter) return false;
+      }
+
+      // Divisi filter
+      if (_divisiFilter != 'SEMUA DIVISI') {
+        final divisi = appValue(order, 'divisi', fallback: '').toUpperCase();
+        final filterUpper = _divisiFilter.toUpperCase();
+        // Map display names to sheet values
+        final divisiMap = {
+          'IT & WEB': 'IT',
+          'PERCETAKAN': 'PERCETAKAN',
+          'KONVEKSI': 'BOUTIQUE',
+          'FASHION READY': 'FASHION',
+          'BIRO JASA': 'BIRO JASA',
+          'SURAT': 'SURAT',
+        };
+        final expected = divisiMap[filterUpper] ?? filterUpper;
+        if (!divisi.toUpperCase().contains(expected)) return false;
+      }
+
+      return true;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = _filteredOrders;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Filter Bar
+        Card(
+          elevation: 0,
+          color: const Color(0xFFF8FAFC),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFE2E8F0)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Search field
+                TextField(
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: 'Cari Order ID, nama pemesan, detail item...',
+                    hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20, color: Color(0xFF64748B)),
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () => setState(() => _searchQuery = ''),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Color(0xFF1769FF), width: 2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // Filter chips row
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildFilterDropdown(
+                        label: 'Status',
+                        value: _statusFilter,
+                        options: _statusOptions,
+                        onChanged: (v) => setState(() => _statusFilter = v!),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildFilterDropdown(
+                        label: 'Divisi',
+                        value: _divisiFilter,
+                        options: _divisiOptions,
+                        onChanged: (v) => setState(() => _divisiFilter = v!),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Stats summary (scroll horizontal agar tidak overflow di layar sempit)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              _buildStatChip('Total', filtered.length.toString(), const Color(0xFF1769FF)),
+              const SizedBox(width: 8),
+              _buildStatChip('Baru', filtered.where((o) => appValue(o, 'status_order', fallback: 'BARU').toUpperCase() == 'BARU').length.toString(), const Color(0xFF1769FF)),
+              const SizedBox(width: 8),
+              _buildStatChip('Diproses', filtered.where((o) => appValue(o, 'status_order', fallback: 'BARU').toUpperCase() == 'DIPROSES').length.toString(), const Color(0xFFF59E0B)),
+              const SizedBox(width: 8),
+              _buildStatChip('Selesai', filtered.where((o) => appValue(o, 'status_order', fallback: 'BARU').toUpperCase() == 'SELESAI').length.toString(), const Color(0xFF0C9B77)),
+              const SizedBox(width: 8),
+              _buildStatChip('Dibatalkan', filtered.where((o) => appValue(o, 'status_order', fallback: 'BARU').toUpperCase() == 'DIBATALKAN').length.toString(), const Color(0xFFE5484D)),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Orders List
+        Expanded(
+          child: filtered.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.receipt_long_outlined, size: 48, color: Color(0xFF94A3B8)),
+                      const SizedBox(height: 12),
+                      Text(
+                        _searchQuery.isEmpty && _statusFilter == 'SEMUA' && _divisiFilter == 'SEMUA DIVISI'
+                            ? 'Belum ada data order.'
+                            : 'Tidak ada order yang cocok dengan filter.',
+                        style: GoogleFonts.plusJakartaSans(fontSize: 13, color: const Color(0xFF94A3B8)),
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.separated(
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final order = filtered[index];
+                    return _OrderCard(
+                      order: order,
+                      canManageOrders: widget.canManageOrders,
+                      onUpdateStatus: (newStatus) => _updateOrderStatus(order, newStatus),
+                      onEdit: () => _showEditOrderDialog(order),
+                      onDelete: () => _confirmDeleteOrder(order),
+                      onWhatsApp: () => _openWhatsApp(order),
+                      onPrintKwitansi: () => widget.onPrintKwitansi(order),
+                    );
+                  },
+                ),
+        ),
+
+        // Add Order Button (Admin/Staff only)
+        if (widget.canManageOrders) ...[
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF1769FF),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => _showAddOrderDialog(),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: Text(
+                'Tambah Order Manual',
+                style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildFilterDropdown({
+    required String label,
+    required String value,
+    required List<String> options,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF64748B)),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF1769FF), width: 2),
+        ),
+      ),
+      style: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF172033), fontWeight: FontWeight.w600),
+      items: options.map((opt) => DropdownMenuItem(value: opt, child: Text(opt))).toList(),
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _buildStatChip(String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w800, color: color)),
+          Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _updateOrderStatus(dynamic order, String newStatus) async {
+    final rowIndex = int.tryParse(appValue(order, 'row_index')) ?? 0;
+    if (rowIndex < 2) return;
+
+    final success = await widget.onUpdateOrder('Orders', rowIndex, {'status_order': newStatus});
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? 'Status diperbarui ke $newStatus' : 'Gagal memperbarui status'),
+          backgroundColor: success ? const Color(0xFF0C9B77) : const Color(0xFFE5484D),
+        ),
+      );
+      if (success) {
+        // Trigger refresh by navigating to parent - the parent will refetch
+        // For now, just show success message
+      }
+    }
+  }
+
+  Future<void> _showEditOrderDialog(dynamic order) async {
+    final rowIndex = int.tryParse(appValue(order, 'row_index')) ?? 0;
+    if (rowIndex < 2) return;
+
+    final controllers = <String, TextEditingController>{
+      'order_id': TextEditingController(text: appValue(order, 'order_id')),
+      'divisi': TextEditingController(text: appValue(order, 'divisi')),
+      'pic_id': TextEditingController(text: appValue(order, 'pic_id')),
+      'nama_pemesan': TextEditingController(text: appValue(order, 'nama_pemesan')),
+      'no_wa_pemesan': TextEditingController(text: appValue(order, 'no_wa_pemesan')),
+      'produk_jasa': TextEditingController(text: appValue(order, 'produk_jasa')),
+      'varian': TextEditingController(text: appValue(order, 'varian')),
+      'qty': TextEditingController(text: appValue(order, 'qty')),
+      'total_estimasi': TextEditingController(text: appValue(order, 'total_estimasi')),
+      'status_order': TextEditingController(text: appValue(order, 'status_order', fallback: 'BARU')),
+      'catatan': TextEditingController(text: appValue(order, 'catatan')),
+    };
+
+    String selectedStatus = appValue(order, 'status_order', fallback: 'BARU').toUpperCase();
+    String selectedDivisi = appValue(order, 'divisi');
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Edit Order', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _dialogField('Order ID', controllers['order_id']!),
+                _dialogDropdown('Divisi', const ['IT', 'Percetakan', 'Boutique', 'Fashion', 'Biro Jasa', 'Surat'], selectedDivisi, (v) => setDialogState(() => selectedDivisi = v!)),
+                _dialogField('PIC ID', controllers['pic_id']!),
+                _dialogField('Nama Pemesan', controllers['nama_pemesan']!),
+                _dialogField('No. WhatsApp', controllers['no_wa_pemesan']!, keyboardType: TextInputType.phone),
+                _dialogField('Produk/Jasa', controllers['produk_jasa']!),
+                _dialogField('Varian', controllers['varian']!),
+                _dialogField('Qty', controllers['qty']!, keyboardType: TextInputType.number),
+                _dialogField('Total Estimasi (Rp)', controllers['total_estimasi']!, keyboardType: TextInputType.number),
+                _dialogDropdown('Status', _statusOptions.where((s) => s != 'SEMUA').toList(), selectedStatus, (v) => setDialogState(() => selectedStatus = v!)),
+                _dialogField('Catatan', controllers['catatan']!),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            FilledButton(
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                Navigator.pop(context);
+                final values = {for (final k in controllers.keys) k: controllers[k]!.text.trim()};
+                values['status_order'] = selectedStatus;
+                values['divisi'] = selectedDivisi;
+                final success = await widget.onUpdateOrder('Orders', rowIndex, values);
+                if (mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(success ? 'Order berhasil diperbarui' : 'Gagal memperbarui order'),
+                      backgroundColor: success ? const Color(0xFF0C9B77) : const Color(0xFFE5484D),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dialogField(String label, TextEditingController controller, {TextInputType keyboardType = TextInputType.text}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF64748B)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    );
+  }
+
+  Widget _dialogDropdown(String label, List<String> options, String value, ValueChanged<String?> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DropdownButtonFormField<String>(
+        initialValue: value,
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFF64748B)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        items: options.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteOrder(dynamic order) async {
+    final orderId = appValue(order, 'order_id', fallback: 'order ini');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Order?'),
+        content: Text('Order "$orderId" akan dihapus permanen dari spreadsheet.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Batal')),
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5484D)),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      final rowIndex = int.tryParse(appValue(order, 'row_index')) ?? 0;
+      if (rowIndex >= 2) {
+        final success = await widget.onDeleteOrder('Orders', rowIndex);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(success ? 'Order dihapus' : 'Gagal menghapus order'),
+              backgroundColor: success ? const Color(0xFF0C9B77) : const Color(0xFFE5484D),
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _openWhatsApp(dynamic order) async {
+    final phone = appNormalisePhone(appValue(order, 'no_wa_pemesan'));
+    final nama = appValue(order, 'nama_pemesan', fallback: 'Bapak/Ibu');
+    final orderId = appValue(order, 'order_id', fallback: '-');
+    final produk = appValue(order, 'produk_jasa', fallback: 'produk/jasa');
+    final total = AppConfig.formatCurrency(appValue(order, 'total_estimasi', fallback: '0'));
+
+    if (phone.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Nomor WhatsApp tidak tersedia'), backgroundColor: Color(0xFFE5484D)),
+        );
+      }
+      return;
+    }
+
+    final message =
+        'Halo $nama,\n\n'
+        'Terima kasih telah memesan di Natala Studio (by Kirana Tanjung).\n\n'
+        '📋 *Detail Order:*\n'
+        '• Order ID: $orderId\n'
+        '• Produk/Jasa: $produk\n'
+        '• Total: $total\n\n'
+        'Mohon info selengkapnya atau konfirmasi pembayaran.\n\n'
+        'Salam,\nTim Natala Studio';
+
+    final uri = AppConfig.getWaUrl(phone, message);
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _showAddOrderDialog() async {
+    final controllers = <String, TextEditingController>{
+      'order_id': TextEditingController(text: 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}'),
+      'divisi': TextEditingController(text: 'IT'),
+      'pic_id': TextEditingController(text: widget.username),
+      'nama_pemesan': TextEditingController(),
+      'no_wa_pemesan': TextEditingController(),
+      'produk_jasa': TextEditingController(),
+      'varian': TextEditingController(),
+      'qty': TextEditingController(text: '1'),
+      'total_estimasi': TextEditingController(text: '0'),
+      'status_order': TextEditingController(text: 'BARU'),
+      'catatan': TextEditingController(),
+    };
+
+    String selectedDivisi = 'IT';
+    String selectedStatus = 'BARU';
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Tambah Order Baru', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _dialogField('Order ID', controllers['order_id']!),
+                _dialogDropdown('Divisi', const ['IT', 'Percetakan', 'Boutique', 'Fashion', 'Biro Jasa', 'Surat'], selectedDivisi, (v) => setDialogState(() => selectedDivisi = v!)),
+                _dialogField('PIC ID', controllers['pic_id']!),
+                _dialogField('Nama Pemesan', controllers['nama_pemesan']!),
+                _dialogField('No. WhatsApp', controllers['no_wa_pemesan']!, keyboardType: TextInputType.phone),
+                _dialogField('Produk/Jasa', controllers['produk_jasa']!),
+                _dialogField('Varian', controllers['varian']!),
+                _dialogField('Qty', controllers['qty']!, keyboardType: TextInputType.number),
+                _dialogField('Total Estimasi (Rp)', controllers['total_estimasi']!, keyboardType: TextInputType.number),
+                _dialogDropdown('Status', _statusOptions.where((s) => s != 'SEMUA').toList(), selectedStatus, (v) => setDialogState(() => selectedStatus = v!)),
+                _dialogField('Catatan', controllers['catatan']!),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            FilledButton(
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                Navigator.pop(context);
+                final values = {for (final k in controllers.keys) k: controllers[k]!.text.trim()};
+                values['status_order'] = selectedStatus;
+                values['divisi'] = selectedDivisi;
+                final success = await widget.onAddOrder('Orders', values);
+                if (mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(success ? 'Order berhasil ditambahkan' : 'Gagal menambah order'),
+                      backgroundColor: success ? const Color(0xFF0C9B77) : const Color(0xFFE5484D),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// =====================================================================
+/// ORDER CARD WIDGET
+/// =====================================================================
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({
+    required this.order,
+    required this.canManageOrders,
+    required this.onUpdateStatus,
+    required this.onEdit,
+    required this.onDelete,
+    required this.onWhatsApp,
+    required this.onPrintKwitansi,
+  });
+
+  final dynamic order;
+  final bool canManageOrders;
+  final void Function(String) onUpdateStatus;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final VoidCallback onWhatsApp;
+  final VoidCallback onPrintKwitansi;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = appValue(order, 'status_order', fallback: 'BARU').toUpperCase();
+    final statusColor = _getStatusColor(status);
+    final divisiRaw = appValue(order, 'divisi', fallback: '').toUpperCase();
+    const divisiLabels = {
+      'IT': 'IT & Web',
+      'PERCETAKAN': 'Percetakan',
+      'BOUTIQUE': 'Konveksi',
+      'FASHION': 'Fashion Ready',
+      'BIRO JASA': 'Biro Jasa',
+      'BIRO_JASA': 'Biro Jasa',
+      'SURAT': 'Surat',
+    };
+    final divisi = divisiLabels[divisiRaw] ?? appValue(order, 'divisi', fallback: '-');
+    final total = AppConfig.formatCurrency(appValue(order, 'total_estimasi', fallback: '0'));
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE7EBF2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: Order ID, Divisi, Status
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      appValue(order, 'order_id', fallback: '-'),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w800, color: const Color(0xFF172033)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      divisi,
+                      style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: const Color(0xFF64748B)),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  status,
+                  style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: statusColor),
+                ),
+              ),
+            ],
+          ),
+
+          // Status stepper: BARU → DIPROSES → SELESAI (DIBATALKAN = badge saja)
+          if (status != 'DIBATALKAN') ...[
+            const SizedBox(height: 10),
+            _OrderStatusStepper(status: status),
+          ],
+
+          const SizedBox(height: 12),
+
+          // Info rows
+          _InfoRow(label: 'Tanggal', value: appFormatDate(appValue(order, 'timestamp', fallback: ''))),
+          _InfoRow(label: 'Pemesan', value: appValue(order, 'nama_pemesan', fallback: '-')),
+          _InfoRow(label: 'WhatsApp', value: appValue(order, 'no_wa_pemesan', fallback: '-')),
+          _InfoRow(label: 'PIC', value: appValue(order, 'pic_id', fallback: '-')),
+          _InfoRow(label: 'Produk/Jasa', value: appValue(order, 'produk_jasa', fallback: '-')),
+          if (appValue(order, 'varian', fallback: '').isNotEmpty)
+            _InfoRow(label: 'Varian', value: appValue(order, 'varian')),
+          _InfoRow(label: 'Qty', value: appValue(order, 'qty', fallback: '1')),
+          _InfoRow(label: 'Total', value: total, valueStyle: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF0C9B77))),
+          if (appValue(order, 'catatan', fallback: '').isNotEmpty)
+            _InfoRow(label: 'Catatan', value: appValue(order, 'catatan')),
+
+          const SizedBox(height: 12),
+
+          // Action buttons
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              // Status dropdown for quick update
+              if (canManageOrders)
+                _buildStatusDropdown(status, onUpdateStatus),
+              // WhatsApp
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF16A34A),
+                  side: const BorderSide(color: Color(0xFF16A34A)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                onPressed: onWhatsApp,
+                icon: const Icon(Icons.chat_outlined, size: 16),
+                label: Text('WA', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700)),
+              ),
+              // Kwitansi/PDF
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF6556D9),
+                  side: const BorderSide(color: Color(0xFF6556D9)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                onPressed: onPrintKwitansi,
+                icon: const Icon(Icons.receipt_outlined, size: 16),
+                label: Text('Kwitansi', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700)),
+              ),
+              // Edit
+              if (canManageOrders)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF1769FF),
+                    side: const BorderSide(color: Color(0xFF1769FF)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: Text('Edit', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              // Delete
+              if (canManageOrders)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE5484D),
+                    side: const BorderSide(color: Color(0xFFE5484D)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  ),
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline, size: 16),
+                  label: Text('Hapus', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusDropdown(String currentStatus, void Function(String) onUpdate) {
+    final options = ['BARU', 'DIPROSES', 'SELESAI', 'DIBATALKAN'];
+    return PopupMenuButton<String>(
+      initialValue: currentStatus,
+      onSelected: onUpdate,
+      itemBuilder: (context) => options.map((s) => PopupMenuItem(value: s, child: Text(s))).toList(),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Status', style: GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF64748B))),
+            const SizedBox(width: 6),
+            const Icon(Icons.arrow_drop_down_rounded, size: 18, color: Color(0xFF64748B)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'SELESAI':
+        return const Color(0xFF0C9B77);
+      case 'DIPROSES':
+        return const Color(0xFFF59E0B);
+      case 'DIBATALKAN':
+        return const Color(0xFFE5484D);
+      default:
+        return const Color(0xFF1769FF);
+    }
+  }
+}
+
+/// Stepper kompak 3 tahap status order: BARU → DIPROSES → SELESAI.
+class _OrderStatusStepper extends StatelessWidget {
+  const _OrderStatusStepper({required this.status});
+  final String status;
+
+  static const _steps = ['BARU', 'DIPROSES', 'SELESAI'];
+
+  @override
+  Widget build(BuildContext context) {
+    final current = _steps.indexOf(status);
+    final activeIndex = current < 0 ? 0 : current;
+
+    return Row(
+      children: [
+        for (var i = 0; i < _steps.length; i++) ...[
+          if (i > 0)
+            Expanded(
+              child: Container(
+                height: 2,
+                color: i <= activeIndex
+                    ? const Color(0xFF1769FF)
+                    : const Color(0xFFE2E8F0),
+              ),
+            ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i <= activeIndex
+                      ? const Color(0xFF1769FF)
+                      : Colors.white,
+                  border: Border.all(
+                    color: i <= activeIndex
+                        ? const Color(0xFF1769FF)
+                        : const Color(0xFFCBD5E1),
+                    width: 2,
+                  ),
+                ),
+                child: i < activeIndex
+                    ? const Icon(Icons.check, size: 11, color: Colors.white)
+                    : null,
+              ),
+              const SizedBox(height: 2),
+              Text(_steps[i],
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w700,
+                      color: i <= activeIndex
+                          ? const Color(0xFF1769FF)
+                          : const Color(0xFF94A3B8))),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Simple info row
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value, this.valueStyle});
+  final String label;
+  final String value;
+  final TextStyle? valueStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 90,
+            child: Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 10, color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: valueStyle ?? GoogleFonts.plusJakartaSans(fontSize: 11, color: const Color(0xFF172033), fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
