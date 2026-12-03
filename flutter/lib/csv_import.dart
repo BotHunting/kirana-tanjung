@@ -97,16 +97,14 @@ class _CSVImportDialogState extends State<CSVImportDialog> {
   bool _importing = false;
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['csv'],
-      allowMultiple: false,
     );
 
-    if (result == null || result.files.isEmpty) return;
+    if (files.isEmpty) return;
 
-    final file = result.files.first;
-    if (file.bytes == null) return;
+    final file = files.first;
 
     setState(() {
       _fileName = file.name;
@@ -116,7 +114,7 @@ class _CSVImportDialogState extends State<CSVImportDialog> {
     });
 
     try {
-      final csvContent = String.fromCharCodes(file.bytes!);
+      final csvContent = String.fromCharCodes(await file.readAsBytes());
       final validation = CSVImportService.validateCSV(widget.category, csvContent);
 
       if (!mounted) return;
