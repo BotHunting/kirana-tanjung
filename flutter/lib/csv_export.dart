@@ -124,7 +124,7 @@ class CSVExportService {
   }
 
   static String _generateCSV(List<List<String>> rows) {
-    return const ListToCsvConverter().convert(rows);
+    return Csv().encode(rows);
   }
 
   static Future<File> saveCSVToFile(String csvContent, String filename) async {
