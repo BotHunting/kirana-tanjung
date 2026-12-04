@@ -1,7 +1,7 @@
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AppConfig {
-  static String appVersion = '1.1.3';
+  static String appVersion = '1.2.1';
 
   static const String updateApiUrl =
       'https://api.github.com/repos/BotHunting/kirana-tanjung/releases/latest';

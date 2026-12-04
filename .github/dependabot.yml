@@ -1,10 +1,8 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
+# Dependabot version updates
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
 updates:
+  # Dependencies root (Capacitor CLI & runtime — sumber alert node-tar)
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -14,3 +12,20 @@ updates:
       - "dependencies"
       - "security"
 
+  # Dependencies script/ (@types/google-apps-script untuk type-checking)
+  - package-ecosystem: "npm"
+    directory: "/script"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+
+  # Update actions/* di workflow GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "ci"

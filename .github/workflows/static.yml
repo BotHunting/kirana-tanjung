@@ -36,8 +36,15 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Hanya aset statis situs — exclude node_modules, .git,
+          # script/, flutter/, docs/, .devin/, dll agar artifact kecil
+          # dan deploy Pages tidak gagal karena ukuran.
+          path: |
+            index.html
+            robots.txt
+            sitemap.xml
+            gas-endpoint.txt
+            www/
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
