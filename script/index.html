@@ -96,6 +96,101 @@
     .dark .vp-custom, .dark .vp-reset { background-color: #1e293b !important; color: #cbd5e1 !important; border-color: #334155 !important; }
 
     .hidden-view { display: none; }
+
+    /* ===== Admin Sidebar ===== */
+    .admin-sidebar { transform: translateX(-100%); }
+    .admin-sidebar.sidebar-open { transform: translateX(0) !important; }
+    @media (min-width: 1024px) {
+      .admin-sidebar { transform: translateX(0) !important; }
+    }
+    .admin-nav-item.admin-nav-active {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: inset 3px 0 0 #2563eb;
+    }
+    .dark .admin-nav-item.admin-nav-active {
+      background-color: rgba(30, 58, 138, 0.35);
+      color: #93c5fd;
+      box-shadow: inset 3px 0 0 #3b82f6;
+    }
+    #adminSidebarBackdrop { display: none; }
+    #adminSidebarBackdrop.open { display: block; }
+    @media (min-width: 1024px) { #adminSidebarBackdrop { display: none !important; } }
+
+    /* ===== Database Explorer: tabel muat tanpa scroll horizontal ===== */
+    #panelExplorer .log-content { overflow-x: hidden; }
+    #panelExplorer .log-content table {
+      table-layout: fixed;
+      width: 100%;
+      max-width: 100%;
+    }
+    #panelExplorer .log-content th,
+    #panelExplorer .log-content td {
+      min-width: 0 !important;
+      max-width: none !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      vertical-align: top;
+    }
+    /* Tombol aksi (hanya berisi button/a, tanpa div anak) boleh turun baris */
+    #panelExplorer td > div.flex:has(> button):not(:has(> div)) {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    /* Bar tab divisi di dalam panel explorer disembunyikan — navigasi cukup via sidebar admin.
+       Display anak tetap 'block' sehingga sinkronisasi permission sidebar tidak terganggu. */
+    #explorerTabBar { display: none; }
+
+    /* Panel Order & Transaksi: ikut muat tanpa scroll horizontal */
+    #panelOrders #ordersTable {
+      table-layout: fixed;
+      width: 100%;
+      max-width: 100%;
+    }
+    #panelOrders #ordersTable th,
+    #panelOrders #ordersTable td {
+      min-width: 0 !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      vertical-align: top;
+    }
+    #panelOrders #ordersTable td .flex { flex-wrap: wrap; row-gap: 4px; }
+
+    /* Area konten menyempit (sidebar aktif / layar sedang): ringkas kolom sekunder */
+    @media (max-width: 1279px) {
+      #panelExplorer .log-content table { table-layout: auto; }
+      table:has(#tbodyDesain) col:nth-child(4),
+      table:has(#tbodyDesain) :is(th, td):nth-child(4),
+      table:has(#tbodyBoutique) col:nth-child(3),
+      table:has(#tbodyBoutique) :is(th, td):nth-child(3),
+      table:has(#tbodyJasa) col:nth-child(5),
+      table:has(#tbodyJasa) :is(th, td):nth-child(5),
+      table:has(#tbodySurat) col:nth-child(4),
+      table:has(#tbodySurat) :is(th, td):nth-child(4),
+      table:has(#tbodyUsers) col:nth-child(4),
+      table:has(#tbodyUsers) :is(th, td):nth-child(4) { display: none; }
+    }
+    @media (max-width: 640px) {
+      table:has(#tbodyPrint) col:nth-child(3),
+      table:has(#tbodyPrint) :is(th, td):nth-child(3),
+      table:has(#tbodyBoutique) col:nth-child(5),
+      table:has(#tbodyBoutique) :is(th, td):nth-child(5),
+      table:has(#tbodyJasa) col:nth-child(3),
+      table:has(#tbodyJasa) :is(th, td):nth-child(3),
+      table:has(#tbodyJasa) col:nth-child(4),
+      table:has(#tbodyJasa) :is(th, td):nth-child(4),
+      table:has(#tbodyJasa) col:nth-child(9),
+      table:has(#tbodyJasa) :is(th, td):nth-child(9),
+      table:has(#tbodyJasa) col:nth-child(10),
+      table:has(#tbodyJasa) :is(th, td):nth-child(10),
+      table:has(#tbodyUsers) col:nth-child(3),
+      table:has(#tbodyUsers) :is(th, td):nth-child(3) { display: none; }
+      #panelExplorer .log-content th,
+      #panelExplorer .log-content td { padding-left: 8px; padding-right: 8px; }
+    }
     .gradient-text { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .mesh-bg { 
       background-color: #f8fafc;
@@ -391,16 +486,24 @@
 
   <div id="dashboardView" class="hidden-view view-transition pt-32 px-6 dark:text-slate-100">
     <div class="max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
-        <h2 class="text-3xl font-800 tracking-tighter uppercase">MANAJEMEN <span class="text-blue-600">DATABASE</span></h2>
+      <div class="flex items-center justify-between mb-10 gap-4">
+        <div class="flex items-center gap-3">
+          <button id="btnAdminSidebar" type="button" onclick="toggleAdminSidebar()" aria-expanded="false" aria-controls="adminSidebar" aria-label="Buka menu administrasi" class="lg:hidden w-11 h-11 shrink-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h2 class="text-3xl font-800 tracking-tighter uppercase">MANAJEMEN <span class="text-blue-600">DATABASE</span></h2>
+        </div>
         <div id="welcomeName" class="text-sm font-bold text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-900 px-6 py-3 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center">
           <i class="fas fa-user-circle mr-2 text-blue-600 text-lg"></i>
           <span></span>
         </div>
       </div>
 
+      <div class="flex flex-col lg:flex-row-reverse gap-8 items-start">
+      <div class="flex-1 min-w-0">
+
       <!-- Analytics Dashboard -->
-      <div class="mb-16">
+      <div id="panelAnalytics" class="mb-16">
         <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
           <h3 class="text-2xl font-800 tracking-tighter uppercase text-slate-800 dark:text-white">
             <i class="fas fa-chart-line text-blue-600 mr-3"></i>Analytics Dashboard
@@ -494,15 +597,17 @@
         </div>
       </div>
 
-      <div class="mb-16">
+      <div id="panelForms" class="mb-16">
         <?!= include('dashboard'); ?>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-850 overflow-hidden mb-20">
+      <div id="panelExplorer" class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-850 overflow-hidden mb-20">
         <div class="p-8 border-b dark:border-slate-850 bg-white dark:bg-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
-          <h3 class="font-800 text-slate-800 uppercase text-sm tracking-widest">Database Explorer</h3>
+          <h3 class="font-800 text-slate-800 uppercase text-sm tracking-widest">
+            Database Explorer <span id="explorerActiveLabel" class="ml-2 text-blue-600"></span>
+          </h3>
           <div class="flex items-center gap-4">
-            <div class="flex flex-wrap items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-400">
+            <div id="explorerTabBar" class="flex flex-wrap items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl text-[10px] font-800 uppercase tracking-widest text-slate-500 dark:text-slate-400">
               <button onclick="switchLogTab('logDesain', this)" class="log-tab-btn active-log-tab px-6 py-2 rounded-xl transition-all">IT &amp; WEB</button>
               <button onclick="switchLogTab('logPrint', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Percetakan</button>
               <button onclick="switchLogTab('logBoutique', this)" class="log-tab-btn px-6 py-2 rounded-xl transition-all">Konveksi</button>
@@ -531,6 +636,7 @@
         
         <div id="logDesain" class="log-content overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:20%"><col style="width:11%"><col style="width:13%"><col style="width:24%"><col style="width:10%"><col style="width:10%"><col style="width:12%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4 min-w-[240px]">Project &amp; Gambar</th><th class="px-6 py-4 whitespace-nowrap">Tag &amp; Tipe</th><th class="px-6 py-4 whitespace-nowrap">Harga &amp; Varian</th><th class="px-6 py-4 max-w-xs">Deskripsi</th><th class="px-6 py-4 whitespace-nowrap">WhatsApp</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
             </thead>
@@ -540,6 +646,7 @@
 
         <div id="logPrint" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:34%"><col style="width:13%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:20%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr><th class="px-6 py-4 min-w-[260px] max-w-md">Produk</th><th class="px-6 py-4 whitespace-nowrap font-bold">Harga</th><th class="px-6 py-4 whitespace-nowrap text-center">Min. Order</th><th class="px-6 py-4 whitespace-nowrap">Ikon / Gambar</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
             </thead>
@@ -549,6 +656,7 @@
 
         <div id="logBoutique" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:16%"><col style="width:10%"><col style="width:26%"><col style="width:11%"><col style="width:10%"><col style="width:9%"><col style="width:18%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4">Judul</th><th class="px-6 py-4">Kategori</th><th class="px-6 py-4">Deskripsi</th><th class="px-6 py-4">Harga</th><th class="px-6 py-4">Min. Order</th><th class="px-6 py-4">Status</th><th class="px-6 py-4 text-center">Aksi</th></tr>
             </thead>
@@ -558,6 +666,7 @@
 
         <div id="logFashion" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:20%"><col style="width:10%"><col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:16%"><col style="width:24%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4">Judul</th><th class="px-6 py-4">Kategori</th><th class="px-6 py-4">Harga</th><th class="px-6 py-4">Stok</th><th class="px-6 py-4">Status</th><th class="px-6 py-4">Shopee</th><th class="px-6 py-4 text-center">Aksi</th></tr>
             </thead>
@@ -567,6 +676,7 @@
 
         <div id="logJasa" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:13%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:17%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:10%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-4 py-4">Layanan / No. Kendaran</th><th class="px-4 py-4">Nama</th><th class="px-4 py-4">Merek</th><th class="px-4 py-4">Type</th><th class="px-4 py-4">Deskripsi</th><th class="px-4 py-4 whitespace-nowrap">Progres</th><th class="px-4 py-4 whitespace-nowrap">Masa Aktif</th><th class="px-4 py-4">Status</th><th class="px-4 py-4">STNK</th><th class="px-4 py-4">Username</th><th class="px-4 py-4 text-center">Aksi</th></tr>
             </thead>
@@ -576,6 +686,7 @@
 
         <div id="logSurat" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:22%"><col style="width:13%"><col style="width:15%"><col style="width:28%"><col style="width:9%"><col style="width:13%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4 min-w-[240px]">Layanan &amp; Gambar</th><th class="px-6 py-4 whitespace-nowrap">Kategori &amp; Tipe</th><th class="px-6 py-4 whitespace-nowrap">Harga &amp; Estimasi</th><th class="px-6 py-4 max-w-xs">Deskripsi</th><th class="px-6 py-4 whitespace-nowrap">Status</th><th class="px-6 py-4 whitespace-nowrap text-right">Aksi</th></tr>
             </thead>
@@ -585,6 +696,7 @@
 
         <div id="logUsers" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
+            <colgroup><col style="width:15%"><col style="width:15%"><col style="width:12%"><col style="width:30%"><col style="width:10%"><col style="width:18%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr><th class="px-6 py-4">Username</th><th class="px-6 py-4">Nama</th><th class="px-6 py-4">NIK</th><th class="px-6 py-4">Alamat</th><th class="px-6 py-4">Role</th><th class="px-6 py-4 text-center">Aksi</th></tr>
             </thead>
@@ -615,7 +727,7 @@
       </div>
 
       <!-- Tata Kelola Order & Transaksi -->
-      <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-850 overflow-hidden mb-20">
+      <div id="panelOrders" class="bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-850 overflow-hidden mb-20">
         <div class="p-8 border-b dark:border-slate-850 bg-white dark:bg-slate-900 flex flex-col md:flex-row justify-between items-center gap-4">
           <h3 class="font-800 text-slate-800 uppercase text-sm tracking-widest">
             <i class="fas fa-clipboard-list text-blue-600 mr-2"></i>Tata Kelola Order &amp; Transaksi
@@ -661,6 +773,95 @@
           </table>
         </div>
         <div id="ordersEmpty" class="hidden p-10 text-center text-slate-400 text-xs font-bold uppercase tracking-widest">Belum ada order masuk.</div>
+      </div>
+      </div>
+
+      <!-- ===== Admin Sidebar ===== -->
+      <aside id="adminSidebar" class="admin-sidebar fixed lg:sticky lg:top-24 top-0 left-0 z-40 h-dvh lg:h-auto lg:max-h-[calc(100dvh-7rem)] w-72 shrink-0 flex flex-col pt-24 lg:pt-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 lg:rounded-[2rem] shadow-2xl lg:shadow-lg overflow-hidden" role="dialog" aria-modal="false" aria-label="Menu administrasi">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <div>
+            <p class="text-[9px] font-black uppercase tracking-[0.25em] text-blue-600">Natala Studio</p>
+            <p class="text-sm font-800 uppercase tracking-tight text-slate-800 dark:text-white">Panel Admin</p>
+          </div>
+          <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup menu" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1" aria-label="Navigasi dashboard">
+          <p class="px-4 pt-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Menu Utama</p>
+          <button type="button" class="admin-nav-item admin-nav-active w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="analytics" onclick="adminNavClick(this)">
+            <i class="fas fa-chart-line w-4 text-center text-blue-600"></i> Analytics &amp; Ringkasan
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="orders" onclick="adminNavClick(this)">
+            <i class="fas fa-clipboard-list w-4 text-center text-indigo-600"></i> Order &amp; Transaksi
+          </button>
+
+          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Tambah Data</p>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formDesain" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-laptop-code w-4 text-center text-slate-500"></i> IT &amp; Web
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formPrint" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-print w-4 text-center text-slate-500"></i> Percetakan
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formBoutique" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-cut w-4 text-center text-slate-500"></i> Konveksi
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formFashion" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-tshirt w-4 text-center text-slate-500"></i> Fashion
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formJasa" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-car w-4 text-center text-slate-500"></i> Biro Jasa (Berkas)
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formSurat" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+            <i class="fas fa-file-signature w-4 text-center text-slate-500"></i> Surat (Layanan)
+          </button>
+
+          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Database Explorer</p>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logDesain" onclick="adminNavClick(this)">
+            <i class="fas fa-laptop-code w-4 text-center text-blue-600"></i> IT &amp; Web
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logPrint" onclick="adminNavClick(this)">
+            <i class="fas fa-print w-4 text-center text-blue-600"></i> Percetakan
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logBoutique" onclick="adminNavClick(this)">
+            <i class="fas fa-cut w-4 text-center text-blue-600"></i> Konveksi
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logFashion" onclick="adminNavClick(this)">
+            <i class="fas fa-tshirt w-4 text-center text-blue-600"></i> Fashion
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logJasa" onclick="adminNavClick(this)">
+            <i class="fas fa-car w-4 text-center text-blue-600"></i> Biro Jasa
+          </button>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logSurat" onclick="adminNavClick(this)">
+            <i class="fas fa-file-signature w-4 text-center text-blue-600"></i> Surat (Layanan)
+          </button>
+          <button type="button" id="sideNavUsers" class="admin-nav-item hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logUsers" onclick="adminNavClick(this)">
+            <i class="fas fa-users w-4 text-center text-blue-600"></i> Users
+          </button>
+          <button type="button" id="sideNavConfig" class="admin-nav-item hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logConfig" onclick="adminNavClick(this)">
+            <i class="fas fa-cog w-4 text-center text-blue-600"></i> Pengaturan Web
+          </button>
+
+          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Aksi Cepat</p>
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="exportCurrentTable()" onclick="closeAdminSidebar(); exportCurrentTable()">
+            <i class="fas fa-download w-4 text-center text-emerald-600"></i> Export CSV
+          </button>
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openImportModal()" onclick="closeAdminSidebar(); openImportModal()">
+            <i class="fas fa-upload w-4 text-center text-blue-600"></i> Import CSV
+          </button>
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openBroadcastModal()" onclick="closeAdminSidebar(); openBroadcastModal()">
+            <i class="fab fa-whatsapp w-4 text-center text-green-600"></i> Broadcast WA
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          <button type="button" onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest text-red-600 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 transition">
+            <i class="fas fa-sign-out-alt"></i> Keluar
+          </button>
+        </div>
+      </aside>
+      <div id="adminSidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50" onclick="closeAdminSidebar()"></div>
       </div>
     </div>
   </div>
@@ -1144,7 +1345,7 @@
       const permissions = ROLE_PERMISSIONS[role];
 
       // Hide/show Analytics Dashboard
-      const analyticsSection = document.querySelector('.max-w-7xl.mx-auto > div:nth-child(2)'); // Analytics section
+      const analyticsSection = document.getElementById('panelAnalytics');
       if (analyticsSection) {
         analyticsSection.style.display = permissions.canViewAnalytics ? 'block' : 'none';
       }
@@ -1241,7 +1442,124 @@
         roleBadge.textContent = role;
         welcomeDiv.appendChild(roleBadge);
       }
+
+      // Sinkronkan sidebar admin dengan permission & pilih panel default
+      syncAdminNavVisibility();
+      initAdminSidebarDefault(role);
     }
+
+    // ===== Admin Sidebar (panel samping) =====
+    var ADMIN_PANELS = ['analytics', 'forms', 'explorer', 'orders'];
+
+    function showAdminPanel(name) {
+      ADMIN_PANELS.forEach(function (p) {
+        var el = document.getElementById('panel' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (el) el.classList.toggle('hidden', p !== name);
+      });
+    }
+
+    function adminNavClick(el) {
+      var panel = el.getAttribute('data-panel');
+      if (!panel) return;
+      document.querySelectorAll('#adminSidebar .admin-nav-item').forEach(function (b) {
+        b.classList.remove('admin-nav-active');
+      });
+      el.classList.add('admin-nav-active');
+      showAdminPanel(panel);
+
+      var tab = el.getAttribute('data-tab');
+      var tabCls = el.getAttribute('data-tabcls');
+      if (tab && tabCls) {
+        var btn = document.querySelector('.' + tabCls + '[onclick*="' + tab + '"]');
+        if (btn && getComputedStyle(btn).display !== 'none') {
+          if (tabCls === 'tab-btn') switchTab(tab, btn);
+          else switchLogTab(tab, btn);
+        }
+      } else {
+        var log = el.getAttribute('data-log');
+        if (log && panel === 'explorer') {
+          var lbtn = document.querySelector('.log-tab-btn[onclick*="' + log + '"]');
+          if (lbtn && getComputedStyle(lbtn).display !== 'none') switchLogTab(log, lbtn);
+        }
+      }
+      closeAdminSidebar();
+    }
+
+    function toggleAdminSidebar() {
+      var sb = document.getElementById('adminSidebar');
+      if (!sb) return;
+      var open = sb.classList.toggle('sidebar-open');
+      var bd = document.getElementById('adminSidebarBackdrop');
+      if (bd) bd.classList.toggle('open', open);
+      var btn = document.getElementById('btnAdminSidebar');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      sb.setAttribute('aria-modal', open ? 'true' : 'false');
+    }
+
+    function closeAdminSidebar() {
+      var sb = document.getElementById('adminSidebar');
+      if (sb && sb.classList.contains('sidebar-open')) toggleAdminSidebar();
+    }
+
+    // Samakan highlight menu sidebar saat tab diganti dari tombol di dalam panel
+    function syncAdminNavActive(panel, tabId) {
+      var item = null;
+      if (panel === 'explorer' && tabId) {
+        item = document.querySelector('#adminSidebar .admin-nav-item[data-log="' + tabId + '"]');
+      } else if (panel === 'forms' && tabId) {
+        item = document.querySelector('#adminSidebar .admin-nav-item[data-tab="' + tabId + '"]');
+      } else if (panel === 'analytics' || panel === 'orders') {
+        item = document.querySelector('#adminSidebar .admin-nav-item[data-panel="' + panel + '"]');
+      }
+      if (!item) return;
+      document.querySelectorAll('#adminSidebar .admin-nav-item').forEach(function (b) {
+        b.classList.remove('admin-nav-active');
+      });
+      item.classList.add('admin-nav-active');
+    }
+
+    // Mirror visibilitas item sidebar mengikuti permission & state tab asli
+    function syncAdminNavVisibility() {
+      var analyticsItem = document.querySelector('#adminSidebar .admin-nav-item[data-panel="analytics"]');
+      var analyticsPanel = document.getElementById('panelAnalytics');
+      if (analyticsItem && analyticsPanel) {
+        analyticsItem.style.display = analyticsPanel.style.display === 'none' ? 'none' : '';
+      }
+      document.querySelectorAll('#adminSidebar .admin-nav-item[data-log]').forEach(function (item) {
+        var log = item.getAttribute('data-log');
+        var tab = document.querySelector('.log-tab-btn[onclick*="' + log + '"]');
+        var visible = !!(tab && getComputedStyle(tab).display !== 'none');
+        item.classList.toggle('hidden', !visible);
+        item.style.display = visible ? '' : 'none';
+      });
+      ['exportCurrentTable()', 'openImportModal()', 'openBroadcastModal()'].forEach(function (fn) {
+        var real = document.querySelector('#panelExplorer button[onclick="' + fn + '"]');
+        var side = document.querySelector('#adminSidebar .admin-nav-item[data-act="' + fn + '"]');
+        if (real && side) {
+          var hiddenReal = real.style.display === 'none' || getComputedStyle(real).display === 'none';
+          side.style.display = hiddenReal ? 'none' : '';
+        }
+      });
+    }
+
+    function initAdminSidebarDefault(role) {
+      var def = (role === 'user') ? 'explorer' : 'analytics';
+      showAdminPanel(def);
+      var lbl = document.getElementById('explorerActiveLabel');
+      if (lbl) {
+        var act = document.querySelector('#explorerTabBar .log-tab-btn.active-log-tab');
+        lbl.textContent = act ? '· ' + (act.textContent || '').trim() : '';
+      }
+      if (def === 'explorer') {
+        syncAdminNavActive('explorer', 'logJasa');
+      } else {
+        syncAdminNavActive('analytics');
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAdminSidebar();
+    });
 
     function hideEditButtons(tbodyId) {
       const tbody = document.getElementById(tbodyId);
@@ -1373,6 +1691,7 @@
 
     function logout(fromMobile = false) {
       if (fromMobile) closeMobileMenu();
+      closeAdminSidebar();
       document.getElementById('userInput').value = "";
       document.getElementById('passInput').value = "";
       document.getElementById('dashboardView').classList.add('hidden-view');
@@ -1399,6 +1718,9 @@
       document.getElementById(id).classList.remove('hidden');
       btn.classList.add('active-log-tab');
 
+      var activeLabel = document.getElementById('explorerActiveLabel');
+      if (activeLabel) activeLabel.textContent = '· ' + (btn.textContent || '').trim();
+
       const searchInput = document.getElementById('searchAdmin');
       if (searchInput) {
         searchInput.value = '';
@@ -1421,6 +1743,10 @@
         var b = document.querySelector('button[onclick="' + pair[0] + '"]');
         if (b) b.style.display = (isConfigTab || !hasPermission(pair[1])) ? 'none' : 'flex';
       });
+
+      // Sinkronkan highlight & visibilitas menu sidebar
+      syncAdminNavActive('explorer', id);
+      syncAdminNavVisibility();
     }
 
     function renderUsersTable() {
