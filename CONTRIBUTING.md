@@ -1,5 +1,15 @@
 # Panduan Berkontribusi
 
+> **PERHATIAN — Repositori Proprietary**
+> Proyek ini berlisensi **proprietary / All Rights Reserved** (lihat [LICENSE](LICENSE)).
+> **Pull request dari luar tidak diterima** tanpa persetujuan tertulis terlebih dahulu
+> dari CV. Kirana Tanjung Pelakar. Dengan mengirimkan kontribusi, Anda menyetujui bahwa
+> kontribusi tersebut dialihkan (assigned) kepada Perusahaan dan tunduk pada lisensi
+> proprietary di atas — kecuali disepakati lain secara tertulis.
+>
+> - Melaporkan **bug** atau menyarankan **fitur** tetap dipersilakan melalui [Issues](https://github.com/BotHunting/kirana-tanjung/issues).
+> - Ingin berkontribusi kode? Hubungi Perusahaan terlebih dahulu untuk perjanjian kontribusi (CLA) atau lisensi kerja sama.
+
 Terima kasih telah tertarik untuk berkontribusi pada proyek Sistem Informasi CV. Kirana Tanjung Pelakar! Setiap kontribusi, sekecil apapun, sangat kami hargai.
 
 ## Daftar Isi
