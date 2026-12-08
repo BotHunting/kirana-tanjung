@@ -700,20 +700,33 @@ class _AdminPageState extends State<AdminPage>
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: const Color(0xFFE7EBF2))),
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              tabs: [
-                const Tab(text: 'Analytics'),
-                const Tab(text: 'Desain'),
-                const Tab(text: 'Cetak'),
-                const Tab(text: 'Konveksi'),
-                const Tab(text: 'Fashion'),
-                const Tab(text: 'Surat'),
-                const Tab(text: 'Jasa'),
-                const Tab(text: 'Order & Transaksi'),
-                if (isAdmin) const Tab(text: 'Users'),
-              ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerHeight: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                labelPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                indicatorPadding:
+                    const EdgeInsets.symmetric(horizontal: 8),
+                labelStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 12, fontWeight: FontWeight.w700),
+                unselectedLabelStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 12, fontWeight: FontWeight.w600),
+                tabs: [
+                  const Tab(text: 'Analytics'),
+                  const Tab(text: 'Desain'),
+                  const Tab(text: 'Cetak'),
+                  const Tab(text: 'Konveksi'),
+                  const Tab(text: 'Fashion'),
+                  const Tab(text: 'Surat'),
+                  const Tab(text: 'Jasa'),
+                  const Tab(text: 'Order'),
+                  if (isAdmin) const Tab(text: 'Users'),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),

@@ -6,7 +6,7 @@ Aplikasi Flutter teroptimasi untuk manajemen data dan layanan Natala Studio (ana
 
 ---
 
-### Versi Aplikasi: `1.1.3`
+### Versi Aplikasi: `1.2.3`
 
 ### Fitur Utama:
 
@@ -29,6 +29,21 @@ Aplikasi Flutter teroptimasi untuk manajemen data dan layanan Natala Studio (ana
     -   Fungsionalitas cetak langsung melalui `printing` package.
 
 ---
+
+### Catatan Perubahan (v1.2.3):
+- **Perapihan UI Tab Dashboard**: `ClipRRect` + `dividerHeight: 0` + padding & label style konsisten pada TabBar admin; label `Order & Transaksi` disingkat menjadi `Order`.
+
+### Catatan Perubahan (v1.2.2):
+- **Update Dependensi Maksimal**: Seluruh paket direct & transitive dinaikkan ke versi terbaru (`flutter pub outdated`: no outdated packages).
+- **Package Baru**: `qr` 4.0.1, `cross_file` 0.4.0, `csv` 8.0.0, `fl_chart` 1.3.2, `cached_network_image` 4.1.1, `flutter_markdown_plus` 1.0.12 (pengganti `flutter_markdown` yang discontinued), `material_ui` 1.12.0, `google_fonts` 9.0.0.
+- **Patch Pub Cache**: Penyesuaian API `QrCode` (qr 4.x) pada `barcode` dan API `XFile` abstract class (cross_file 0.4.0) pada plugin `file_picker` — diperlukan hingga plugin induk resmi mendukung versi baru.
+- **Tidak ada perubahan kode aplikasi** (`flutter/lib/`) — seluruh update kompatibel tanpa breaking change di sisi aplikasi.
+
+### Catatan Perubahan (v1.2.1):
+- **Migrasi Toolchain Android**: Upgrade ke JDK 27, Gradle 9.9.3, AGP 9.3.1, dan Built-in Kotlin AGP 9.
+- **Update Dependensi**: `file_picker` 8.3.7 → 13.4.1 dan `package_info_plus` 8.3.1 → 10.2.2 (kepatuhan compileSdk 36).
+- **Perbaikan Status Katalog**: Normalisasi status stok `Tersedia`/`Habis` yang benar untuk item Konveksi & Boutique.
+- **Migrasi API file_picker**: Penyesuaian `csv_import.dart` ke API `FilePicker.pickFiles()` dan `readAsBytes()`.
 
 ### Catatan Perubahan (v1.1.3):
 - **Masking Data Sensitif (Security)**: Implementasi fungsi `_maskData` untuk menyembunyikan identitas pemilik, nomor uji, dan masa aktif saat pengguna belum login (format: `prefix***suffix` dengan 1 karakter awal & akhir terlihat).
@@ -70,7 +85,7 @@ Aplikasi Flutter teroptimasi untuk manajemen data dan layanan Natala Studio (ana
 -   **Konfigurasi Build Android**:
     -   **SDK Version**: `minSdkVersion 21`, `targetSdkVersion 36`, `compileSdkVersion 36` (Kepatuhan Google Play 2026).
     -   **Toolchain Fix**: Penghapusan *hardcoded* `ndkVersion` untuk fleksibilitas compiler.
-    -   **JDK Compatibility**: Direkomendasikan menggunakan JDK 17 (JetBrains Runtime) untuk menghindari *restricted method warnings* pada Gradle 8.1.
+    -   **JDK Compatibility**: Menggunakan JDK 27 (`C:/Android/jdk-27.0.1.1`) dengan Gradle 9.9.3+.
 -   **Export Produksi**:
     ```bash
     # Membersihkan cache korup

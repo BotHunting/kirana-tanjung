@@ -1,6 +1,6 @@
 <div class="max-w-4xl mx-auto space-y-10 pb-20">
 
-  <div class="flex flex-wrap justify-center p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200 dark:ring-slate-700">
+  <div id="formTabBar" class="flex flex-wrap justify-center p-1.5 bg-slate-100 dark:bg-slate-800 rounded-2xl w-fit mx-auto mb-12 ring-1 ring-slate-200 dark:ring-slate-700">
     <button onclick="switchTab('formDesain', this)"
       class="tab-btn active-tab-admin px-8 py-3 rounded-xl text-[10px] font-800 tracking-widest transition-all">IT &amp;
       WEB</button>
@@ -540,6 +540,10 @@
     animation: fadeIn 0.4s ease;
   }
 
+  /* Bar tab form disembunyikan — navigasi divisi cukup via panel admin samping (sidebar).
+     Tombol .tab-btn tetap ada di DOM sehingga switchTab() dan binding JS tidak terganggu. */
+  #formTabBar { display: none; }
+
   /* Dark Mode overrides (dashboard.html di-include ke index.html yang pakai class .dark) */
   .dark .admin-form {
     background-color: #0f172a !important;
@@ -603,6 +607,8 @@
 
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab-admin'));
     btn.classList.add('active-tab-admin');
+
+    if (window.syncAdminNavActive) syncAdminNavActive('forms', id);
   }
 
   function resetVariantPickers(form) {

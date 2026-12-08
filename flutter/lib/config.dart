@@ -1,13 +1,13 @@
 import 'package:package_info_plus/package_info_plus.dart';
 
 class AppConfig {
-  static String appVersion = '1.1.3';
+  static String appVersion = '1.2.3';
 
   static const String updateApiUrl =
       'https://api.github.com/repos/BotHunting/kirana-tanjung/releases/latest';
 
   static const String databaseUrl =
-      'https://script.google.com/macros/s/AKfycbxANywSUkSWVh-pTnx_1feshV2jGbfyBk2gBI4TtxgbOF8m5j3hOBgVE0SmTDEsLjAo/exec';
+      'https://script.google.com/macros/s/AKfycbxk0JTiL9v8TTudD2jMaXKBCzgCfbC5-MNWQJpZy-1qBQPMPiaHx66a2jaj2Mi7hxk/exec';
 
   // ============================================================
   // SITE CONFIG (sheet "Pengaturan" -> key/value, fallback aman)

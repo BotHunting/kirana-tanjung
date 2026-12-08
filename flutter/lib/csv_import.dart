@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 class CSVImportService {
   static List<List<dynamic>> parseCSV(String csvContent) {
-    final rows = const CsvToListConverter().convert(csvContent);
+    final rows = Csv().decode(csvContent);
     return rows;
   }
 
