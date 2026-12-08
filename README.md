@@ -677,6 +677,18 @@ Username,Password,Nama,NIK,Alamat,Role
 
 ## 🔄 Version History
 
+### v2.3.5 - Sidebar Admin, Tabel Anti-Sroll & Endpoint Baru
+- **Navigasi sidebar admin** (`script/index.html`): menu dashboard dipindah ke panel samping kiri — Menu Utama (Analytics & Ringkasan, Order & Transaksi), Tambah Data (6 divisi), Database Explorer (8 item), Aksi Cepat (Export/Import/Broadcast WA), Keluar. Desktop: sidebar sticky `lg:sticky`; mobile: drawer overlay + backdrop + tombol Tutup/Escape (`aria-expanded`/`aria-modal` tersinkron). Semua handler existing (`switchTab`, `switchLogTab`, `exportCurrentTable`, dll) tetap dipakai — tidak ada ID/logic yang diubah.
+- **Permission-aware sidebar**: `syncAdminNavVisibility()` me-*mirror* visibilitas tab explorer (Users, Pengaturan Web, per-divisi) dan tombol aksi mengikuti `ROLE_PERMISSIONS` + aturan tab Pengaturan; `syncAdminNavActive()` menyinkronkan highlight saat tab diganti dari dalam panel.
+- **Tab duplikat dihilangkan**: bar pill `#explorerTabBar` (Database Explorer) dan `#formTabBar` (form divisi) disembunyikan via CSS — tombol tetap di DOM jadi tidak ada binding yang putus; header explorer menampilkan indikator `Database Explorer · {tab aktif}`.
+- **Tabel tanpa scroll horizontal**: `table-layout: fixed` + `<colgroup>` proporsional (%) untuk 7 tabel explorer; `th`/`td` di-override `white-space:normal` + `overflow-wrap:anywhere` + `min-width:0`; sel Aksi `flex-wrap`; panel Orders (`#ordersTable`) ikut pola yang sama.
+- **Responsif kolom**: ≤1279px `table-layout:auto` + kolom Deskripsi (Desain/Konveksi/Biro Jasa/Surat) & Alamat (Users) disembunyikan; ≤640px additionally Min. Order, Merek/Type/STNK/Username (Biro Jasa), NIK (Users) disembunyikan + padding sel dirapat.
+- **Selector rapuh diperbaiki**: `applyRolePermissions` dari `.max-w-7xl > div:nth-child(2)` → `getElementById('panelAnalytics')`.
+- **Endpoint `/exec` baru diterapkan**: `gas-endpoint.txt`, `www/gas-endpoint.txt`, fallback iframe `index.html` & `www/index.html`, dan `flutter/lib/config.dart` (`AppConfig.databaseUrl`) — URL lama sudah nol di repo.
+- **Deploy GitHub Pages diperbaiki**: `.github/workflows/static.yml` artifact dibatasi ke `index.html`, `robots.txt`, `sitemap.xml`, `gas-endpoint.txt`, `www/` (sebelumnya `path: '.'` meng-upload `node_modules`/`flutter`/`.git` → deploy gagal/timeout); `.github/dependabot.yml` ditambah ekosistem `npm /script` dan `github-actions`.
+- **Flutter (lihat section "Aplikasi Flutter — Update Terbaru")**: redesain homepage gaya marketplace (search, hero compact, category/sort chips, grid 2 kolom + bottom sheet detail), dashboard ringkas (`+ Tambah` + bottom sheet divisi, KPI strip, TabBar scroll aman), Order & Transaksi dengan filter/stepper status/kwitansi PDF lokal (`pdf`+`printing`), stepper tracking Biro Jasa, perbaikan mapping index nav & role `user`.
+- **Diketahui**: penulisan Orders dari Flutter masih menunggu endpoint HTTP baru di `Code.js` (`Orders` belum didukung `addData`/`updateData` via `doGet`).
+
 ### v2.3.4 - Integrasi Endpoint, CMS Pengaturan & Hardening
 - **Satu sumber URL `/exec`**: `gas-endpoint.txt` — `index.html`/`www/index.html` membacanya runtime via `fetch`; `sync-gas-url.js` (`npm run sync:gas`) menyinkronkan fallback HTML + `flutter/lib/config.dart`
 - **Dead code dihapus**: `doPost` dan `doGet?action=kuasa` di `Code.js` (tidak dipakai klien manapun); duplikat `initVariantPickers`/`VP_PRESETS` di `dashboard.html`
