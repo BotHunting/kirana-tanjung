@@ -1,2 +1,5 @@
 node_modules/
 android/
+.codebase-memory/
+.dart_tool/
+flutter/build/

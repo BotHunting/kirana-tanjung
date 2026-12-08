@@ -40,6 +40,7 @@ jobs:
           # script/, flutter/, docs/, .devin/, dll agar artifact kecil
           # dan deploy Pages tidak gagal karena ukuran.
           path: |
+            .nojekyll
             index.html
             robots.txt
             sitemap.xml
