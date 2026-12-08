@@ -103,6 +103,7 @@ class _HomeShellState extends State<HomeShell> {
   String? errorMessage;
   bool loggedIn = false;
   String? userUsername;
+  String? sessionToken;
   String? userName;
   String? userNik;
   String? userAlamat;
@@ -146,8 +147,12 @@ class _HomeShellState extends State<HomeShell> {
       errorMessage = null;
     });
     try {
+      final uri = Uri.parse('$apiUrl?action=getData').replace(queryParameters: {
+        if (sessionToken != null && sessionToken!.isNotEmpty)
+          'sessionToken': sessionToken!,
+      });
       final response = await http
-          .get(Uri.parse('$apiUrl?action=getData'))
+          .get(uri)
           .timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) {
         throw Exception('Server mengembalikan status ${response.statusCode}.');
@@ -310,6 +315,7 @@ class _HomeShellState extends State<HomeShell> {
     setState(() {
       loggedIn = true;
       userUsername = result.username;
+      sessionToken = result.sessionToken;
       userName = result.name;
       userNik = result.nik;
       userAlamat = result.alamat;
@@ -322,6 +328,9 @@ class _HomeShellState extends State<HomeShell> {
         showDashboard = true;
       }
     });
+    // Muat ulang data dengan sessionToken agar role staff/admin mendapat
+    // data penuh (bukan versi publik yang sudah di-mask).
+    fetchData();
     _showMessage('Selamat datang, ${result.name}');
   }
 
@@ -333,6 +342,7 @@ class _HomeShellState extends State<HomeShell> {
         'action': action,
         'sheetName': sheetName,
         'username': userUsername ?? '',
+        'sessionToken': sessionToken ?? '',
         ...values,
       };
       if (rowIndex != null) parameters['rowIndex'] = '$rowIndex';
@@ -372,6 +382,7 @@ class _HomeShellState extends State<HomeShell> {
     setState(() {
       loggedIn = false;
       userUsername = null;
+      sessionToken = null;
       userName = null;
       userNik = null;
       userAlamat = null;
@@ -2373,12 +2384,14 @@ class _ErrorState extends StatelessWidget {
 class LoginResult {
   const LoginResult({
     required this.username,
+    this.sessionToken = '',
     required this.name,
     required this.nik,
     required this.alamat,
     required this.role,
   });
   final String username;
+  final String sessionToken;
   final String name;
   final String nik;
   final String alamat;
@@ -2434,6 +2447,7 @@ class _LoginPageState extends State<LoginPage> {
             LoginResult(
               username: (result['username'] ?? usernameController.text.trim())
                   .toString(),
+              sessionToken: (result['sessionToken'] ?? '').toString(),
               name: (result['nama'] ?? usernameController.text).toString(),
               nik: (result['nik'] ?? '').toString(),
               alamat: (result['alamat'] ?? '').toString(),

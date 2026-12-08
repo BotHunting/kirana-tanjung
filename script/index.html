@@ -117,7 +117,7 @@
     #adminSidebarBackdrop.open { display: block; }
     @media (min-width: 1024px) { #adminSidebarBackdrop { display: none !important; } }
 
-    /* ===== Database Explorer: tabel muat tanpa scroll horizontal ===== */
+    /* ===== Database Explorer: tabel pas 100% lebar viewport, tanpa scroll horizontal ===== */
     #panelExplorer .log-content { overflow-x: hidden; }
     #panelExplorer .log-content table {
       table-layout: fixed;
@@ -128,22 +128,26 @@
     #panelExplorer .log-content td {
       min-width: 0 !important;
       max-width: none !important;
-      white-space: normal !important;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
       vertical-align: top;
     }
-    /* Tombol aksi (hanya berisi button/a, tanpa div anak) boleh turun baris */
-    #panelExplorer td > div.flex:has(> button):not(:has(> div)) {
-      flex-wrap: wrap;
-      row-gap: 4px;
+
+    /* Sidebar admin bisa di-collapse total di desktop agar tabel makin lega */
+    @media (min-width: 1024px) {
+      #dashboardView.admin-sidebar-collapsed #adminSidebar { display: none; }
+      #dashboardView.admin-sidebar-collapsed #btnAdminSidebarExpand { display: flex; }
     }
+    #btnAdminSidebarExpand { display: none; }
 
     /* Bar tab divisi di dalam panel explorer disembunyikan — navigasi cukup via sidebar admin.
        Display anak tetap 'block' sehingga sinkronisasi permission sidebar tidak terganggu. */
     #explorerTabBar { display: none; }
 
-    /* Panel Order & Transaksi: ikut muat tanpa scroll horizontal */
+    /* Panel Order & Transaksi: tabel pas 100% lebar viewport */
     #panelOrders #ordersTable {
       table-layout: fixed;
       width: 100%;
@@ -152,16 +156,18 @@
     #panelOrders #ordersTable th,
     #panelOrders #ordersTable td {
       min-width: 0 !important;
-      white-space: normal !important;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      max-width: none !important;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+      padding-left: 0.6rem;
+      padding-right: 0.6rem;
       vertical-align: top;
     }
     #panelOrders #ordersTable td .flex { flex-wrap: wrap; row-gap: 4px; }
 
     /* Area konten menyempit (sidebar aktif / layar sedang): ringkas kolom sekunder */
     @media (max-width: 1279px) {
-      #panelExplorer .log-content table { table-layout: auto; }
       table:has(#tbodyDesain) col:nth-child(4),
       table:has(#tbodyDesain) :is(th, td):nth-child(4),
       table:has(#tbodyBoutique) col:nth-child(3),
@@ -173,7 +179,7 @@
       table:has(#tbodyUsers) col:nth-child(4),
       table:has(#tbodyUsers) :is(th, td):nth-child(4) { display: none; }
     }
-    @media (max-width: 640px) {
+    @media (max-width: 767px) {
       table:has(#tbodyPrint) col:nth-child(3),
       table:has(#tbodyPrint) :is(th, td):nth-child(3),
       table:has(#tbodyBoutique) col:nth-child(5),
@@ -484,8 +490,8 @@
     </div>
   </div>
 
-  <div id="dashboardView" class="hidden-view view-transition pt-32 px-6 dark:text-slate-100">
-    <div class="max-w-7xl mx-auto">
+  <div id="dashboardView" class="hidden-view view-transition pt-32 px-4 lg:px-6 dark:text-slate-100">
+    <div class="max-w-[1600px] mx-auto">
       <div class="flex items-center justify-between mb-10 gap-4">
         <div class="flex items-center gap-3">
           <button id="btnAdminSidebar" type="button" onclick="toggleAdminSidebar()" aria-expanded="false" aria-controls="adminSidebar" aria-label="Buka menu administrasi" class="lg:hidden w-11 h-11 shrink-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-600 dark:text-slate-300 flex items-center justify-center">
@@ -499,7 +505,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col lg:flex-row-reverse gap-8 items-start">
+      <div class="flex flex-col lg:flex-row-reverse gap-6 items-start">
       <div class="flex-1 min-w-0">
 
       <!-- Analytics Dashboard -->
@@ -676,9 +682,9 @@
 
         <div id="logJasa" class="log-content hidden overflow-x-auto">
           <table class="w-full text-left border-collapse">
-            <colgroup><col style="width:13%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:17%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:10%"></colgroup>
+            <colgroup><col style="width:15%"><col style="width:9%"><col style="width:7%"><col style="width:6%"><col style="width:17%"><col style="width:7%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:8%"><col style="width:10%"></colgroup>
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <tr><th class="px-4 py-4">Layanan / No. Kendaran</th><th class="px-4 py-4">Nama</th><th class="px-4 py-4">Merek</th><th class="px-4 py-4">Type</th><th class="px-4 py-4">Deskripsi</th><th class="px-4 py-4 whitespace-nowrap">Progres</th><th class="px-4 py-4 whitespace-nowrap">Masa Aktif</th><th class="px-4 py-4">Status</th><th class="px-4 py-4">STNK</th><th class="px-4 py-4">Username</th><th class="px-4 py-4 text-center">Aksi</th></tr>
+              <tr><th class="px-4 py-4">No. Pemeriksaan</th><th class="px-4 py-4">Nama</th><th class="px-4 py-4">Merek</th><th class="px-4 py-4">Type</th><th class="px-4 py-4">Deskripsi</th><th class="px-4 py-4 whitespace-nowrap">Progres</th><th class="px-4 py-4 whitespace-nowrap">Masa Aktif</th><th class="px-4 py-4">Status</th><th class="px-4 py-4">STNK</th><th class="px-4 py-4">Username</th><th class="px-4 py-4 text-center">Aksi</th></tr>
             </thead>
             <tbody id="tbodyJasa" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
           </table>
@@ -756,7 +762,7 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-hidden">
           <table id="ordersTable" class="w-full text-left border-collapse">
             <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <tr>
@@ -777,80 +783,85 @@
       </div>
 
       <!-- ===== Admin Sidebar ===== -->
-      <aside id="adminSidebar" class="admin-sidebar fixed lg:sticky lg:top-24 top-0 left-0 z-40 h-dvh lg:h-auto lg:max-h-[calc(100dvh-7rem)] w-72 shrink-0 flex flex-col pt-24 lg:pt-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 lg:rounded-[2rem] shadow-2xl lg:shadow-lg overflow-hidden" role="dialog" aria-modal="false" aria-label="Menu administrasi">
-        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+      <aside id="adminSidebar" class="admin-sidebar fixed lg:sticky lg:top-24 top-0 left-0 z-40 h-dvh lg:h-auto lg:max-h-[calc(100dvh-7rem)] w-72 lg:w-56 shrink-0 flex flex-col pt-24 lg:pt-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 lg:rounded-[2rem] shadow-2xl lg:shadow-lg overflow-hidden" role="dialog" aria-modal="false" aria-label="Menu administrasi">
+        <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div>
             <p class="text-[9px] font-black uppercase tracking-[0.25em] text-blue-600">Natala Studio</p>
             <p class="text-sm font-800 uppercase tracking-tight text-slate-800 dark:text-white">Panel Admin</p>
           </div>
-          <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup menu" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
-            <i class="fas fa-times"></i>
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleAdminSidebarCollapse()" aria-label="Ciutkan panel admin" title="Ciutkan panel (desktop)" class="hidden lg:flex w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 items-center justify-center transition">
+              <i class="fas fa-angles-left"></i>
+            </button>
+            <button type="button" onclick="closeAdminSidebar()" aria-label="Tutup menu" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
         </div>
 
-        <nav class="flex-1 overflow-y-auto overscroll-contain p-3 space-y-1" aria-label="Navigasi dashboard">
-          <p class="px-4 pt-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Menu Utama</p>
-          <button type="button" class="admin-nav-item admin-nav-active w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="analytics" onclick="adminNavClick(this)">
+        <nav class="flex-1 overflow-y-auto overscroll-contain p-2 space-y-1" aria-label="Navigasi dashboard">
+          <p class="px-3 pt-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Menu Utama</p>
+          <button type="button" class="admin-nav-item admin-nav-active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="analytics" onclick="adminNavClick(this)">
             <i class="fas fa-chart-line w-4 text-center text-blue-600"></i> Analytics &amp; Ringkasan
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="orders" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="orders" onclick="adminNavClick(this)">
             <i class="fas fa-clipboard-list w-4 text-center text-indigo-600"></i> Order &amp; Transaksi
           </button>
 
-          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Tambah Data</p>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formDesain" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <p class="px-3 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Tambah Data</p>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formDesain" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-laptop-code w-4 text-center text-slate-500"></i> IT &amp; Web
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formPrint" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formPrint" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-print w-4 text-center text-slate-500"></i> Percetakan
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formBoutique" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formBoutique" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-cut w-4 text-center text-slate-500"></i> Konveksi
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formFashion" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formFashion" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-tshirt w-4 text-center text-slate-500"></i> Fashion
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formJasa" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formJasa" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-car w-4 text-center text-slate-500"></i> Biro Jasa (Berkas)
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formSurat" data-tabcls="tab-btn" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="forms" data-tab="formSurat" data-tabcls="tab-btn" onclick="adminNavClick(this)">
             <i class="fas fa-file-signature w-4 text-center text-slate-500"></i> Surat (Layanan)
           </button>
 
-          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Database Explorer</p>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logDesain" onclick="adminNavClick(this)">
+          <p class="px-3 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Database Explorer</p>
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logDesain" onclick="adminNavClick(this)">
             <i class="fas fa-laptop-code w-4 text-center text-blue-600"></i> IT &amp; Web
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logPrint" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logPrint" onclick="adminNavClick(this)">
             <i class="fas fa-print w-4 text-center text-blue-600"></i> Percetakan
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logBoutique" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logBoutique" onclick="adminNavClick(this)">
             <i class="fas fa-cut w-4 text-center text-blue-600"></i> Konveksi
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logFashion" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logFashion" onclick="adminNavClick(this)">
             <i class="fas fa-tshirt w-4 text-center text-blue-600"></i> Fashion
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logJasa" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logJasa" onclick="adminNavClick(this)">
             <i class="fas fa-car w-4 text-center text-blue-600"></i> Biro Jasa
           </button>
-          <button type="button" class="admin-nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logSurat" onclick="adminNavClick(this)">
+          <button type="button" class="admin-nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logSurat" onclick="adminNavClick(this)">
             <i class="fas fa-file-signature w-4 text-center text-blue-600"></i> Surat (Layanan)
           </button>
-          <button type="button" id="sideNavUsers" class="admin-nav-item hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logUsers" onclick="adminNavClick(this)">
+          <button type="button" id="sideNavUsers" class="admin-nav-item hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logUsers" onclick="adminNavClick(this)">
             <i class="fas fa-users w-4 text-center text-blue-600"></i> Users
           </button>
-          <button type="button" id="sideNavConfig" class="admin-nav-item hidden w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logConfig" onclick="adminNavClick(this)">
+          <button type="button" id="sideNavConfig" class="admin-nav-item hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-panel="explorer" data-log="logConfig" onclick="adminNavClick(this)">
             <i class="fas fa-cog w-4 text-center text-blue-600"></i> Pengaturan Web
           </button>
 
-          <p class="px-4 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Aksi Cepat</p>
-          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="exportCurrentTable()" onclick="closeAdminSidebar(); exportCurrentTable()">
+          <p class="px-3 pt-4 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Aksi Cepat</p>
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="exportCurrentTable()" onclick="closeAdminSidebar(); exportCurrentTable()">
             <i class="fas fa-download w-4 text-center text-emerald-600"></i> Export CSV
           </button>
-          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openImportModal()" onclick="closeAdminSidebar(); openImportModal()">
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openImportModal()" onclick="closeAdminSidebar(); openImportModal()">
             <i class="fas fa-upload w-4 text-center text-blue-600"></i> Import CSV
           </button>
-          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openBroadcastModal()" onclick="closeAdminSidebar(); openBroadcastModal()">
+          <button type="button" class="admin-nav-item admin-nav-action w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left" data-act="openBroadcastModal()" onclick="closeAdminSidebar(); openBroadcastModal()">
             <i class="fab fa-whatsapp w-4 text-center text-green-600"></i> Broadcast WA
           </button>
         </nav>
@@ -862,6 +873,9 @@
         </div>
       </aside>
       <div id="adminSidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50" onclick="closeAdminSidebar()"></div>
+      <button id="btnAdminSidebarExpand" type="button" onclick="toggleAdminSidebarCollapse()" aria-label="Buka kembali panel admin" title="Buka panel admin" class="fixed bottom-6 left-6 z-40 w-12 h-12 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-2xl items-center justify-center transition">
+        <i class="fas fa-angles-right"></i>
+      </button>
       </div>
     </div>
   </div>
@@ -1501,6 +1515,14 @@
       if (sb && sb.classList.contains('sidebar-open')) toggleAdminSidebar();
     }
 
+    // Ciutkan sidebar sepenuhnya di desktop agar area tabel lebih lega
+    function toggleAdminSidebarCollapse() {
+      var dash = document.getElementById('dashboardView');
+      if (!dash) return;
+      var collapsed = dash.classList.toggle('admin-sidebar-collapsed');
+      try { localStorage.setItem('adminSidebarCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+
     // Samakan highlight menu sidebar saat tab diganti dari tombol di dalam panel
     function syncAdminNavActive(panel, tabId) {
       var item = null;
@@ -1591,7 +1613,7 @@
         .withFailureHandler(function(err) {
           alert('Error: ' + err.message);
         })
-        .updateUserRole(username, newRole, window.currentUserSession?.username);
+        .updateUserRole(username, newRole, window.currentUserSession?.token);
     }
 
     function decodeHTMLEntities(str) {
@@ -1623,6 +1645,11 @@
       document.getElementById('publicView').classList.add('hidden-view');
       document.getElementById('loginView').classList.add('hidden-view');
       document.getElementById('dashboardView').classList.remove('hidden-view');
+      try {
+        if (localStorage.getItem('adminSidebarCollapsed') === '1') {
+          document.getElementById('dashboardView').classList.add('admin-sidebar-collapsed');
+        }
+      } catch (e) {}
       window.scrollTo(0, 0);
     }
 
@@ -1668,6 +1695,7 @@
             document.getElementById('welcomeName').querySelector('span').innerText = "Halo, " + res.nama;
             window.currentUserSession = {
               username: res.username, // Simpan username
+              token: res.sessionToken, // Session token untuk semua aksi tulis
               nama: res.nama,
               nik: res.nik,
               alamat: res.alamat,
@@ -1692,6 +1720,7 @@
     function logout(fromMobile = false) {
       if (fromMobile) closeMobileMenu();
       closeAdminSidebar();
+      window.currentUserSession = null;
       document.getElementById('userInput').value = "";
       document.getElementById('passInput').value = "";
       document.getElementById('dashboardView').classList.add('hidden-view');
@@ -1866,7 +1895,7 @@
           if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Simpan Pengaturan'; }
           showToast('Gagal menyimpan: ' + (err && err.message ? err.message : err));
         })
-        .saveSiteConfig(rows, window.currentUserSession?.username);
+        .saveSiteConfig(rows, window.currentUserSession?.token);
     }
 
     function exportCurrentTable() {
@@ -2129,7 +2158,7 @@
             btn.innerHTML = '<i class="fas fa-upload"></i> Import Data';
             alert('Error: ' + err.message);
           })
-          .importDataFromCSV(category, importData, window.currentUserSession?.username);
+          .importDataFromCSV(category, importData, window.currentUserSession?.token);
       };
 
       reader.onerror = function() {
@@ -2370,7 +2399,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
           btn.innerHTML = '<i class="fab fa-whatsapp"></i> Kirim Broadcast';
           alert('Error: ' + err.message);
         })
-        .sendWABroadcast(messages, window.currentUserSession?.username);
+        .sendWABroadcast(messages, window.currentUserSession?.token);
     }
 
     // Add event listeners for broadcast filters
@@ -2530,7 +2559,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }).withFailureHandler(function(err) {
         console.error('Gagal memuat data dashboard:', err);
         showToast('Gagal memuat data: ' + (err && err.message ? err.message : err));
-      }).getAllDataForDashboard(window.currentUserSession?.username);
+      }).getAllDataForDashboard(window.currentUserSession?.token);
     }
 
     function numVal(v) {
@@ -2953,7 +2982,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
           alert((res && res.message) || 'Gagal update status');
           sel.value = prev;
         }
-      }).withFailureHandler(function() { sel.value = prev; }).updateOrderStatusAdmin(rowIndex, status, window.currentUserSession?.username);
+      }).withFailureHandler(function() { sel.value = prev; }).updateOrderStatusAdmin(rowIndex, status, window.currentUserSession?.token);
     }
 
     function populatePicSelects() {
@@ -3023,8 +3052,8 @@ Natala Studio - Kirana Tanjung Pelakar`;
       btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> MENYIMPAN...';
       const isEdit = rowIndex !== '';
       const runner = isEdit
-        ? google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).updateOrderAdmin(rowIndex, data, window.currentUserSession?.username)
-        : google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).addOrderAdmin(data, window.currentUserSession?.username);
+        ? google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).updateOrderAdmin(rowIndex, data, window.currentUserSession?.token)
+        : google.script.run.withSuccessHandler(res => { finishOrderSave(res); }).addOrderAdmin(data, window.currentUserSession?.token);
       runner.withFailureHandler(err => {
         alert('Gagal menyimpan order: ' + err);
         btn.disabled = false;
@@ -3054,7 +3083,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
         }
       }).withFailureHandler(function(err) {
         alert('Gagal menghapus order: ' + (err && err.message ? err.message : err));
-      }).deleteOrderAdmin(rowIndex, window.currentUserSession?.username);
+      }).deleteOrderAdmin(rowIndex, window.currentUserSession?.token);
     }
 
     function deleteCatalogRow(sheetName, rowIndex) {
@@ -3068,7 +3097,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
         }
       }).withFailureHandler(function(err) {
         alert('Gagal menghapus data: ' + (err && err.message ? err.message : err));
-      }).deleteDataFromSheet(sheetName, rowIndex, window.currentUserSession?.username);
+      }).deleteDataFromSheet(sheetName, rowIndex, window.currentUserSession?.token);
     }
 
     function loadAdminData() {
@@ -3095,7 +3124,7 @@ Natala Studio - Kirana Tanjung Pelakar`;
         if (tl) tl.classList.add('hidden');
         showToast('Gagal memuat data tabel');
       })
-      .getAllDataForDashboard(window.currentUserSession?.username);
+      .getAllDataForDashboard(window.currentUserSession?.token);
     }
 
     function renderAdminTable() {
@@ -3360,9 +3389,9 @@ Terima kasih.`;
               <div class="flex items-center justify-center space-x-3">
                 <button
                   onclick="previewKuasa('${escapeHTML(item.nama_pemilik || item.nama_konsumen || item.nama)}', '${escapeHTML(item.no_uji || item.nomor_kendaraan || '-')}', '${escapeHTML(item.merk_type || item.kendaraan || ((item.merek || '') + ' / ' + (item.type || '')) || '-')}')"
-                  class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold transition flex items-center gap-1"
+                  class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg text-xs font-bold transition flex items-center gap-1"
                   title="Cetak Surat Kuasa">
-                  <i class="fas fa-file-pdf"></i> Kuasa
+                  <i class="fas fa-file-pdf"></i>
                 </button>
                 <button onclick="openEditModal('Biro Jasa', ${item.row_index})" class="text-green-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
                 <button onclick="previewStnk('${escapeHTML(item.foto_stnk)}')" class="text-indigo-500 hover:scale-110 transition ${item.foto_stnk ? '' : 'hidden'}" title="Lihat STNK"><i class="fas fa-image text-lg"></i></button>
@@ -3722,7 +3751,7 @@ Terima kasih.`;
         showToast('Gagal menyimpan: ' + (err && err.message ? err.message : err));
         btn.disabled = false;
         btn.innerText = "SIMPAN PERUBAHAN";
-      }).updateDataInSheet(sheetName, rowIndex, formData, window.currentUserSession?.username);
+      }).updateDataInSheet(sheetName, rowIndex, formData, window.currentUserSession?.token);
     }
 
     function fixWA(phone) {

@@ -87,9 +87,9 @@ Router `doGet(e)`:
 
 Lapisan utama:
 
-- **Auth:** `checkLogin` (SHA-256 via `Utilities.computeDigest`, rate-limit `CacheService`: kunci `lock_<user>` & `attempts_<user>`), `getUserRole` (kolom ke-6 sheet Users), `hasPermission`, `checkPermission`.
-- **Data:** `getSheetData` (header → key snake_case, format tanggal via `Session.getScriptTimeZone()`), `addDataToSheet`, `updateDataInSheet`, `deleteDataFromSheet` — semua menulis `timestamp` & `username` petugas.
-- **Publik:** `getMarketplaceData` (single fetch), `getPublicPics`, masking `maskNama`/`maskPlat` untuk Biro Jasa.
+- **Auth:** `checkLogin` (verifikasi `verifyUserPassword` — plaintext/unsalted lama + `v2$` bersalt, rate-limit `CacheService`: kunci `lock_<user>` & `attempts_<user>`), `createUserSession`/`verifySessionToken`/`requireSession` (token `session_<uuid>` di CacheService, TTL 6 jam), `getUserRole` (kolom ke-6 sheet Users), `hasPermission`, `checkPermission`. Semua fungsi tulis menerima `sessionToken`, bukan username mentah.
+- **Data:** `getSheetData` (header → key snake_case, format tanggal via `Session.getScriptTimeZone()`), `addDataToSheet`, `updateDataInSheet`, `deleteDataFromSheet` — semua menulis `timestamp` & `username` petugas dari session token.
+- **Publik:** `getMarketplaceData` (single fetch), `getPublicPICList`/`getPublicPics` (PIC is_pic==TRUE: pic_id, nama, divisi, no_wa, tipe_transaksi), masking `maskNama`/`maskPlat`/`maskPhone` untuk Biro Jasa & orders publik.
 - **Order:** `addOrderAdmin`, `updateOrderAdmin`, `updateOrderStatusAdmin`, `deleteOrderAdmin`, `logOrderToSheet`.
 - **Pengaturan:** sheet `Pengaturan` (key/label/value/group) via `ensurePengaturanSheet`, `getSiteConfigMap`, `saveSiteConfig`.
 - **Eksternal:** `sendWABroadcast` → Meta WhatsApp Business API (`UrlFetchApp`), kredensial dari `PropertiesService.getScriptProperties()` (`WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_API_VERSION`).
@@ -98,7 +98,7 @@ Lapisan utama:
 ## Pola Integrasi Klien
 
 - **Portal admin & publik** berbagi `script/index.html` yang sama; view publik vs admin dibedakan di client berdasarkan login (`google.script.run`).
-- **Flutter** hanya memakai endpoint JSON `getData` (satu kali ambil semua data) + deep-link WA (`AppConfig.getWaUrl`). Tidak ada session/token — endpoint memang publik; aksi tulis divalidasi permission di server.
+- **Flutter** memakai endpoint JSON `getData` (satu kali ambil semua data) + deep-link WA (`AppConfig.getWaUrl`). Login menghasilkan `sessionToken` yang disimpan di state dan dikirim pada `getData`/`updateData`/`addData`/`deleteData`; tanpa token, `getData` mengembalikan data tersanitasi. Tidak ada session permanen — token hidup 6 jam di CacheService.
 - **URL GAS bisa berubah** setiap deploy baru → edit `gas-endpoint.txt` lalu `npm run sync:gas` (atau `sync-gas-url.ps1` di PowerShell).
 - **Dua jalur Android:** (1) app Flutter native di `flutter/`; (2) shell Capacitor `www/` via `capacitor.config.json`. Keduanya menampilkan UI yang sama (iframe/JSON ke GAS yang sama).
 

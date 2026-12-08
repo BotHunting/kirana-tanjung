@@ -6,10 +6,26 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  
+
+  if (e.parameter.action === 'verifySession') {
+    const session = verifySessionToken(e.parameter.sessionToken);
+    return ContentService.createTextOutput(JSON.stringify({
+      success: !!session,
+      username: session ? session.username : '',
+      role: session ? session.role : 'user'
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // Daftar PIC publik untuk marketplace — hanya field aman.
+  if (e.parameter.action === 'getPublicPICs') {
+    const pics = getPublicPICList(SpreadsheetApp.getActiveSpreadsheet());
+    return ContentService.createTextOutput(JSON.stringify({ success: true, pics: pics }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   // Handler untuk permintaan API JSON dari Flutter/Android
   if (e.parameter.action === 'getData') {
-    const data = getAllDataForDashboard();
+    const data = getAllDataForDashboard(e.parameter.sessionToken);
     return ContentService.createTextOutput(JSON.stringify(data))
       .setMimeType(ContentService.MimeType.JSON);
   }
@@ -19,20 +35,20 @@ function doGet(e) {
       e.parameter.sheetName,
       e.parameter.rowIndex,
       e.parameter,
-      e.parameter.username
+      e.parameter.sessionToken
     );
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
   if (e.parameter.action === 'addData') {
-    const result = addDataToSheet(e.parameter.sheetName, e.parameter, e.parameter.username);
+    const result = addDataToSheet(e.parameter.sheetName, e.parameter, e.parameter.sessionToken);
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
   if (e.parameter.action === 'deleteData') {
-    const result = deleteDataFromSheet(e.parameter.sheetName, e.parameter.rowIndex, e.parameter.username);
+    const result = deleteDataFromSheet(e.parameter.sheetName, e.parameter.rowIndex, e.parameter.sessionToken);
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
   }
@@ -65,17 +81,26 @@ function checkLogin(username, password) {
   }
 
   const userData = userSheet.getDataRange().getValues();
-  const hashedInput = hashPassword(inputPassword);
 
   for (let i = 1; i < userData.length; i++) {
     const dbUsername = String(userData[i][0]).trim().toLowerCase();
     const dbPassword = String(userData[i][1]).trim();
 
     if (dbUsername === inputUsername) {
-      if (dbPassword === inputPassword || dbPassword === hashedInput) {
+      if (verifyUserPassword(dbUsername, inputPassword, dbPassword)) {
         cache.remove(attemptKey);
+        // Migrasi mulus: hash lama (plaintext / SHA-256 tanpa salt) langsung
+        // ditulis ulang sebagai hash bersalt versi 2.
+        if (dbPassword && dbPassword.indexOf('v2$') !== 0) {
+          try {
+            userSheet.getRange(i + 1, 2).setValue(hashPasswordSalted(dbUsername, inputPassword));
+          } catch (e) {
+            console.error("Password rehash error:", e);
+          }
+        }
         return {
           success: true,
+          sessionToken: createUserSession(userData[i][0]),
           username: userData[i][0], // Tambahkan username ke response
           nama: userData[i][2],
           nik: userData[i][3] || '',
@@ -102,6 +127,83 @@ function hashPassword(password) {
   return digest.map(function(byte) {
     return ('0' + (byte & 0xFF).toString(16)).slice(-2);
   }).join('');
+}
+
+// ============================================================
+// SESSION TOKEN & PASSWORD HASH BERSALT
+// ============================================================
+
+// CacheService membatasi TTL maksimal 6 jam (21600 detik).
+const SESSION_TTL_SECONDS = 21600;
+
+/**
+ * Verifikasi password terhadap nilai tersimpan di sheet Users.
+ * Mendukung migrasi mulus dari format lama:
+ *   1. plaintext              -> dbPassword === inputPassword
+ *   2. SHA-256 tanpa salt     -> dbPassword === hashPassword(input)
+ *   3. SHA-256 bersalt (v2)   -> dbPassword === 'v2$' + hash(salt|password)
+ */
+function verifyUserPassword(username, inputPassword, storedPassword) {
+  const db = String(storedPassword || '').trim();
+  const input = String(inputPassword || '');
+  if (!db || !input) return false;
+  if (db === input) return true; // legacy plaintext
+  if (db === hashPassword(input)) return true; // legacy unsalted SHA-256
+  if (db === hashPasswordSalted(username, input)) return true; // v2 salted
+  return false;
+}
+
+/** Static server secret untuk salt — isi AUTH_SECRET di Script Properties. */
+function getAuthSecret() {
+  try {
+    return PropertiesService.getScriptProperties().getProperty('AUTH_SECRET') || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+/** Hash password baru: SHA-256(username|AUTH_SECRET|password) dengan prefix 'v2$'. */
+function hashPasswordSalted(username, password) {
+  const salt = String(username || '').trim().toLowerCase() + '|' + getAuthSecret();
+  return 'v2$' + hashPassword(salt + '|' + String(password || ''));
+}
+
+/** Buat session token acak dan simpan mapping token -> {username, role}. */
+function createUserSession(username) {
+  const token = Utilities.getUuid();
+  const role = getUserRole(username);
+  CacheService.getScriptCache().put(
+    'session_' + token,
+    JSON.stringify({ username: String(username), role: role }),
+    SESSION_TTL_SECONDS
+  );
+  return token;
+}
+
+/**
+ * Verifikasi session token. Mengembalikan {username, role} bila valid,
+ * null bila token kosong / tidak dikenal / kedaluwarsa.
+ * Role selalu di-resolve ulang dari sheet Users agar perubahan role langsung berlaku.
+ */
+function verifySessionToken(token) {
+  try {
+    const raw = CacheService.getScriptCache().get('session_' + String(token || '').trim());
+    if (!raw) return null;
+    const session = JSON.parse(raw);
+    if (!session || !session.username) return null;
+    return { username: String(session.username), role: getUserRole(session.username) };
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Wajibkan session token valid — lempar error bila tidak. */
+function requireSession(sessionToken) {
+  const session = verifySessionToken(sessionToken);
+  if (!session) {
+    throw new Error('Session tidak valid atau sudah kedaluwarsa. Silakan login ulang.');
+  }
+  return session;
 }
 
 function getSheetData(ss, sheetName) {
@@ -192,8 +294,10 @@ function setOptionalUrlCols(sheet, row, formData) {
 }
 
 // Fungsi untuk menyimpan data dari Dashboard ke Spreadsheet
-function addDataToSheet(sheetName, formData, username) {
+function addDataToSheet(sheetName, formData, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
+    const username = session.username;
     sheetName = canonicalSheetName(sheetName);
     // Validate permission
     let permission = '';
@@ -252,10 +356,11 @@ function addDataToSheet(sheetName, formData, username) {
   }
 }
 
-function deleteDataFromSheet(sheetName, rowIndex, username) {
+function deleteDataFromSheet(sheetName, rowIndex, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
     // Validate permission - only admin can delete
-    checkPermission(username, 'canDeleteData');
+    checkPermission(session.username, 'canDeleteData');
 
     sheetName = canonicalSheetName(sheetName);
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
@@ -273,8 +378,10 @@ function deleteDataFromSheet(sheetName, rowIndex, username) {
 }
 
 // Fungsi untuk memperbarui data yang sudah ada
-function updateDataInSheet(sheetName, rowIndex, formData, username) {
+function updateDataInSheet(sheetName, rowIndex, formData, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
+    const username = session.username;
     sheetName = canonicalSheetName(sheetName);
     // Validate permission
     let permission = '';
@@ -288,6 +395,8 @@ function updateDataInSheet(sheetName, rowIndex, formData, username) {
     if (permission) {
       checkPermission(username, permission);
     }
+    // Kolom petugas selalu diambil dari session, bukan input klien.
+    formData.username = username;
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(sheetName);
@@ -383,9 +492,10 @@ function getSiteConfigMap(ss) {
  * updates: array of { key, label, value, group }.
  * Update kolom value berdasarkan key; tambah baris baru bila key belum ada.
  */
-function saveSiteConfig(updates, username) {
+function saveSiteConfig(updates, sessionToken) {
   try {
-    checkPermission(username, 'canManageUsers'); // khusus ADMIN
+    const session = requireSession(sessionToken);
+    checkPermission(session.username, 'canManageUsers'); // khusus ADMIN
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ensurePengaturanSheet(ss);
 
@@ -428,9 +538,13 @@ function saveSiteConfig(updates, username) {
 }
 
 // Fungsi untuk mengambil semua data sekaligus untuk Dashboard
-function getAllDataForDashboard(username) {
+// sessionToken opsional: tanpa token valid, response disanitasi untuk publik.
+function getAllDataForDashboard(sessionToken) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const userRole = getUserRole(username || '');
+  const session = verifySessionToken(sessionToken);
+  const username = session ? session.username : '';
+  const userRole = session ? getUserRole(username) : 'guest';
+  const isStaff = userRole === 'admin' || userRole === 'staff';
 
   let biroJasaData = getSheetData(ss, "Biro Jasa");
 
@@ -441,10 +555,29 @@ function getAllDataForDashboard(username) {
       const itemUsername = String(item.username || '').trim().toLowerCase();
       return itemUsername === inputUsername;
     });
+  } else if (!session) {
+    // Publik tanpa session: mask data sensitif Biro Jasa.
+    biroJasaData.forEach(function (item) {
+      ['nama', 'nama_pemilik'].forEach(function (k) {
+        if (item[k]) item[k] = maskNama(item[k]);
+      });
+      ['nomor_kendaraan', 'no_kendaraan'].forEach(function (k) {
+        if (item[k]) item[k] = maskPlat(item[k]);
+      });
+    });
+  }
+
+  let ordersData = getSheetData(ss, ensureOrdersSheet(ss).getName());
+  if (!isStaff) {
+    // Publik / role user: sembunyikan detail pemesan pada orders.
+    ordersData.forEach(function (item) {
+      if (item.nama_pemesan) item.nama_pemesan = maskNama(item.nama_pemesan);
+      if (item.no_wa_pemesan) item.no_wa_pemesan = maskPhone(item.no_wa_pemesan);
+    });
   }
 
   const itData = getSheetData(ss, "IT");
-  return {
+  const result = {
     desain: itData,
     it: itData,
     fashion: getSheetData(ss, "Fashion"),
@@ -452,11 +585,19 @@ function getAllDataForDashboard(username) {
     boutique: getSheetData(ss, "Boutique"),
     biroJasa: biroJasaData,
     surat: getSheetData(ss, "Surat"),
-    orders: getSheetData(ss, ensureOrdersSheet(ss).getName()),
+    orders: ordersData,
     pics: getAdminPics(ss),
-    users: getSheetData(ss, "Users"),
     pengaturan: getPengaturanRows(ss)
   };
+
+  // Sheet Users (termasuk hash password) hanya untuk admin.
+  if (userRole === 'admin') {
+    const usersData = getSheetData(ss, "Users");
+    usersData.forEach(function (u) { delete u.password; });
+    result.users = usersData;
+  }
+
+  return result;
 }
 
 /** Daftar PIC (is_pic == TRUE) untuk dropdown admin — menyertakan nama. */
@@ -494,9 +635,10 @@ function ensureOrdersSheet(ss) {
 }
 
 /** Tambah order manual dari admin (order WA langsung / input manual). */
-function addOrderAdmin(orderData, username) {
+function addOrderAdmin(orderData, sessionToken) {
   try {
-    checkPermission(username, 'canManageOrders');
+    const session = requireSession(sessionToken);
+    checkPermission(session.username, 'canManageOrders');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ensureOrdersSheet(ss);
     sheet.appendRow([
@@ -519,9 +661,10 @@ function addOrderAdmin(orderData, username) {
   }
 }
 
-function updateOrderAdmin(rowIndex, orderData, username) {
+function updateOrderAdmin(rowIndex, orderData, sessionToken) {
   try {
-    checkPermission(username, 'canManageOrders');
+    const session = requireSession(sessionToken);
+    checkPermission(session.username, 'canManageOrders');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ensureOrdersSheet(ss);
     const row = parseInt(rowIndex);
@@ -548,9 +691,10 @@ function updateOrderAdmin(rowIndex, orderData, username) {
 }
 
 /** Update cepat status order saja (untuk dropdown inline). */
-function updateOrderStatusAdmin(rowIndex, status, username) {
+function updateOrderStatusAdmin(rowIndex, status, sessionToken) {
   try {
-    checkPermission(username, 'canManageOrders');
+    const session = requireSession(sessionToken);
+    checkPermission(session.username, 'canManageOrders');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ensureOrdersSheet(ss);
     const row = parseInt(rowIndex);
@@ -567,9 +711,10 @@ function updateOrderStatusAdmin(rowIndex, status, username) {
   }
 }
 
-function deleteOrderAdmin(rowIndex, username) {
+function deleteOrderAdmin(rowIndex, sessionToken) {
   try {
-    checkPermission(username, 'canManageOrders');
+    const session = requireSession(sessionToken);
+    checkPermission(session.username, 'canManageOrders');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ensureOrdersSheet(ss);
     const row = parseInt(rowIndex);
@@ -843,8 +988,13 @@ function getMarketplaceData() {
   };
 }
 
-/** Daftar PIC dari tab Users (is_pic == TRUE). Hanya field aman yang dikirim. */
-function getPublicPics(ss) {
+/**
+ * Daftar PIC publik untuk marketplace (is_pic == TRUE).
+ * Hanya field aman yang diekspos: pic_id (username), nama, divisi, no_wa,
+ * tipe_transaksi. Kolom Users: 0=username, 2=nama, 6=divisi, 7=no_wa,
+ * 8=is_pic, 9=tipe_transaksi — tidak ada password/role/NIK/alamat.
+ */
+function getPublicPICList(ss) {
   const sheet = ss.getSheetByName("Users");
   if (!sheet) return [];
   const values = sheet.getDataRange().getValues();
@@ -857,6 +1007,7 @@ function getPublicPics(ss) {
     if (!picId) continue;
     pics.push({
       pic_id: picId,
+      nama: String(row[2] || '').trim(),
       divisi: String(row[6] || '').trim(), // Kolom G: divisi
       no_wa: String(row[7] || '').trim(),  // Kolom H: no_wa
       tipe_transaksi: String(row[9] || '').trim() // Kolom J: tipe_transaksi
@@ -872,6 +1023,7 @@ function getPublicPics(ss) {
     if (target) {
       pics.push({
         pic_id: 'sahri',
+        nama: String(target[2] || '').trim(),
         divisi: 'Biro Jasa',
         no_wa: String(target[7] || '').trim() || fallbackWa,
         tipe_transaksi: ''
@@ -880,6 +1032,11 @@ function getPublicPics(ss) {
   }
 
   return pics;
+}
+
+/** Alias lama — delegasikan ke getPublicPICList. */
+function getPublicPics(ss) {
+  return getPublicPICList(ss);
 }
 
 function getBiroJasaSheet(ss) {
@@ -1111,6 +1268,14 @@ function maskPlat(value) {
   return head + '*'.repeat(midLen) + tail;
 }
 
+/** Masking nomor telepon/WA: pertahankan 3 digit awal & 2 akhir. */
+function maskPhone(value) {
+  const s = String(value || '').trim();
+  if (!s) return '';
+  if (s.length <= 5) return '***';
+  return s.substring(0, 3) + '****' + s.substring(s.length - 2);
+}
+
 /**
  * Mencatat order ke tab Orders (Master Order semua divisi).
  * Dibuat otomatis bila belum ada.
@@ -1141,8 +1306,10 @@ function logOrderToSheet(orderData) {
 }
 
 // --- Fungsi Import Data dari CSV ---
-function importDataFromCSV(category, importData, username) {
+function importDataFromCSV(category, importData, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
+    const username = session.username;
     // Validate permission - only admin can import
     checkPermission(username, 'canImportData');
 
@@ -1334,13 +1501,14 @@ function importDataFromCSV(category, importData, username) {
 }
 
 // --- Fungsi Update Role User ---
-function updateUserRole(username, newRole, requestUsername) {
+function updateUserRole(username, newRole, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
     // Validate permission - only admin can manage users
-    checkPermission(requestUsername, 'canManageUsers');
+    checkPermission(session.username, 'canManageUsers');
 
     // Prevent admin from changing their own role
-    if (username.toLowerCase() === requestUsername.toLowerCase()) {
+    if (username.toLowerCase() === session.username.toLowerCase()) {
       return { success: false, message: "Anda tidak dapat mengubah role sendiri." };
     }
 
@@ -1374,10 +1542,11 @@ function updateUserRole(username, newRole, requestUsername) {
 }
 
 // --- Fungsi WhatsApp Broadcast ---
-function sendWABroadcast(messages, username) {
+function sendWABroadcast(messages, sessionToken) {
   try {
+    const session = requireSession(sessionToken);
     // Validate permission - admin and staff can broadcast
-    checkPermission(username, 'canBroadcastWA');
+    checkPermission(session.username, 'canBroadcastWA');
 
     // Konfigurasi WhatsApp Business API (Meta) dibaca dari Script Properties:
     //   WA_ACCESS_TOKEN   — token dari Meta Business Suite > WhatsApp > API Setup

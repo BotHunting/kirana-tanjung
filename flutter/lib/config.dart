@@ -7,7 +7,7 @@ class AppConfig {
       'https://api.github.com/repos/BotHunting/kirana-tanjung/releases/latest';
 
   static const String databaseUrl =
-      'https://script.google.com/macros/s/AKfycbxk0JTiL9v8TTudD2jMaXKBCzgCfbC5-MNWQJpZy-1qBQPMPiaHx66a2jaj2Mi7hxk/exec';
+      'https://script.google.com/macros/s/AKfycbxoxyoKhDZJoVUGS5C4CgJ91w3QMAuYDrCa6InPsJ1swQOvPA4bwbuzxTTPSjW23g-k/exec';
 
   // ============================================================
   // SITE CONFIG (sheet "Pengaturan" -> key/value, fallback aman)

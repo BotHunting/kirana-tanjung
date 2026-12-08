@@ -1,4 +1,7 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "devin.defaultMode": "bypass"
+    "devin.defaultMode": "bypass",
+    "devin.sandbox": true,
+    "devin.useIntegratedTerminal": true,
+    "devin.defaultModel": "adaptive"
 }
