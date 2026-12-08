@@ -11,6 +11,11 @@ updates:
     labels:
       - "dependencies"
       - "security"
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   # Dependencies script/ (@types/google-apps-script untuk type-checking)
   - package-ecosystem: "npm"
@@ -20,6 +25,11 @@ updates:
     open-pull-requests-limit: 3
     labels:
       - "dependencies"
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   # Update actions/* di workflow GitHub Actions
   - package-ecosystem: "github-actions"
@@ -29,3 +39,8 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

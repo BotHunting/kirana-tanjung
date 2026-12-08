@@ -33,21 +33,18 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Pages
         uses: actions/configure-pages@v6
-        with:
-          enablement: true
+      - name: Prepare static site bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp .nojekyll index.html robots.txt sitemap.xml gas-endpoint.txt _site/
+          cp -r www _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # Hanya aset statis situs — exclude node_modules, .git,
-          # script/, flutter/, docs/, .devin/, dll agar artifact kecil
-          # dan deploy Pages tidak gagal karena ukuran.
-          path: |
-            .nojekyll
-            index.html
-            robots.txt
-            sitemap.xml
-            gas-endpoint.txt
-            www/
+          # Satu direktori staging bersih — hanya aset statis situs,
+          # tanpa node_modules/, flutter/, script/, .codebase-memory/.
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

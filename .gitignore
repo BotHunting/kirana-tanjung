@@ -3,3 +3,4 @@ android/
 .codebase-memory/
 .dart_tool/
 flutter/build/
+_site/
