@@ -677,6 +677,16 @@ Username,Password,Nama,NIK,Alamat,Role
 
 ## 🔄 Version History
 
+### v2.3.6 - Hardening CRUD Biro Jasa, Live Fuzzy Search & Dokumentasi
+- **Fix tambah Biro Jasa**: form admin kini mengirim `currentUserSession.token` (bukan `username`) ke `addDataToSheet`, sehingga `requireSession()` backend valid dan tombol submit tidak lagi nyangkut di `MENGIRIM...`; pengecekan nama sheet `Biro jasa`/`Biro Jasa` dibuat case-insensitive.
+- **Backend CRUD lebih aman** (`script/Code.js`): `addDataToSheet`, `updateDataInSheet`, dan `deleteDataFromSheet` memakai `LockService.getScriptLock()` untuk mencegah race condition, validasi session konsisten, response distandardkan `{ success, status, message }`, dan mapping kolom Biro Jasa diselaraskan dengan header sheet.
+- **Read path Biro Jasa distabilkan**: `getAllDataForDashboard` menormalkan alias header (`no_kendaraan`→`nomor_kendaraan`, `progres`→`durasi`, `masa_aktif`→`aktif`, `stnk`→`foto_stnk`) agar tabel Database Explorer, modal edit, dan export CSV membaca field yang sama.
+- **Live & fuzzy search Database Explorer** (`#searchAdmin`): ditambahkan `window.KiranaSearch` untuk normalisasi spasi/tanda baca/capital, token matching multi-kata (`ambon hino`), substring/compact matching (`sb36580`→`SB36580G`, `xzu349`→`XZU349R-HKFTBD3`), dan fuzzy ketat hanya untuk token >= 4 karakter dengan similarity >= 75% / selisih maks 1–2.
+- **Search admin lebih responsif**: input memakai `addEventListener('input')` + debounce 180ms (bukan hanya inline `onkeyup`), `window.filterAdminTable` diekspos, kata kunci tidak dihapus saat pindah tab, dan `renderAdminTable()` menerapkan ulang filter setelah data reload.
+- **UI Database Explorer**: tabel `#tbodyJasa` kini punya tombol Hapus (`fa-trash`) yang memanggil `deleteCatalogRow('Biro Jasa', item.row_index)` — aman saat tabel sedang terfilter karena memakai nomor baris sheet, bukan index DOM.
+- **Dokumentasi maintenance**: komentar JSDoc/blok Bahasa Indonesia ditambahkan di fungsi CRUD backend (`addDataToSheet`, `updateDataInSheet`, `deleteDataFromSheet`), handler frontend (`handleForm`, `deleteCatalogRow`, `openEditModal`, `submitEdit`), dan helper dashboard (`switchTab`, `resetVariantPickers`, init picker).
+- **Verifikasi**: `node --check script/Code.js`, inline `<script>` check `script/index.html` & `script/dashboard.html`, dan `git diff --check` hijau; perubahan GAS tetap perlu `clasp push` + redeploy.
+
 ### v2.3.5 - Sidebar Admin, Tabel Anti-Sroll & Endpoint Baru
 - **Navigasi sidebar admin** (`script/index.html`): menu dashboard dipindah ke panel samping kiri — Menu Utama (Analytics & Ringkasan, Order & Transaksi), Tambah Data (6 divisi), Database Explorer (8 item), Aksi Cepat (Export/Import/Broadcast WA), Keluar. Desktop: sidebar sticky `lg:sticky`; mobile: drawer overlay + backdrop + tombol Tutup/Escape (`aria-expanded`/`aria-modal` tersinkron). Semua handler existing (`switchTab`, `switchLogTab`, `exportCurrentTable`, dll) tetap dipakai — tidak ada ID/logic yang diubah.
 - **Permission-aware sidebar**: `syncAdminNavVisibility()` me-*mirror* visibilitas tab explorer (Users, Pengaturan Web, per-divisi) dan tombol aksi mengikuti `ROLE_PERMISSIONS` + aturan tab Pengaturan; `syncAdminNavActive()` menyinkronkan highlight saat tab diganti dari dalam panel.

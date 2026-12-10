@@ -636,7 +636,7 @@
         </div>
 
         <div class="p-6 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 relative">
-          <input type="text" id="searchAdmin" onkeyup="filterAdminTable()" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
+          <input type="text" id="searchAdmin" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
           <i class="fas fa-search absolute left-10 top-1/2 -translate-y-1/2 text-slate-400"></i>
         </div>
         
@@ -1287,6 +1287,79 @@
         .replace(/'/g, '&#39;');
     }
 
+    window.KiranaSearch = (function () {
+      function normalize(s) {
+        return String(s == null ? '' : s)
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim()
+          .replace(/\s+/g, ' ');
+      }
+      function compact(s) { return normalize(s).replace(/\s+/g, ''); }
+      function tokens(s) { var n = normalize(s); return n ? n.split(' ') : []; }
+      function lev(a, b, max) {
+        if (a === b) return 0;
+        var al = a.length, bl = b.length;
+        if (Math.abs(al - bl) > max) return max + 1;
+        var prev = new Array(bl + 1), cur = new Array(bl + 1);
+        for (var j = 0; j <= bl; j++) prev[j] = j;
+        for (var i = 1; i <= al; i++) {
+          cur[0] = i;
+          var rowMin = cur[0];
+          for (j = 1; j <= bl; j++) {
+            var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+            if (cur[j] < rowMin) rowMin = cur[j];
+          }
+          if (rowMin > max) return max + 1;
+          var tmp = prev; prev = cur; cur = tmp;
+        }
+        return prev[bl];
+      }
+      function distLimit(len) { return len >= 8 ? 2 : (len >= 4 ? 1 : 0); }
+      function bestToken(qt, ht) {
+        var best = 0;
+        for (var i = 0; i < ht.length; i++) {
+          var tt = ht[i];
+          if (tt === qt) best = Math.max(best, 6);
+          else if (tt.indexOf(qt) === 0) best = Math.max(best, 5);
+          else if (tt.indexOf(qt) !== -1) best = Math.max(best, 4);
+          else if (tt.length >= 4 && qt.indexOf(tt) !== -1) best = Math.max(best, 4);
+          else if (qt.length >= 4 && tt.length >= 3) {
+            var max = distLimit(Math.max(qt.length, tt.length));
+            if (max > 0) {
+              var dist = lev(qt, tt, max);
+              var longest = Math.max(qt.length, tt.length);
+              if (dist <= max && (longest - dist) / longest >= 0.75) best = Math.max(best, Math.max(1, 4 - dist));
+            }
+          }
+        }
+        return best;
+      }
+      function score(query, text) {
+        var q = normalize(query);
+        if (!q) return 1;
+        var hay = normalize(Array.isArray(text) ? text.join(' ') : text);
+        if (!hay) return 0;
+        var qc = compact(query), hc = compact(hay);
+        var s = 0;
+        if (hay.indexOf(q) !== -1) s += 120 + q.length * 3;
+        else if (qc.length >= 2 && hc.indexOf(qc) !== -1) s += 100 + qc.length * 2;
+        var qt = q.split(' '), ht = tokens(hay), sum = 0;
+        for (var i = 0; i < qt.length; i++) {
+          var b = bestToken(qt[i], ht);
+          if (b <= 0) return 0;
+          sum += b;
+        }
+        s += sum * 12;
+        return s;
+      }
+      function matches(query, text) { return score(query, text) > 0; }
+      return { normalize: normalize, compact: compact, tokens: tokens, score: score, matches: matches };
+    })();
+
     // --- Role-Based Access Control ---
     const ROLE_PERMISSIONS = {
       admin: {
@@ -1750,12 +1823,6 @@
       var activeLabel = document.getElementById('explorerActiveLabel');
       if (activeLabel) activeLabel.textContent = '· ' + (btn.textContent || '').trim();
 
-      const searchInput = document.getElementById('searchAdmin');
-      if (searchInput) {
-        searchInput.value = '';
-        filterAdminTable();
-      }
-
       // Render Users table when switching to Users tab
       if (id === 'logUsers' && window.currentUserSession?.role === 'admin') {
         renderUsersTable();
@@ -1765,6 +1832,9 @@
       if (id === 'logConfig' && window.currentUserSession?.role === 'admin') {
         renderSiteConfigForm();
       }
+
+      const searchInput = document.getElementById('searchAdmin');
+      if (searchInput) filterAdminTable();
 
       // Sembunyikan aksi tabel (Export/Import/Broadcast) saat tab Pengaturan aktif
       var isConfigTab = (id === 'logConfig');
@@ -2493,10 +2563,30 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }
     }
 
+    let adminSearchTimer = null;
+    // Debounce ringan agar filtering tidak berjalan di setiap keystroke.
+    function filterAdminTableDebounced() {
+      clearTimeout(adminSearchTimer);
+      adminSearchTimer = setTimeout(filterAdminTable, 180);
+    }
+
+    // Binding via addEventListener agar tidak bergantung pada atribut inline oninput.
+    function bindAdminSearch() {
+      const input = document.getElementById('searchAdmin');
+      if (!input || input.dataset.searchBound) return;
+      input.dataset.searchBound = '1';
+      input.addEventListener('input', filterAdminTableDebounced);
+    }
+    window.filterAdminTable = filterAdminTable;
+    window.filterAdminTableDebounced = filterAdminTableDebounced;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindAdminSearch);
+    else bindAdminSearch();
+
+    // Filter baris tabel aktif dengan KiranaSearch (normalisasi + token + fuzzy ketat).
     function filterAdminTable() {
       const input = document.getElementById('searchAdmin');
       if (!input) return;
-      const filter = input.value.toUpperCase().trim();
+      const filter = input.value.trim();
 
       let activeTbodyId = '';
       if (!document.getElementById('logDesain').classList.contains('hidden')) {
@@ -2528,12 +2618,12 @@ Natala Studio - Kirana Tanjung Pelakar`;
 
       for (let i = 0; i < trs.length; i++) {
         if (trs[i].classList.contains('no-result-row')) continue;
-        const textToSearch = (trs[i].textContent || trs[i].innerText).toUpperCase();
-        if (textToSearch.includes(filter)) {
-          trs[i].style.display = '';
+        const textToSearch = trs[i].textContent || trs[i].innerText || '';
+        if (KiranaSearch.matches(filter, textToSearch)) {
+          trs[i].style.removeProperty('display');
           foundCount++;
         } else {
-          trs[i].style.display = 'none';
+          trs[i].style.setProperty('display', 'none', 'important');
         }
       }
 
@@ -3086,6 +3176,13 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }).deleteOrderAdmin(rowIndex, window.currentUserSession?.token);
     }
 
+    /**
+     * [BIRO JASA - DELETE/UMUM] Hapus satu baris katalog/berkas.
+     * rowIndex berasal dari item.row_index (nomor baris sheet), BUKAN index DOM,
+     * sehingga tetap benar walaupun tabel sedang terfilter oleh searchAdmin.
+     * @param {string} sheetName Nama sheet kanonis.
+     * @param {number} rowIndex Nomor baris Google Sheets (>=2).
+     */
     function deleteCatalogRow(sheetName, rowIndex) {
       if (!confirm('Hapus data ini dari sheet ' + sheetName + '?')) return;
       google.script.run.withSuccessHandler(function(res) {
@@ -3394,6 +3491,7 @@ Terima kasih.`;
                   <i class="fas fa-file-pdf"></i>
                 </button>
                 <button onclick="openEditModal('Biro Jasa', ${item.row_index})" class="text-green-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteCatalogRow('Biro Jasa', ${item.row_index})" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>
                 <button onclick="previewStnk('${escapeHTML(item.foto_stnk)}')" class="text-indigo-500 hover:scale-110 transition ${item.foto_stnk ? '' : 'hidden'}" title="Lihat STNK"><i class="fas fa-image text-lg"></i></button>
                 <a href="${waLink}" target="_blank" class="text-green-500 hover:scale-110 transition ${waNum ? '' : 'hidden'}" title="Kirim Pengingat via WA"><i class="fab fa-whatsapp text-lg"></i></a>
               </div>
@@ -3436,8 +3534,16 @@ Terima kasih.`;
             + '</div></td></tr>';
         });
         document.getElementById('tbodySurat').innerHTML = hSurat || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data surat</td></tr>';
+
+      filterAdminTable();
     }
 
+    /**
+     * [BIRO JASA - UPDATE/READ] Buka modal edit dan isi semua field dari
+     * window.currentData berdasarkan sheetName + row_index.
+     * @param {string} sheetName Nama sheet kanonis ("Biro Jasa", "IT", dst).
+     * @param {number} rowIndex Nomor baris sheet pada item.row_index.
+     */
     function openEditModal(sheetName, rowIndex) {
       const modal = document.getElementById('editModal');
       const fieldsContainer = document.getElementById('editFields');
@@ -3706,6 +3812,11 @@ Terima kasih.`;
       document.getElementById('containerStnk').innerHTML = '';
     }
 
+    /**
+     * [BIRO JASA - UPDATE/UMUM] Submit form edit ke updateDataInSheet.
+     * Mengirim session.token (bukan username) dan memulihkan tombol simpan.
+     * @param {Event} e Submit event dari #editForm.
+     */
     function submitEdit(e) {
       e.preventDefault();
       const btn = document.getElementById('btnUpdate');
