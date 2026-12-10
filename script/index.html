@@ -3360,6 +3360,8 @@ Masa aktif uji berkala akan berakhir pada tanggal ${item.aktif || 'N/A'}.
 Mohon untuk dapat melakukan perpanjangan sebelum waktunya.
 Terima kasih.`;
           const waLink = `https://wa.me/${fixWA(waNum)}?text=${encodeURIComponent(message)}`;
+          const stnkUrl = String(item.foto_stnk || '').trim();
+          const stnkReady = /^https?:\/\//i.test(stnkUrl);
 
           hJasa += `
           <tr class="hover:bg-slate-50/50 transition ${rowHighlightClass}">
@@ -3379,9 +3381,9 @@ Terima kasih.`;
               <span class="${statusAutoClass} px-3 py-1 rounded-full text-[9px] font-bold border uppercase tracking-tighter">${escapeHTML(statusAuto)}</span>
             </td>
             <td class="px-4 py-5 whitespace-nowrap">
-              ${item.foto_stnk ?
-                `<span class="text-emerald-600 font-bold text-[9px] uppercase tracking-widest flex items-center"><i class="fas fa-check-circle mr-1"></i> Tersedia</span>` :
-                `<span class="text-slate-300 italic text-[9px] uppercase tracking-widest">Kosong</span>`
+              ${stnkReady
+                ? `<button type="button" onclick="previewStnk('${escapeHTML(stnkUrl)}')" class="px-2 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 rounded-lg text-[10px] font-bold uppercase tracking-wide transition flex items-center gap-1" title="Lihat STNK"><i class="fas fa-image"></i> Lihat</button>`
+                : `<button type="button" disabled class="px-2 py-1.5 bg-rose-50 text-rose-300 border border-rose-200 rounded-lg text-[10px] font-bold uppercase tracking-wide cursor-not-allowed flex items-center gap-1" title="STNK belum tersedia"><i class="fas fa-image"></i> Kosong</button>`
               }
             </td>
             <td class="px-4 py-5 text-slate-400 text-[10px] font-bold uppercase tracking-wider">${escapeHTML(item.username || '-')}</td>
@@ -3394,7 +3396,7 @@ Terima kasih.`;
                   <i class="fas fa-file-pdf"></i>
                 </button>
                 <button onclick="openEditModal('Biro Jasa', ${item.row_index})" class="text-green-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
-                <button onclick="previewStnk('${escapeHTML(item.foto_stnk)}')" class="text-indigo-500 hover:scale-110 transition ${item.foto_stnk ? '' : 'hidden'}" title="Lihat STNK"><i class="fas fa-image text-lg"></i></button>
+                <button onclick="deleteCatalogRow('Biro Jasa', ${item.row_index})" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>
                 <a href="${waLink}" target="_blank" class="text-green-500 hover:scale-110 transition ${waNum ? '' : 'hidden'}" title="Kirim Pengingat via WA"><i class="fab fa-whatsapp text-lg"></i></a>
               </div>
             </td>
