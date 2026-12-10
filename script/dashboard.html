@@ -599,8 +599,21 @@
 </style>
 
 <script>
+  /**
+   * [DASHBOARD - INIT] Inisialisasi variant picker saat DOM siap.
+   * Dipanggil sekali pada DOMContentLoaded; initVariantPickers didefinisikan
+   * di index.html (parent) karena dashboard.html di-include ke halaman utama.
+   */
   document.addEventListener('DOMContentLoaded', function () { initVariantPickers(document); });
 
+  /**
+   * [DASHBOARD - UI] Memindahkan tab form tambah data yang aktif.
+   * Menyembunyikan semua .admin-form, menampilkan form tujuan, memindahkan
+   * state aktif ke tombol tab, lalu sinkron ke navigasi admin samping.
+   * @param {string} id ID form yang akan ditampilkan (mis. "formBiroJasa").
+   * @param {HTMLElement} btn Tombol .tab-btn yang diklik.
+   * @returns {void}
+   */
   function switchTab(id, btn) {
     document.querySelectorAll('.admin-form').forEach(f => f.classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
@@ -611,6 +624,13 @@
     if (window.syncAdminNavActive) syncAdminNavActive('forms', id);
   }
 
+  /**
+   * [DASHBOARD - FORM] Reset semua variant picker di dalam sebuah form.
+   * Menghapus tombol buatan initVariantPickers lalu membangun ulang picker
+   * agar nilai varian kembali ke kondisi awal setelah submit/gagal submit.
+   * @param {HTMLFormElement} form Form admin yang berisi .vp-picker.
+   * @returns {void}
+   */
   function resetVariantPickers(form) {
     form.querySelectorAll('.vp-picker').forEach(function (b) {
       delete b.dataset.vpInit;

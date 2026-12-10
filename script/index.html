@@ -3401,6 +3401,7 @@ Terima kasih.`;
                   <i class="fas fa-file-pdf"></i>
                 </button>
                 <button onclick="openEditModal('Biro Jasa', ${item.row_index})" class="text-green-600 hover:scale-110 transition" title="Edit Data"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteCatalogRow('Biro Jasa', ${item.row_index})" class="text-red-500 hover:scale-110 transition" title="Hapus Data"><i class="fas fa-trash"></i></button>
                 <button onclick="previewStnk('${escapeHTML(item.foto_stnk)}')" class="text-indigo-500 hover:scale-110 transition ${item.foto_stnk ? '' : 'hidden'}" title="Lihat STNK"><i class="fas fa-image text-lg"></i></button>
                 <a href="${waLink}" target="_blank" class="text-green-500 hover:scale-110 transition ${waNum ? '' : 'hidden'}" title="Kirim Pengingat via WA"><i class="fab fa-whatsapp text-lg"></i></a>
               </div>
