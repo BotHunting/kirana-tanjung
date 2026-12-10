@@ -1851,12 +1851,6 @@
       var activeLabel = document.getElementById('explorerActiveLabel');
       if (activeLabel) activeLabel.textContent = '· ' + (btn.textContent || '').trim();
 
-      const searchInput = document.getElementById('searchAdmin');
-      if (searchInput) {
-        searchInput.value = '';
-        filterAdminTable();
-      }
-
       // Render Users table when switching to Users tab
       if (id === 'logUsers' && window.currentUserSession?.role === 'admin') {
         renderUsersTable();
@@ -1866,6 +1860,9 @@
       if (id === 'logConfig' && window.currentUserSession?.role === 'admin') {
         renderSiteConfigForm();
       }
+
+      const searchInput = document.getElementById('searchAdmin');
+      if (searchInput) filterAdminTable();
 
       // Sembunyikan aksi tabel (Export/Import/Broadcast) saat tab Pengaturan aktif
       var isConfigTab = (id === 'logConfig');
@@ -3543,6 +3540,8 @@ Terima kasih.`;
             + '</div></td></tr>';
         });
         document.getElementById('tbodySurat').innerHTML = hSurat || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Tidak ada data surat</td></tr>';
+
+      filterAdminTable();
     }
 
     function openEditModal(sheetName, rowIndex) {
