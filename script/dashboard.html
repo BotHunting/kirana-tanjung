@@ -623,32 +623,58 @@
     e.preventDefault();
     const form = document.getElementById(formId);
     const btn = e.submitter;
-    const originalText = btn.innerText;
+    const originalText = btn ? btn.innerText : '';
+    let settled = false;
 
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> MENGIRIM...';
-
-    const formData = {};
-    new FormData(form).forEach((value, key) => formData[key] = value);
-
-    google.script.run.withSuccessHandler(function (res) {
-      if (res.success) {
+    const restoreButton = function () {
+      if (settled || !btn) return;
+      settled = true;
+      btn.disabled = false;
+      btn.innerText = originalText;
+    };
+    const resetFormState = function () {
+      try {
         form.reset();
         resetVariantPickers(form);
-        showToast(res.message);
-        renderAdminTable(); // Refresh table data
-      } else {
-        alert(res.message);
-        resetVariantPickers(form);
+      } catch (err) {
+        console.error('Gagal mereset form:', err);
       }
-      btn.disabled = false;
-      btn.innerText = originalText;
-    }).withFailureHandler(function (err) {
+    };
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i> MENGIRIM...';
+    }
+
+    try {
+      const formData = {};
+      new FormData(form).forEach((value, key) => formData[key] = value);
+
+      google.script.run.withSuccessHandler(function (res) {
+        try {
+          if (res && res.success) {
+            resetFormState();
+            showToast(res.message);
+            loadAdminData(); // Refresh table data
+          } else {
+            alert((res && res.message) || 'Gagal menyimpan data.');
+            resetVariantPickers(form);
+          }
+        } finally {
+          restoreButton();
+        }
+      }).withFailureHandler(function (err) {
+        try {
+          alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
+          resetVariantPickers(form);
+        } finally {
+          restoreButton();
+        }
+      }).addDataToSheet(sheetName, formData, window.currentUserSession?.token);
+    } catch (err) {
       alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
-      resetVariantPickers(form);
-      btn.disabled = false;
-      btn.innerText = originalText;
-    }).addDataToSheet(sheetName, formData, window.currentUserSession?.username);
+      restoreButton();
+    }
   }
 
 </script>

@@ -328,7 +328,7 @@ function addDataToSheet(sheetName, formData, sessionToken) {
       rowData = [timestamp, formData.deskripsi, formData.harga, formData.ikon, formData.whatsapp, formData.status, formData.keterangan, formData.min_order];
     } else if (sheetName === "Boutique") {
       rowData = [formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status, formData.pic_id || '', formData.tipe_order || '', formData.varian || ''];
-    } else if (sheetName === "Biro Jasa") {
+    } else if (sheetName.toLowerCase() === "biro jasa") {
       rowData = [timestamp, formData.layanan, formData.nama, formData.merek, formData.type, formData.nomor_kendaraan, formData.deskripsi, formData.durasi, formData.whatsapp, formData.aktif, formData.foto_stnk, username || ""];
     } else {
       throw new Error("Sheet tidak didukung: " + sheetName);
