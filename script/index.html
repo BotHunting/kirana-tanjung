@@ -669,7 +669,7 @@
         </div>
 
         <div class="p-6 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 relative">
-          <input type="text" id="searchAdmin" oninput="filterAdminTableDebounced()" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
+          <input type="text" id="searchAdmin" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
           <i class="fas fa-search absolute left-10 top-1/2 -translate-y-1/2 text-slate-400"></i>
         </div>
         
@@ -1359,9 +1359,14 @@
           if (tt === qt) best = Math.max(best, 6);
           else if (tt.indexOf(qt) === 0) best = Math.max(best, 5);
           else if (tt.indexOf(qt) !== -1) best = Math.max(best, 4);
+          else if (tt.length >= 4 && qt.indexOf(tt) !== -1) best = Math.max(best, 4);
           else if (qt.length >= 4 && tt.length >= 3) {
             var max = distLimit(Math.max(qt.length, tt.length));
-            if (max > 0 && lev(qt, tt, max) <= max) best = Math.max(best, Math.max(1, 4 - max));
+            if (max > 0) {
+              var dist = lev(qt, tt, max);
+              var longest = Math.max(qt.length, tt.length);
+              if (dist <= max && (longest - dist) / longest >= 0.75) best = Math.max(best, Math.max(1, 4 - dist));
+            }
           }
         }
         return best;
@@ -2592,11 +2597,25 @@ Natala Studio - Kirana Tanjung Pelakar`;
     }
 
     let adminSearchTimer = null;
+    // Debounce ringan agar filtering tidak berjalan di setiap keystroke.
     function filterAdminTableDebounced() {
       clearTimeout(adminSearchTimer);
       adminSearchTimer = setTimeout(filterAdminTable, 180);
     }
 
+    // Binding via addEventListener agar tidak bergantung pada atribut inline oninput.
+    function bindAdminSearch() {
+      const input = document.getElementById('searchAdmin');
+      if (!input || input.dataset.searchBound) return;
+      input.dataset.searchBound = '1';
+      input.addEventListener('input', filterAdminTableDebounced);
+    }
+    window.filterAdminTable = filterAdminTable;
+    window.filterAdminTableDebounced = filterAdminTableDebounced;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindAdminSearch);
+    else bindAdminSearch();
+
+    // Filter baris tabel aktif dengan KiranaSearch (normalisasi + token + fuzzy ketat).
     function filterAdminTable() {
       const input = document.getElementById('searchAdmin');
       if (!input) return;
@@ -2634,10 +2653,10 @@ Natala Studio - Kirana Tanjung Pelakar`;
         if (trs[i].classList.contains('no-result-row')) continue;
         const textToSearch = trs[i].textContent || trs[i].innerText || '';
         if (KiranaSearch.matches(filter, textToSearch)) {
-          trs[i].style.display = '';
+          trs[i].style.removeProperty('display');
           foundCount++;
         } else {
-          trs[i].style.display = 'none';
+          trs[i].style.setProperty('display', 'none', 'important');
         }
       }
 
