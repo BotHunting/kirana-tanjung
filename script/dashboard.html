@@ -619,6 +619,15 @@
     initVariantPickers(form);
   }
 
+  /**
+   * [BIRO JASA - CREATE/UMUM] Submit form tambah data ke addDataToSheet.
+   * Button selalu dipulihkan di success/failure handler; form di-reset hanya
+   * saat sukses lalu tabel admin direload. Parameter ke-3 wajib session.token
+   * (bukan username) karena backend memvalidasi via requireSession.
+   * @param {Event} e Submit event.
+   * @param {string} sheetName Nama sheet kanonis (mis. "Biro Jasa").
+   * @param {string} formId ID form yang di-submit.
+   */
   function handleForm(e, sheetName, formId) {
     e.preventDefault();
     const form = document.getElementById(formId);
@@ -648,7 +657,7 @@
       resetVariantPickers(form);
       btn.disabled = false;
       btn.innerText = originalText;
-    }).addDataToSheet(sheetName, formData, window.currentUserSession?.username);
+    }).addDataToSheet(sheetName, formData, window.currentUserSession?.token);
   }
 
 </script>

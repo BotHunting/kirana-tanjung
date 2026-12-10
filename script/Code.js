@@ -293,7 +293,18 @@ function setOptionalUrlCols(sheet, row, formData) {
   } catch (e) { /* abaikan */ }
 }
 
-// Fungsi untuk menyimpan data dari Dashboard ke Spreadsheet
+/**
+ * [BIRO JASA - CREATE/UMUM] Menyimpan satu baris data baru ke sheet tujuan.
+ * Untuk sheet "Biro Jasa" urutan kolom wajib: Timestamp, Layanan, Nama, Merek,
+ * Type, No. Kendaraan, Deskripsi, Progres, WhatsApp, Masa Aktif, STNK, Username.
+ * Menggunakan LockService agar appendRow tidak bentrok saat request bersamaan.
+ * @param {string} sheetName Nama sheet kanonis (mis. "Biro Jasa").
+ * @param {Object} formData Payload form; untuk Biro Jasa memakai key layanan,
+ *   nama, merek, type, nomor_kendaraan, deskripsi, durasi, whatsapp, aktif,
+ *   foto_stnk.
+ * @param {string} sessionToken Token sesi dari login; divalidasi via requireSession.
+ * @returns {{success:boolean,status:string,message:string}} Status 'success'|'error'.
+ */
 function addDataToSheet(sheetName, formData, sessionToken) {
   try {
     const session = requireSession(sessionToken);
@@ -328,7 +339,7 @@ function addDataToSheet(sheetName, formData, sessionToken) {
       rowData = [timestamp, formData.deskripsi, formData.harga, formData.ikon, formData.whatsapp, formData.status, formData.keterangan, formData.min_order];
     } else if (sheetName === "Boutique") {
       rowData = [formData.judul, formData.kategori, formData.deskripsi, formData.harga, formData.min_order, formData.gambar_url, formData.status, formData.pic_id || '', formData.tipe_order || '', formData.varian || ''];
-    } else if (sheetName === "Biro Jasa") {
+    } else if (sheetName.toLowerCase() === "biro jasa") {
       rowData = [timestamp, formData.layanan, formData.nama, formData.merek, formData.type, formData.nomor_kendaraan, formData.deskripsi, formData.durasi, formData.whatsapp, formData.aktif, formData.foto_stnk, username || ""];
     } else {
       throw new Error("Sheet tidak didukung: " + sheetName);
@@ -347,15 +358,30 @@ function addDataToSheet(sheetName, formData, sessionToken) {
     }
     if (rowData.length > lastCol) rowData = rowData.slice(0, lastCol);
 
-    sheet.appendRow(rowData);
-    setOptionalUrlCols(sheet, sheet.getLastRow(), formData);
-    return { success: true, message: "Data berhasil ditambahkan ke " + sheetName };
+    const lock = LockService.getScriptLock();
+    try {
+      lock.waitLock(30000);
+      sheet.appendRow(rowData);
+      setOptionalUrlCols(sheet, sheet.getLastRow(), formData);
+    } finally {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+    return { success: true, status: 'success', message: "Data berhasil ditambahkan ke " + sheetName };
   } catch (e) {
     console.error("Add data error:", e);
-    return { success: false, message: e.toString() };
+    return { success: false, status: 'error', message: e.toString() };
   }
 }
 
+/**
+ * [BIRO JASA - DELETE/UMUM] Menghapus satu baris data berdasarkan row_index sheet.
+ * rowIndex adalah nomor baris absolut di Google Sheets (bukan index DOM), sehingga
+ * aman dipakai saat tabel frontend sedang terfilter. Mutasi dibungkus LockService.
+ * @param {string} sheetName Nama sheet kanonis.
+ * @param {number|string} rowIndex Nomor baris sheet (>=2).
+ * @param {string} sessionToken Token sesi; wajib punya izin canDeleteData.
+ * @returns {{success:boolean,status:string,message:string}}
+ */
 function deleteDataFromSheet(sheetName, rowIndex, sessionToken) {
   try {
     const session = requireSession(sessionToken);
@@ -369,15 +395,31 @@ function deleteDataFromSheet(sheetName, rowIndex, sessionToken) {
     if (!Number.isInteger(row) || row < 2 || row > sheet.getLastRow()) {
       throw new Error("Nomor baris data tidak valid");
     }
-    sheet.deleteRow(row);
-    return { success: true, message: "Data berhasil dihapus." };
+    const lock = LockService.getScriptLock();
+    try {
+      lock.waitLock(30000);
+      sheet.deleteRow(row);
+    } finally {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+    return { success: true, status: 'success', message: "Data berhasil dihapus." };
   } catch (e) {
     console.error("Delete data error:", e);
-    return { success: false, message: "Gagal menghapus data: " + e.toString() };
+    return { success: false, status: 'error', message: "Gagal menghapus data: " + e.toString() };
   }
 }
 
-// Fungsi untuk memperbarui data yang sudah ada
+/**
+ * [BIRO JASA - UPDATE/UMUM] Memperbarui baris data existing di sheet tujuan.
+ * Untuk "Biro Jasa", kolom 2-12 ditulis ulang sesuai urutan header (Timestamp di
+ * kolom 1 tidak diubah). Username/petugas selalu diambil dari session, bukan input.
+ * Seluruh penulisan range dibungkus LockService untuk mencegah race condition.
+ * @param {string} sheetName Nama sheet kanonis.
+ * @param {number|string} rowIndex Nomor baris sheet (>=2).
+ * @param {Object} formData Payload edit; Biro Jasa memakai key yang sama dengan create.
+ * @param {string} sessionToken Token sesi; wajib punya izin edit per divisi.
+ * @returns {{success:boolean,status:string,message:string}}
+ */
 function updateDataInSheet(sheetName, rowIndex, formData, sessionToken) {
   try {
     const session = requireSession(sessionToken);
@@ -406,6 +448,9 @@ function updateDataInSheet(sheetName, rowIndex, formData, sessionToken) {
       throw new Error("Nomor baris data tidak valid");
     }
 
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
     // Mapping kolom sesuai struktur (Kolom 1 adalah Timestamp, jangan diubah)
     let rowData = [];
     const lname = sheetName.toLowerCase();
@@ -441,10 +486,13 @@ function updateDataInSheet(sheetName, rowIndex, formData, sessionToken) {
     }
 
     setOptionalUrlCols(sheet, row, formData);
-    return { success: true, message: "Data berhasil diperbarui!" };
+    } finally {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+    return { success: true, status: 'success', message: "Data berhasil diperbarui!" };
   } catch (e) {
     console.error("Update data error:", e);
-    return { success: false, message: "Gagal memperbarui data: " + e.toString() };
+    return { success: false, status: 'error', message: "Gagal memperbarui data: " + e.toString() };
   }
 }
 
@@ -547,6 +595,15 @@ function getAllDataForDashboard(sessionToken) {
   const isStaff = userRole === 'admin' || userRole === 'staff';
 
   let biroJasaData = getSheetData(ss, "Biro Jasa");
+
+  // Normalisasi alias header Biro Jasa agar frontend selalu dapat key stabil
+  // (sheet lama memakai "No. Kendaraan"/"Progres"/"Masa Aktif"/"STNK").
+  biroJasaData.forEach(function (item) {
+    item.nomor_kendaraan = item.nomor_kendaraan || item.no_kendaraan || '';
+    item.durasi = item.durasi || item.progres || item.status || '';
+    item.aktif = item.aktif || item.masa_aktif || '';
+    item.foto_stnk = item.foto_stnk || item.stnk || '';
+  });
 
   // Filter data for user role - only show their own data based on username column (Kolom L)
   if (userRole === 'user' && username) {
