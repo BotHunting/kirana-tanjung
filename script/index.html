@@ -267,9 +267,10 @@
         <!-- Global Search (tampil di semua ukuran layar) -->
         <div class="flex-1 max-w-xl mx-2 sm:mx-4 min-w-0">
           <div class="relative w-full">
-            <input type="text" id="mpSearch" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off"
+            <input type="text" id="mpSearch" placeholder="Cari produk, jasa, atau no. polisi/uji..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mpSearchDropdown" aria-autocomplete="list"
               class="w-full pl-11 pr-4 py-2.5 bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-full text-xs font-semibold outline-none focus:ring-2 focus:ring-blue-500 transition">
             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <div id="mpSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-2 z-[130] bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden" role="listbox" aria-label="Hasil pencarian"></div>
           </div>
         </div>
 
@@ -376,7 +377,7 @@
           <p class="text-slate-400 text-xs font-medium mt-2">Pantau progres pengurusan dokumen & kendaraan Anda.</p>
         </div>
         <div class="relative w-full md:w-80">
-          <input type="text" id="mpTrackingSearch" placeholder="Cari no. kendaraan / nama..." autocomplete="off" oninput="mpRenderTracking()"
+          <input type="text" id="mpTrackingSearch" placeholder="Cari no. kendaraan / nama..." autocomplete="off" oninput="mpRenderTrackingDebounced()"
             class="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition font-medium text-xs rounded-2xl dark:text-white">
           <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
         </div>
@@ -443,6 +444,38 @@
               <button id="mpDirectWaBtn" onclick="mpOrderDirect()" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2.5 min-h-[46px] rounded-xl font-bold text-xs tracking-wide transition inline-flex items-center justify-center gap-2 text-center leading-tight shadow-lg shadow-green-100 dark:shadow-none">
                 <i class="fab fa-whatsapp"></i> <span id="mpDirectWaLabel">Pesan via WA</span>
               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Detail Berkas Biro Jasa -->
+    <div id="mpTrackingModal" class="fixed inset-0 z-[115] hidden">
+      <div class="absolute inset-0 modal-backdrop" onclick="mpCloseTracking()"></div>
+      <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center p-0 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg max-h-[92vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-2xl relative z-10 overflow-hidden flex flex-col">
+          <button onclick="mpCloseTracking()" class="absolute top-4 right-4 z-20 bg-slate-900/80 hover:bg-slate-900 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition"><i class="fas fa-times"></i></button>
+          <div class="p-6 overflow-y-auto space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span id="mpTrackBadge" class="inline-block px-3 py-1 rounded-full text-[9px] font-900 uppercase tracking-widest text-white shadow bg-blue-500">STATUS</span>
+                <h3 id="mpTrackTitle" class="text-xl font-extrabold leading-snug text-slate-900 dark:text-white tracking-tight mt-2"></h3>
+                <p id="mpTrackSub" class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1"></p>
+              </div>
+            </div>
+            <p id="mpTrackDesc" class="text-xs font-medium text-slate-500 dark:text-slate-300 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Layanan</p><p id="mpTrackLayanan" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Status</p><p id="mpTrackStatus" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">No. Kendaraan</p><p id="mpTrackKendaraan" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Pemilik</p><p id="mpTrackPemilik" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Merek</p><p id="mpTrackMerek" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+              <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Type</p><p id="mpTrackType" class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mt-1"></p></div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+              <button onclick="mpTrackOpenList()" class="flex-1 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition inline-flex items-center justify-center gap-2"><i class="fas fa-magnifying-glass-location"></i>Lihat di Lacak Berkas</button>
+              <a id="mpTrackWa" href="#" target="_blank" class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-xl font-bold text-[10px] uppercase tracking-widest transition inline-flex items-center justify-center gap-2 shadow-lg shadow-green-100"><i class="fab fa-whatsapp"></i>Tanya via WA</a>
             </div>
           </div>
         </div>
@@ -636,7 +669,7 @@
         </div>
 
         <div class="p-6 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 relative">
-          <input type="text" id="searchAdmin" onkeyup="filterAdminTable()" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
+          <input type="text" id="searchAdmin" oninput="filterAdminTableDebounced()" placeholder="Cari data di tabel aktif..." autocomplete="off" class="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition font-medium text-sm dark:text-white">
           <i class="fas fa-search absolute left-10 top-1/2 -translate-y-1/2 text-slate-400"></i>
         </div>
         
@@ -1286,6 +1319,74 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+
+    window.KiranaSearch = (function () {
+      function normalize(s) {
+        return String(s == null ? '' : s)
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim()
+          .replace(/\s+/g, ' ');
+      }
+      function compact(s) { return normalize(s).replace(/\s+/g, ''); }
+      function tokens(s) { var n = normalize(s); return n ? n.split(' ') : []; }
+      function lev(a, b, max) {
+        if (a === b) return 0;
+        var al = a.length, bl = b.length;
+        if (Math.abs(al - bl) > max) return max + 1;
+        var prev = new Array(bl + 1), cur = new Array(bl + 1);
+        for (var j = 0; j <= bl; j++) prev[j] = j;
+        for (var i = 1; i <= al; i++) {
+          cur[0] = i;
+          var rowMin = cur[0];
+          for (j = 1; j <= bl; j++) {
+            var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+            if (cur[j] < rowMin) rowMin = cur[j];
+          }
+          if (rowMin > max) return max + 1;
+          var tmp = prev; prev = cur; cur = tmp;
+        }
+        return prev[bl];
+      }
+      function distLimit(len) { return len >= 8 ? 2 : (len >= 4 ? 1 : 0); }
+      function bestToken(qt, ht) {
+        var best = 0;
+        for (var i = 0; i < ht.length; i++) {
+          var tt = ht[i];
+          if (tt === qt) best = Math.max(best, 6);
+          else if (tt.indexOf(qt) === 0) best = Math.max(best, 5);
+          else if (tt.indexOf(qt) !== -1) best = Math.max(best, 4);
+          else if (qt.length >= 4 && tt.length >= 3) {
+            var max = distLimit(Math.max(qt.length, tt.length));
+            if (max > 0 && lev(qt, tt, max) <= max) best = Math.max(best, Math.max(1, 4 - max));
+          }
+        }
+        return best;
+      }
+      function score(query, text) {
+        var q = normalize(query);
+        if (!q) return 1;
+        var hay = normalize(Array.isArray(text) ? text.join(' ') : text);
+        if (!hay) return 0;
+        var qc = compact(query), hc = compact(hay);
+        var s = 0;
+        if (hay.indexOf(q) !== -1) s += 120 + q.length * 3;
+        else if (qc.length >= 2 && hc.indexOf(qc) !== -1) s += 100 + qc.length * 2;
+        var qt = q.split(' '), ht = tokens(hay), sum = 0;
+        for (var i = 0; i < qt.length; i++) {
+          var b = bestToken(qt[i], ht);
+          if (b <= 0) return 0;
+          sum += b;
+        }
+        s += sum * 12;
+        return s;
+      }
+      function matches(query, text) { return score(query, text) > 0; }
+      return { normalize: normalize, compact: compact, tokens: tokens, score: score, matches: matches };
+    })();
 
     // --- Role-Based Access Control ---
     const ROLE_PERMISSIONS = {
@@ -2493,10 +2594,16 @@ Natala Studio - Kirana Tanjung Pelakar`;
       }
     }
 
+    let adminSearchTimer = null;
+    function filterAdminTableDebounced() {
+      clearTimeout(adminSearchTimer);
+      adminSearchTimer = setTimeout(filterAdminTable, 180);
+    }
+
     function filterAdminTable() {
       const input = document.getElementById('searchAdmin');
       if (!input) return;
-      const filter = input.value.toUpperCase().trim();
+      const filter = input.value.trim();
 
       let activeTbodyId = '';
       if (!document.getElementById('logDesain').classList.contains('hidden')) {
@@ -2528,8 +2635,8 @@ Natala Studio - Kirana Tanjung Pelakar`;
 
       for (let i = 0; i < trs.length; i++) {
         if (trs[i].classList.contains('no-result-row')) continue;
-        const textToSearch = (trs[i].textContent || trs[i].innerText).toUpperCase();
-        if (textToSearch.includes(filter)) {
+        const textToSearch = trs[i].textContent || trs[i].innerText || '';
+        if (KiranaSearch.matches(filter, textToSearch)) {
           trs[i].style.display = '';
           foundCount++;
         } else {
@@ -3920,6 +4027,7 @@ Terima kasih.`;
     var mpCart = loadCart();
     var currentItem = null;
     var currentVariant = '';
+    var currentTracking = null;
     var groupMeta = {};
 
     // ---------- helpers ----------
@@ -4036,10 +4144,10 @@ Terima kasih.`;
 
     // ---------- filtering / sorting ----------
     function matchQuery(item, q) {
-      if (!q) return true;
-      q = q.toLowerCase();
-      var hay = [item.judul, item.deskripsi, item.kategori, item.layanan, item.varian].join(' ').toLowerCase();
-      return hay.indexOf(q) !== -1;
+      return KiranaSearch.matches(q, [
+        item.judul, item.layanan, item.deskripsi, item.kategori,
+        item.varian, item.status, divisiLabel(item)
+      ]);
     }
     function matchTipe(item, key) {
       if (key === 'semua') return true;
@@ -4171,6 +4279,112 @@ Terima kasih.`;
       grid.classList.remove('hidden');
       empty.classList.toggle('hidden', total > 0);
     }
+
+    // ---------- live search ----------
+    var mpSearchTimer = null;
+    var mpTrackingTimer = null;
+    var mpSearchDocs = [];
+    var mpSuggestActive = -1;
+
+    function buildSearchDocs() {
+      var docs = [];
+      allCatalogItems().forEach(function (item) {
+        docs.push({
+          kind: 'catalog', id: item.id, item: item,
+          title: item.judul || item.layanan || '-',
+          category: divisiLabel(item),
+          desc: item.deskripsi || item.layanan || item.kategori || '',
+          text: [item.judul, item.layanan, item.deskripsi, item.kategori, item.varian, item.status, divisiLabel(item)].join(' ')
+        });
+      });
+      (mpData.trackingBiroJasa || []).forEach(function (item) {
+        docs.push({
+          kind: 'tracking', id: item.id, item: item,
+          title: (item.nomor_kendaraan ? item.nomor_kendaraan + ' — ' : '') + (item.layanan || 'Berkas'),
+          category: 'BIRO JASA',
+          desc: [item.merek, item.type, item.deskripsi].filter(Boolean).join(' • '),
+          text: [item.judul, item.layanan, item.nomor_kendaraan, item.nama_pemilik, item.merek, item.type, item.deskripsi, item.status, 'berkas'].join(' ')
+        });
+      });
+      return docs;
+    }
+    function docScore(doc, q) {
+      var s = KiranaSearch.score(q, doc.text);
+      if (s > 0 && KiranaSearch.score(q, doc.title) > 0) s += 25;
+      return s;
+    }
+    function highlightSearchText(text, q) {
+      var safe = esc(text == null ? '' : text);
+      var toks = KiranaSearch.tokens(q);
+      toks.forEach(function (t) {
+        if (t.length < 2) return;
+        var re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        safe = safe.replace(re, '<mark class="bg-yellow-200 dark:bg-yellow-500/30 text-inherit px-0.5 rounded">$1</mark>');
+      });
+      return safe;
+    }
+    function hideSearchSuggestions() {
+      var box = document.getElementById('mpSearchDropdown');
+      var input = document.getElementById('mpSearch');
+      if (box) box.classList.add('hidden');
+      if (input) input.setAttribute('aria-expanded', 'false');
+      mpSuggestActive = -1;
+    }
+    function renderSearchSuggestions() {
+      var input = document.getElementById('mpSearch');
+      var box = document.getElementById('mpSearchDropdown');
+      if (!input || !box) return;
+      var q = input.value.trim();
+      if (q.length < 2) { hideSearchSuggestions(); return; }
+      var scored = [];
+      mpSearchDocs.forEach(function (doc) {
+        var s = docScore(doc, q);
+        if (s > 0) scored.push({ doc: doc, score: s });
+      });
+      scored.sort(function (a, b) { return b.score - a.score; });
+      scored = scored.slice(0, 10);
+      if (!scored.length) {
+        box.innerHTML = '<div class="px-4 py-4 text-center text-[10px] font-800 uppercase tracking-widest text-slate-400">Tidak ada hasil untuk “' + esc(q) + '”</div>';
+        box.classList.remove('hidden');
+        input.setAttribute('aria-expanded', 'true');
+        return;
+      }
+      box.innerHTML = '<div class="px-4 py-2 text-[9px] font-900 uppercase tracking-widest text-slate-400 border-b border-slate-100 dark:border-slate-800">Hasil pencarian</div>' +
+        scored.map(function (r, idx) {
+          var d = r.doc;
+          return '<button type="button" role="option" aria-selected="false" data-kind="' + d.kind + '" data-id="' + esc(d.id) + '" onclick="mpSearchPick(\'' + d.kind + '\',\'' + esc(d.id) + '\')" class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/70 flex items-start gap-3 border-b border-slate-50 dark:border-slate-800/60 last:border-0">' +
+            '<span class="shrink-0 mt-0.5 px-2 py-1 rounded-md text-[8px] font-900 uppercase tracking-wider bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800">' + esc(d.category || 'ITEM') + '</span>' +
+            '<span class="min-w-0 flex-1">' +
+              '<span class="block text-xs font-800 text-slate-800 dark:text-slate-100 leading-snug">' + highlightSearchText(d.title, q) + '</span>' +
+              (d.desc ? '<span class="block text-[10px] font-semibold text-slate-400 mt-0.5 truncate">' + highlightSearchText(d.desc, q) + '</span>' : '') +
+            '</span>' +
+            '<i class="fas fa-chevron-right text-[10px] text-slate-300 mt-1.5"></i>' +
+          '</button>';
+        }).join('');
+      box.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+      box.querySelectorAll('[role="option"]').forEach(function (el, i) {
+        el.setAttribute('data-suggest-index', i);
+      });
+    }
+    function scheduleMpSearch() {
+      clearTimeout(mpSearchTimer);
+      mpSearchTimer = setTimeout(function () {
+        var input = document.getElementById('mpSearch');
+        state.q = input ? input.value : '';
+        renderGrid();
+        renderSearchSuggestions();
+      }, 180);
+    }
+    function mpOpenTrackingById(id) {
+      var item = (mpData.trackingBiroJasa || []).find(function (x) { return x.id === id; });
+      if (item && window.mpOpenTracking) window.mpOpenTracking(item);
+    }
+    window.mpSearchPick = function (kind, id) {
+      hideSearchSuggestions();
+      if (kind === 'tracking') mpOpenTrackingById(id);
+      else mpOpenProduct(id);
+    };
 
     // ---------- product modal ----------
     window.mpOpenProduct = function (id) {
@@ -4488,21 +4702,63 @@ Terima kasih.`;
         '</div>';
     }
     window.mpRenderTracking = function () {
-      var q = (document.getElementById('mpTrackingSearch').value || '').toLowerCase();
+      var q = (document.getElementById('mpTrackingSearch').value || '').trim();
       var list = document.getElementById('mpTrackingList');
       var items = mpData.trackingBiroJasa || [];
       var filtered = items;
       if (q) {
-        filtered = items.filter(function (i) {
-          return [i.nomor_kendaraan, i.nama_pemilik, i.layanan, i.deskripsi].join(' ').toLowerCase().indexOf(q) !== -1;
-        });
+        filtered = items.map(function (i) {
+          return { item: i, score: KiranaSearch.score(q, [i.nomor_kendaraan, i.nama_pemilik, i.layanan, i.merek, i.type, i.deskripsi, i.status].join(' ')) };
+        }).filter(function (r) { return r.score > 0; })
+          .sort(function (a, b) { return b.score - a.score; })
+          .map(function (r) { return r.item; });
       } else {
-        filtered = items.slice(0, 10); // tampil 10 terbaru dulu
+        filtered = items.slice(0, 10);
       }
       list.innerHTML = filtered.length ? filtered.map(trackingCard).join('') :
         '<div class="col-span-full py-14 text-center text-slate-400 text-xs font-bold uppercase tracking-widest"><i class="fas fa-folder-open text-3xl mb-3 block text-slate-200"></i>Berkas tidak ditemukan</div>';
       var note = document.getElementById('mpTrackingNote');
       if (note) note.textContent = q ? (filtered.length + ' hasil pencarian') : (items.length > 10 ? 'Menampilkan 10 berkas terbaru — ketik untuk mencari' : '');
+    };
+    window.mpRenderTrackingDebounced = function () {
+      clearTimeout(mpTrackingTimer);
+      mpTrackingTimer = setTimeout(function () { window.mpRenderTracking(); }, 180);
+    };
+
+    window.mpOpenTracking = function (item) {
+      if (!item) return;
+      currentTracking = item;
+      var s = String(item.status || 'ON PROCESS').toUpperCase();
+      var color = s === 'SELESAI' ? 'bg-emerald-500' : s === 'DITOLAK' ? 'bg-rose-500' : (s === 'ON PROCESS' || s === 'PROSES') ? 'bg-amber-500' : 'bg-blue-500';
+      document.getElementById('mpTrackBadge').textContent = s === 'ON PROCESS' ? 'PROSES' : s;
+      document.getElementById('mpTrackBadge').className = 'inline-block px-3 py-1 rounded-full text-[9px] font-900 uppercase tracking-widest text-white shadow ' + color;
+      document.getElementById('mpTrackTitle').textContent = item.nomor_kendaraan || item.layanan || 'Detail Berkas';
+      document.getElementById('mpTrackSub').textContent = 'Layanan ' + (item.layanan || 'Biro Jasa') + ' • Divisi Biro Jasa';
+      document.getElementById('mpTrackDesc').textContent = item.deskripsi || 'Tidak ada detail tambahan.';
+      document.getElementById('mpTrackLayanan').textContent = item.layanan || '-';
+      document.getElementById('mpTrackStatus').textContent = s;
+      document.getElementById('mpTrackKendaraan').textContent = item.nomor_kendaraan || '-';
+      document.getElementById('mpTrackPemilik').textContent = item.nama_pemilik || '-';
+      document.getElementById('mpTrackMerek').textContent = item.merek || '-';
+      document.getElementById('mpTrackType').textContent = item.type || '-';
+      var pic = picOf(item.pic_id);
+      var waMsg = encodeURIComponent('Halo, saya ingin menanyakan status layanan ' + (item.layanan || '') + ' untuk kendaraan ' + (item.nomor_kendaraan || '-') + ' a.n. ' + (item.nama_pemilik || '-') + '.');
+      document.getElementById('mpTrackWa').href = 'https://wa.me/' + waNumber(pic) + '?text=' + waMsg;
+      document.getElementById('mpTrackingModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+    window.mpCloseTracking = function () {
+      document.getElementById('mpTrackingModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentTracking = null;
+    };
+    window.mpTrackOpenList = function () {
+      if (!currentTracking) return;
+      var q = currentTracking.nomor_kendaraan || currentTracking.nama_pemilik || currentTracking.layanan || '';
+      mpCloseTracking();
+      var input = document.getElementById('mpTrackingSearch');
+      if (input && q) { input.value = q; mpRenderTracking(); }
+      navigateToSection('tracking');
     };
 
     // ---------- site config (sheet "Pengaturan") ----------
@@ -4556,9 +4812,11 @@ Terima kasih.`;
       google.script.run
         .withSuccessHandler(function (data) {
           mpData = data || mpData;
+          mpSearchDocs = buildSearchDocs();
           applySiteConfig(mpData.siteConfig);
           renderGrid();
           mpRenderTracking();
+          renderSearchSuggestions();
         })
         .withFailureHandler(function (err) {
           var el = document.getElementById('mpLoading');
@@ -4579,7 +4837,33 @@ Terima kasih.`;
       }
 
       var s1 = document.getElementById('mpSearch');
-      if (s1) s1.addEventListener('input', function () { state.q = s1.value; renderGrid(); });
+      if (s1) {
+        s1.addEventListener('input', scheduleMpSearch);
+        s1.addEventListener('focus', renderSearchSuggestions);
+        s1.addEventListener('keydown', function (e) {
+          var box = document.getElementById('mpSearchDropdown');
+          var opts = box ? box.querySelectorAll('[role="option"]') : [];
+          if (e.key === 'Escape') { hideSearchSuggestions(); return; }
+          if (!opts.length) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            mpSuggestActive = e.key === 'ArrowDown' ? (mpSuggestActive + 1) % opts.length : (mpSuggestActive - 1 + opts.length) % opts.length;
+            opts.forEach(function (el, i) {
+              el.classList.toggle('bg-slate-100', i === mpSuggestActive);
+              el.classList.toggle('dark:bg-slate-800', i === mpSuggestActive);
+            });
+            opts[mpSuggestActive].scrollIntoView({ block: 'nearest' });
+          } else if (e.key === 'Enter') {
+            var idx = mpSuggestActive >= 0 ? mpSuggestActive : 0;
+            var el = opts[idx];
+            if (el) mpSearchPick(el.getAttribute('data-kind'), el.getAttribute('data-id'));
+          }
+        });
+        document.addEventListener('click', function (e) {
+          var wrap = s1.closest('.relative');
+          if (wrap && !wrap.contains(e.target)) hideSearchSuggestions();
+        });
+      }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
