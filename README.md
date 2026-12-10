@@ -677,6 +677,13 @@ Username,Password,Nama,NIK,Alamat,Role
 
 ## 🔄 Version History
 
+### v2.3.6 - Endpoint GAS Baru, Hardening CRUD Biro Jasa, Live Fuzzy Search & Dokumentasi
+- **Endpoint `/exec` terbaru diterapkan** (PR #19): `gas-endpoint.txt` diperbarui lalu `npm run sync:gas` menyinkronkan fallback iframe `index.html` & `www/index.html`, copy `www/gas-endpoint.txt`, dan `flutter/lib/config.dart` (`AppConfig.databaseUrl`).
+- **Fix tambah Biro Jasa** (PR #16): form admin mengirim `currentUserSession.token` (bukan `username`) ke `addDataToSheet`, sehingga `requireSession()` valid dan tombol submit tidak nyangkut di `MENGIRIM...`; pengecekan sheet `Biro jasa`/`Biro Jasa` case-insensitive.
+- **Live & fuzzy search** (PR #17): `window.KiranaSearch` untuk normalisasi + token matching + fuzzy ketat; header `#mpSearch` dapat suggestion live, `#searchAdmin` memakai debounce + binding `input`, filter bertahan saat pindah tab/reload, dan hasil Biro Jasa membuka modal detail/lacak berkas.
+- **Hardening CRUD Biro Jasa** (PR #18): `addDataToSheet`/`updateDataInSheet`/`deleteDataFromSheet` memakai `LockService`, response `{ success, status, message }`, validasi session konsisten, alias header Biro Jasa dinormalisasi untuk read/edit/export, tombol Hapus ditambahkan di `#tbodyJasa` berbasis `row_index`, dan fungsi CRUD diberi JSDoc.
+- **Verifikasi**: `node --check`, inline `<script>` check, `git diff --check`, dan `npm run sync:gas` hijau; perubahan GAS tetap perlu `clasp push` + redeploy.
+
 ### v2.3.5 - Sidebar Admin, Tabel Anti-Sroll & Endpoint Baru
 - **Navigasi sidebar admin** (`script/index.html`): menu dashboard dipindah ke panel samping kiri — Menu Utama (Analytics & Ringkasan, Order & Transaksi), Tambah Data (6 divisi), Database Explorer (8 item), Aksi Cepat (Export/Import/Broadcast WA), Keluar. Desktop: sidebar sticky `lg:sticky`; mobile: drawer overlay + backdrop + tombol Tutup/Escape (`aria-expanded`/`aria-modal` tersinkron). Semua handler existing (`switchTab`, `switchLogTab`, `exportCurrentTable`, dll) tetap dipakai — tidak ada ID/logic yang diubah.
 - **Permission-aware sidebar**: `syncAdminNavVisibility()` me-*mirror* visibilitas tab explorer (Users, Pengaturan Web, per-divisi) dan tombol aksi mengikuti `ROLE_PERMISSIONS` + aturan tab Pengaturan; `syncAdminNavActive()` menyinkronkan highlight saat tab diganti dari dalam panel.
