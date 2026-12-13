@@ -677,6 +677,13 @@ Username,Password,Nama,NIK,Alamat,Role
 
 ## 🔄 Version History
 
+### v2.3.7 - Merge PR #16 & #17 ke Main + Endpoint GAS Baru
+- **PR #16 merged** (`fix/biro-jasa-add-session-token` → `main`, merge `0961eba`): perbaikan submit tambah data Biro Jasa — `handleForm()` mengirim `window.currentUserSession?.token` ke `addDataToSheet` (bukan `username`) sehingga `requireSession()` backend valid, pencocokan sheet `Biro jasa`/`Biro Jasa` case-insensitive, tombol submit dipulihkan di sukses/gagal/error sinkron, dan `loadAdminData()` dipanggil setelah add berhasil.
+- **PR #17 merged** (`feat/live-fuzzy-search` → `main`, merge `f4d46d1`): live fuzzy search — utilitas `window.KiranaSearch` (normalisasi NFKD, multi-word token, compact plat/ID, Levenshtein terbatas), dropdown saran `#mpSearch` (debounce 180ms, maks 10 item, badge divisi, highlight kata kunci), filter instan `#searchAdmin` & `#mpTrackingSearch`, modal detail `mpTrackingModal`, dan `deleteCatalogRow('Biro Jasa', row_index)`.
+- **Resolusi konflik merge** mempertahankan perbaikan `main`: hardening CRUD `LockService` + response `{ success, status, message }` (PR #18), layout tabel `table-layout: fixed` tanpa scroll horizontal, tombol STNK Lihat/Kosong + Hapus + link WA di tabel Biro Jasa, placeholder `no. pemeriksaan` + atribut combobox ARIA, dan sanitasi endpoint publik.
+- **Endpoint `/exec` baru diterapkan** (commit `7016ad6`): `gas-endpoint.txt` diperbarui lalu `npm run sync:gas` menyinkronkan fallback iframe `index.html` & `www/index.html`, copy `www/gas-endpoint.txt`, dan `flutter/lib/config.dart` (`AppConfig.databaseUrl`) — URL lama sudah nol di repo.
+- **Verifikasi**: `node --check script/Code.js`, inline `<script>` check `script/index.html` & `script/dashboard.html`, `git diff --check`, dan `flutter analyze` (No issues found) hijau; kedua PR berstatus MERGED di GitHub dan `main` sudah ter-push. Perubahan GAS tetap perlu `clasp push` + redeploy.
+
 ### v2.3.6 - Hardening CRUD Biro Jasa, Live Fuzzy Search & Dokumentasi
 - **Fix tambah Biro Jasa**: form admin kini mengirim `currentUserSession.token` (bukan `username`) ke `addDataToSheet`, sehingga `requireSession()` backend valid dan tombol submit tidak lagi nyangkut di `MENGIRIM...`; pengecekan nama sheet `Biro jasa`/`Biro Jasa` dibuat case-insensitive.
 - **Backend CRUD lebih aman** (`script/Code.js`): `addDataToSheet`, `updateDataInSheet`, dan `deleteDataFromSheet` memakai `LockService.getScriptLock()` untuk mencegah race condition, validasi session konsisten, response distandardkan `{ success, status, message }`, dan mapping kolom Biro Jasa diselaraskan dengan header sheet.
@@ -686,7 +693,7 @@ Username,Password,Nama,NIK,Alamat,Role
 - **UI Database Explorer**: tabel `#tbodyJasa` kini punya tombol Hapus (`fa-trash`) yang memanggil `deleteCatalogRow('Biro Jasa', item.row_index)` — aman saat tabel sedang terfilter karena memakai nomor baris sheet, bukan index DOM.
 - **Dokumentasi maintenance**: komentar JSDoc/blok Bahasa Indonesia ditambahkan di fungsi CRUD backend (`addDataToSheet`, `updateDataInSheet`, `deleteDataFromSheet`), handler frontend (`handleForm`, `deleteCatalogRow`, `openEditModal`, `submitEdit`), dan helper dashboard (`switchTab`, `resetVariantPickers`, init picker).
 - **Verifikasi**: `node --check script/Code.js`, inline `<script>` check `script/index.html` & `script/dashboard.html`, dan `git diff --check` hijau; perubahan GAS tetap perlu `clasp push` + redeploy.
-=======
+
 ### v2.3.6 - Endpoint GAS Baru, Hardening CRUD Biro Jasa, Live Fuzzy Search & Dokumentasi
 - **Endpoint `/exec` terbaru diterapkan** (PR #19): `gas-endpoint.txt` diperbarui lalu `npm run sync:gas` menyinkronkan fallback iframe `index.html` & `www/index.html`, copy `www/gas-endpoint.txt`, dan `flutter/lib/config.dart` (`AppConfig.databaseUrl`).
 - **Fix tambah Biro Jasa** (PR #16): form admin mengirim `currentUserSession.token` (bukan `username`) ke `addDataToSheet`, sehingga `requireSession()` valid dan tombol submit tidak nyangkut di `MENGIRIM...`; pengecekan sheet `Biro jasa`/`Biro Jasa` case-insensitive.
